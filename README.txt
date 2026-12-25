@@ -5,7 +5,7 @@ Study site for Web Technologies (Tehnici Web), Claudia Chiriță, University of 
 Sources: https://cs.unibuc.ro/~cechirita/twe/ (lectures cN/) and https://github.com/cechirita/tw2627e (labs).
 
 Open it
-  Desktop shortcut "Study Hubs" (made by ../lensu-alex.github.io/local/make-shortcut.sh): all hubs at http://localhost:8640,
+  Desktop shortcut "Exam Prep" (made by ../lensu-alex.github.io/local/make-shortcut.sh): all hubs at http://localhost:8640,
   past papers corrected by Claude. Without that repo: python3 exams/server.py --open (port 8647).
   Everything except Claude's corrections also works on GitHub Pages.
 
