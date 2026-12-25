@@ -1,0 +1,424 @@
+{
+ "id": "2024-06-07",
+ "title": "Exam 7 June 2024",
+ "kind": "past",
+ "focus": "This year's lecturer, Claudia Chiriță: the June 2024 exam, solved on a computer. All tasks were compulsory and 3 of the 6 points were needed to pass; here 1 point = 10 marks. The paper gives marks only per section; the split inside a section is ours.",
+ "date": "2024-06-07",
+ "minutes": 120,
+ "total": 60,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "A. Layout, transitions, media query",
+   "points": 15,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 8,
+     "q": "Write an HTML file `bird.html` that contains a div with the class `container`. Inside it add 8 more divs. Create a file `bird.css` with CSS rules that make the page look like the picture, and:\n- every column is 75px wide\n- the space between rows and columns is 4px\n- the divs have a padding of 22px\n- the text is centred horizontally\n- the divs (except the circle) have the background `FloralWhite` or `Coral` (the legs and the beak), black text and a black dotted border of 4px\n- the div shaped like a circle has no border and has the background `LightGray`.",
+     "img": "exams/img/2024-06-07-bird.png",
+     "alt": "A bird made of boxes: 1 is the beak at the left, a large head with a grey oval \"o\", 2 and 3 are the neck, 4 is the wide body, 6 is the leg. The page is light blue.",
+     "note": "The statement says 8 divs, but the picture (and the numbering, which has no 5) shows only 7 with the circle. We follow the picture. An extra empty div is not worth marks.",
+     "answer": "Draw the grid lines over the picture first. There are 5 columns and 7 rows: the beak is in column 1, the head covers columns 2-3 and rows 1-2, the neck is in column 3, the body covers columns 3-5, the leg is in column 4 (the middle of the body).\nThen the container gets `display: grid`, 5 columns of 75px and `gap: 4px`, and each box gets its place with `grid-area: row / column / span rows / span columns`.\nThe oval needs only `border-radius: 50%`. It is higher than wide because the padding is added to a letter that is higher than wide.\nTrap: `.container div` has a higher specificity than `.limb`, so the colour of the legs must be written as `.container .limb`.",
+     "sol": "<!-- HTML -->\n<!-- the bird: write the name of the species here -->\n<div class=\"container\">\n  <div class=\"limb beak\">1</div>\n  <div class=\"head\"><div class=\"eye\">o</div></div>\n  <div class=\"neck1\">2</div>\n  <div class=\"neck2\">3</div>\n  <div class=\"body\">4</div>\n  <div class=\"limb leg\">6</div>\n</div>\n\n/* CSS */\nbody { background: LightBlue; }\n\n.container {\n  display: grid;\n  grid-template-columns: repeat(5, 75px);\n  grid-template-rows: 95px auto auto auto 55px 55px auto;\n  gap: 4px;\n}\n.container div {\n  padding: 22px;\n  border: 4px dotted black;\n  background: FloralWhite;\n  color: black;\n  text-align: center;\n}\n.container .limb { background: Coral; }   /* two classes beat \".container div\" */\n\n/* row / column / how many rows / how many columns */\n.beak  { grid-area: 2 / 1; }\n.head  { grid-area: 1 / 2 / span 2 / span 2; display: grid; place-content: center; }\n.neck1 { grid-area: 3 / 3; }\n.neck2 { grid-area: 4 / 3; }\n.body  { grid-area: 5 / 3 / span 2 / span 3; display: grid; align-content: center; }\n.leg   { grid-area: 7 / 4; }\n\n.container .eye {\n  border: none;\n  border-radius: 50%;\n  background: LightGray;\n}",
+     "run": {
+      "html": "<!-- the bird: write the name of the species here -->\n<div class=\"container\">\n  <div class=\"limb beak\">1</div>\n  <div class=\"head\"><div class=\"eye\">o</div></div>\n  <div class=\"neck1\">2</div>\n  <div class=\"neck2\">3</div>\n  <div class=\"body\">4</div>\n  <div class=\"limb leg\">6</div>\n</div>",
+      "css": "body { background: LightBlue; }\n\n.container {\n  display: grid;\n  grid-template-columns: repeat(5, 75px);\n  grid-template-rows: 95px auto auto auto 55px 55px auto;\n  gap: 4px;\n}\n.container div {\n  padding: 22px;\n  border: 4px dotted black;\n  background: FloralWhite;\n  color: black;\n  text-align: center;\n}\n.container .limb { background: Coral; }   /* two classes beat \".container div\" */\n\n/* row / column / how many rows / how many columns */\n.beak  { grid-area: 2 / 1; }\n.head  { grid-area: 1 / 2 / span 2 / span 2; display: grid; place-content: center; }\n.neck1 { grid-area: 3 / 3; }\n.neck2 { grid-area: 4 / 3; }\n.body  { grid-area: 5 / 3 / span 2 / span 3; display: grid; align-content: center; }\n.leg   { grid-area: 7 / 4; }\n\n.container .eye {\n  border: none;\n  border-radius: 50%;\n  background: LightGray;\n}\n\n.container .eye { transition: 0.3s; }\n\n.container .eye:hover {\n  background: Crimson;\n  color: Crimson;\n  transform: scale(0.333);\n}\n\n@media (min-width: 350px) and (max-width: 600px) {\n  .container { display: block; }\n  .container .eye { transform: scaleX(0.5); }\n}"
+     },
+     "tests": [
+      {
+       "name": "the columns and gaps have the right size",
+       "code": "near(box(\".beak\").width, 75, 1, \"width of box 1\"); near(box(\".head\").width, 154, 1, \"width of the head\"); near(box(\".body\").width, 233, 1, \"width of box 4\"); near(box(\".head\").left - box(\".beak\").right, 4, 1, \"gap between columns\"); near(box(\".neck2\").top - box(\".neck1\").bottom, 4, 1, \"gap between rows\");"
+      },
+      {
+       "name": "the boxes stand as in the picture",
+       "code": "near(box(\".beak\").bottom, box(\".head\").bottom, 1, \"bottom of 1 and of the head\"); near(box(\".neck1\").right, box(\".head\").right, 1, \"right side of 2 and of the head\"); near(box(\".neck1\").left, box(\".body\").left, 1, \"left side of 2 and 4\"); near(box(\".leg\").left + box(\".leg\").width / 2, box(\".body\").left + box(\".body\").width / 2, 1, \"6 is under the middle of 4\"); assert(box(\".body\").top > box(\".neck2\").bottom && box(\".leg\").top > box(\".body\").bottom, \"order from top to bottom\");"
+      },
+      {
+       "name": "colours, padding, border and circle",
+       "code": "eq(css(\".beak\", \"background-color\"), rgb(\"Coral\")); eq(css(\".body\", \"background-color\"), rgb(\"FloralWhite\")); eq(css(\".eye\", \"background-color\"), rgb(\"LightGray\")); eq(css(\".body\", \"padding-left\"), \"22px\"); eq(css(\".body\", \"border-top\"), \"4px dotted \" + rgb(\"black\")); eq(css(\".eye\", \"border-top-width\"), \"0px\"); eq(css(\".eye\", \"border-top-left-radius\"), \"50%\"); eq(css(\".body\", \"text-align\"), \"center\");"
+      }
+     ],
+     "rubric": [
+      "2p: container and nested divs in the HTML",
+      "3p: grid with 75px columns and 4px gap, every box in the right place",
+      "2p: padding, dotted border, centred text and the right colours",
+      "1p: the circle (border-radius 50%, no border, LightGray)"
+     ],
+     "refs": [
+      "c4 p51",
+      "c4 p57",
+      "c3 p27"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 1,
+     "q": "Use what you learned in the databases course to identify the bird in the drawing. Add a comment in the HTML page with the name of the species.",
+     "answer": "This is a joke task and the official answer is not published, so any sensible species in a correct comment is fine. What can be checked is the syntax: an HTML comment is `<!-- text -->`. It is not shown on the page. `//` and `/* */` are not comments in HTML and would appear as text.",
+     "sol": "<!-- the bird: write the name of the species here -->",
+     "run": {
+      "html": "<!-- the bird: write the name of the species here -->\n<div class=\"container\">\n  <div class=\"limb beak\">1</div>\n  <div class=\"head\"><div class=\"eye\">o</div></div>\n  <div class=\"neck1\">2</div>\n  <div class=\"neck2\">3</div>\n  <div class=\"body\">4</div>\n  <div class=\"limb leg\">6</div>\n</div>",
+      "css": "body { background: LightBlue; }\n\n.container {\n  display: grid;\n  grid-template-columns: repeat(5, 75px);\n  grid-template-rows: 95px auto auto auto 55px 55px auto;\n  gap: 4px;\n}\n.container div {\n  padding: 22px;\n  border: 4px dotted black;\n  background: FloralWhite;\n  color: black;\n  text-align: center;\n}\n.container .limb { background: Coral; }   /* two classes beat \".container div\" */\n\n/* row / column / how many rows / how many columns */\n.beak  { grid-area: 2 / 1; }\n.head  { grid-area: 1 / 2 / span 2 / span 2; display: grid; place-content: center; }\n.neck1 { grid-area: 3 / 3; }\n.neck2 { grid-area: 4 / 3; }\n.body  { grid-area: 5 / 3 / span 2 / span 3; display: grid; align-content: center; }\n.leg   { grid-area: 7 / 4; }\n\n.container .eye {\n  border: none;\n  border-radius: 50%;\n  background: LightGray;\n}\n\n.container .eye { transition: 0.3s; }\n\n.container .eye:hover {\n  background: Crimson;\n  color: Crimson;\n  transform: scale(0.333);\n}\n\n@media (min-width: 350px) and (max-width: 600px) {\n  .container { display: block; }\n  .container .eye { transform: scaleX(0.5); }\n}"
+     },
+     "tests": [
+      {
+       "name": "the page has an HTML comment and it is not visible",
+       "code": "const it = document.createNodeIterator(document.body, NodeFilter.SHOW_COMMENT); assert(it.nextNode(), \"no comment found\"); assert(!document.body.innerText.includes(\"species\"), \"the comment is visible on the page\");"
+      }
+     ],
+     "rubric": [
+      "1p: a correct HTML comment with a species"
+     ],
+     "refs": [
+      "c3 p8"
+     ]
+    },
+    {
+     "id": "1c",
+     "points": 3,
+     "q": "Add CSS rules so that when the mouse is over the div shaped like a circle:\n- the div gets the background (and text) `Crimson`\n- it shrinks to a third of its initial size, gradually, in a transition of 0.3 seconds.",
+     "img": "exams/img/2024-06-07-bird-hover.png",
+     "alt": "The same bird, now the eye is a small crimson oval",
+     "answer": "The new look goes in the `:hover` rule: colours and `transform: scale(0.333)`. The `transition` goes on the normal rule, not on `:hover`, so the change is gradual in both directions. `transform` is better than a smaller `width`, because the other boxes do not move.",
+     "sol": "/* CSS */\n.container .eye { transition: 0.3s; }\n\n.container .eye:hover {\n  background: Crimson;\n  color: Crimson;\n  transform: scale(0.333);\n}",
+     "run": {
+      "html": "<!-- the bird: write the name of the species here -->\n<div class=\"container\">\n  <div class=\"limb beak\">1</div>\n  <div class=\"head\"><div class=\"eye\">o</div></div>\n  <div class=\"neck1\">2</div>\n  <div class=\"neck2\">3</div>\n  <div class=\"body\">4</div>\n  <div class=\"limb leg\">6</div>\n</div>",
+      "css": "body { background: LightBlue; }\n\n.container {\n  display: grid;\n  grid-template-columns: repeat(5, 75px);\n  grid-template-rows: 95px auto auto auto 55px 55px auto;\n  gap: 4px;\n}\n.container div {\n  padding: 22px;\n  border: 4px dotted black;\n  background: FloralWhite;\n  color: black;\n  text-align: center;\n}\n.container .limb { background: Coral; }   /* two classes beat \".container div\" */\n\n/* row / column / how many rows / how many columns */\n.beak  { grid-area: 2 / 1; }\n.head  { grid-area: 1 / 2 / span 2 / span 2; display: grid; place-content: center; }\n.neck1 { grid-area: 3 / 3; }\n.neck2 { grid-area: 4 / 3; }\n.body  { grid-area: 5 / 3 / span 2 / span 3; display: grid; align-content: center; }\n.leg   { grid-area: 7 / 4; }\n\n.container .eye {\n  border: none;\n  border-radius: 50%;\n  background: LightGray;\n}\n\n.container .eye { transition: 0.3s; }\n\n.container .eye:hover {\n  background: Crimson;\n  color: Crimson;\n  transform: scale(0.333);\n}\n\n@media (min-width: 350px) and (max-width: 600px) {\n  .container { display: block; }\n  .container .eye { transform: scaleX(0.5); }\n}"
+     },
+     "tests": [
+      {
+       "name": "the rule for :hover is right",
+       "code": "eq(rule(\".container .eye:hover\", \"background-color\"), \"crimson\"); eq(rule(\".container .eye:hover\", \"color\"), \"crimson\"); eq(rule(\".container .eye:hover\", \"transform\"), \"scale(0.333)\");"
+      },
+      {
+       "name": "the change is gradual, both ways",
+       "code": "eq(css(\".eye\", \"transition-duration\"), \"0.3s\");"
+      }
+     ],
+     "rubric": [
+      "1p: :hover with Crimson background and text",
+      "1p: scale to a third",
+      "1p: transition of 0.3s"
+     ],
+     "refs": [
+      "c4 p4",
+      "c5 p28",
+      "c5 p34"
+     ]
+    },
+    {
+     "id": "1d",
+     "points": 3,
+     "q": "Write a media query for windows with a width between 350px and 600px so that the divs are no longer shown with the layout above but in the default format, one under the other, taking the whole width of the container, as in the picture. Also, the circle is shrunk to half horizontally.",
+     "img": "exams/img/2024-06-07-bird-media.png",
+     "alt": "All boxes stacked one under the other, full width; the eye is narrower",
+     "answer": "`@media (min-width: 350px) and (max-width: 600px)` holds for widths from 350 to 600, both ends included. Inside it `display: block` on the container switches the grid off: the divs are normal blocks again, stacked and full width, and `grid-area` has no effect. `scaleX(0.5)` halves the circle only horizontally. The query must come after the normal rules, because the last rule with the same specificity wins. The exact place of the oval in the head depends on how you centred it and is not important.",
+     "sol": "/* CSS */\n@media (min-width: 350px) and (max-width: 600px) {\n  .container { display: block; }\n  .container .eye { transform: scaleX(0.5); }\n}",
+     "run": {
+      "html": "<!-- the bird: write the name of the species here -->\n<div class=\"container\">\n  <div class=\"limb beak\">1</div>\n  <div class=\"head\"><div class=\"eye\">o</div></div>\n  <div class=\"neck1\">2</div>\n  <div class=\"neck2\">3</div>\n  <div class=\"body\">4</div>\n  <div class=\"limb leg\">6</div>\n</div>",
+      "css": "body { background: LightBlue; }\n\n.container {\n  display: grid;\n  grid-template-columns: repeat(5, 75px);\n  grid-template-rows: 95px auto auto auto 55px 55px auto;\n  gap: 4px;\n}\n.container div {\n  padding: 22px;\n  border: 4px dotted black;\n  background: FloralWhite;\n  color: black;\n  text-align: center;\n}\n.container .limb { background: Coral; }   /* two classes beat \".container div\" */\n\n/* row / column / how many rows / how many columns */\n.beak  { grid-area: 2 / 1; }\n.head  { grid-area: 1 / 2 / span 2 / span 2; display: grid; place-content: center; }\n.neck1 { grid-area: 3 / 3; }\n.neck2 { grid-area: 4 / 3; }\n.body  { grid-area: 5 / 3 / span 2 / span 3; display: grid; align-content: center; }\n.leg   { grid-area: 7 / 4; }\n\n.container .eye {\n  border: none;\n  border-radius: 50%;\n  background: LightGray;\n}\n\n.container .eye { transition: 0.3s; }\n\n.container .eye:hover {\n  background: Crimson;\n  color: Crimson;\n  transform: scale(0.333);\n}\n\n@media (min-width: 350px) and (max-width: 600px) {\n  .container { display: block; }\n  .container .eye { transform: scaleX(0.5); }\n}"
+     },
+     "tests": [
+      {
+       "name": "stacked and full width inside the range",
+       "code": "const c = box(\".container\"), kids = [...$(\".container\").children]; kids.forEach((k, i) => { near(box(k).width, c.width, 1, \"width of box \" + (i + 1)); if (i) near(box(k).top, box(kids[i - 1]).bottom, 1, \"box \" + (i + 1) + \" is under the one before\"); }); await wait(450); eq(css(\".eye\", \"transform\"), \"matrix(0.5, 0, 0, 1, 0, 0)\");",
+       "width": 475
+      },
+      {
+       "name": "the ends of the range belong to it",
+       "code": "eq(css(\".container\", \"display\"), \"block\");",
+       "width": 600
+      },
+      {
+       "name": "the grid is back just outside the range",
+       "code": "eq(css(\".container\", \"display\"), \"grid\");",
+       "width": 601
+      }
+     ],
+     "rubric": [
+      "1p: the condition of the media query",
+      "1p: the grid is switched off, boxes stacked",
+      "1p: circle halved with scaleX"
+     ],
+     "refs": [
+      "c5 p10",
+      "c5 p28",
+      "c3 p52"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "B. Badger! Events, DOM, localStorage",
+   "points": 25,
+   "parts": [
+    {
+     "id": "2a",
+     "points": 8,
+     "q": "Write an HTML file `badger.html` with an empty body that loads the given style file `badger.css`. Add JavaScript code in the file `badger.js` to make a small game with badgers.\nWhen the key `b` is pressed, a badger appears on the screen at a random position: use the image `badger-1.png` from the folder `resources/images`.",
+     "note": "The picture was a cartoon badger. The model solution draws it with an emoji, because the site has no image files. The given CSS file is not available, so we wrote a small one.",
+     "answer": "Listen for `keydown` on `document` and compare `e.key` with \"b\". Create an `img`, give it `position: absolute` and a random `left` and `top`. `Math.random()` gives a number from 0 up to (not including) 1, so multiply it by the free space: window size minus image size. Without the minus, some badgers would be partly outside.",
+     "sol": "/* CSS */\n.badger, .mush { position: absolute; width: 100px; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; }\n\n// JavaScript\n// In the exam: const pic = n => \"resources/images/badger-\" + n + \".png\";\n// Here there are no image files, so we draw the four positions with an emoji.\nconst emoji = (e, y) => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">' +\n  '<text y=\"' + y + '\" font-size=\"70\">' + e + \"</text></svg>\");\nconst heights = [80, 88, 96, 88];\nconst pic = n => emoji(\"🦡\", heights[n - 1]);\n\nfunction addImage(src, className) {\n  const img = document.createElement(\"img\");\n  img.src = src;\n  img.className = className;\n  img.style.left = Math.random() * (window.innerWidth - 100) + \"px\";\n  img.style.top = Math.random() * (window.innerHeight - 100) + \"px\";\n  document.body.append(img);\n  return img;\n}\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"b\") addImage(pic(1), \"badger\");\n});",
+     "run": {
+      "css": ".badger, .mush { position: absolute; width: 100px; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; }",
+      "js": "// In the exam: const pic = n => \"resources/images/badger-\" + n + \".png\";\n// Here there are no image files, so we draw the four positions with an emoji.\nconst emoji = (e, y) => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">' +\n  '<text y=\"' + y + '\" font-size=\"70\">' + e + \"</text></svg>\");\nconst heights = [80, 88, 96, 88];\nconst pic = n => emoji(\"🦡\", heights[n - 1]);\n\nfunction addImage(src, className) {\n  const img = document.createElement(\"img\");\n  img.src = src;\n  img.className = className;\n  img.style.left = Math.random() * (window.innerWidth - 100) + \"px\";\n  img.style.top = Math.random() * (window.innerHeight - 100) + \"px\";\n  document.body.append(img);\n  return img;\n}\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"b\") addImage(pic(1), \"badger\");\n});\n\ndocument.addEventListener(\"click\", e => {\n  if (!e.target.matches(\".badger\")) return;\n  if (e.target.dataset.dancing) {\n    e.target.remove();                      // second click\n  } else {\n    e.target.dataset.dancing = \"yes\";       // first click\n    dance(e.target, 2);\n  }\n});\n\n// show picture n, then plan the next one\nfunction dance(badger, n) {\n  if (!badger.isConnected) return;          // it was removed: stop\n  badger.src = pic(n);\n  if (n === 1) countSquat();                // back up: one squat is finished\n  const pause = n === 1 ? 1000 : 200;\n  setTimeout(() => dance(badger, n % 4 + 1), pause);\n}\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key !== \"p\") return;\n  const audio = document.createElement(\"audio\");\n  audio.src = \"resources/sounds/badger.mp3\";\n  audio.play().catch(() => console.log(\"The sound file is not here\"));\n});\n\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet squats = Number(localStorage.getItem(\"squats\"));   // null becomes 0\ncounter.textContent = squats;\n\nfunction countSquat() {\n  squats++;\n  localStorage.setItem(\"squats\", squats);\n  counter.textContent = squats;\n  // In the exam: addImage(\"resources/images/mush.png\", \"mush\")\n  if (squats % 5 === 0) addImage(emoji(\"🍄\", 80), \"mush\");\n}"
+     },
+     "tests": [
+      {
+       "name": "b makes a badger inside the window",
+       "code": "key(\"b\"); key(\"b\"); eq($$(\".badger\").length, 2, \"badgers\"); const b = box(\".badger\"); assert(b.left >= 0 && b.right <= innerWidth && b.top >= 0, \"the badger is outside the window\"); eq(css(\".badger\", \"position\"), \"absolute\");"
+      },
+      {
+       "name": "other keys do nothing",
+       "code": "key(\"x\"); eq($$(\".badger\").length, 0, \"badgers\");"
+      },
+      {
+       "name": "the position is random",
+       "code": "Math.random = () => 0; key(\"b\"); Math.random = () => 0.5; key(\"b\"); assert($$(\".badger\")[0].style.left !== $$(\".badger\")[1].style.left, \"both have the same place\");"
+      }
+     ],
+     "rubric": [
+      "2p: the page loads the CSS and JS files correctly",
+      "2p: keydown listener and the check for b",
+      "2p: the image is created and added to the page",
+      "2p: random position inside the window"
+     ],
+     "refs": [
+      "c8 p14",
+      "c7 p31",
+      "c6 p35"
+     ]
+    },
+    {
+     "id": "2b",
+     "points": 8,
+     "q": "When a badger on the screen is clicked, it starts to dance. Its image changes in turn, every 0.2 seconds, to `badger-2.png`, `badger-3.png`, `badger-4.png` and again `badger-1.png`. The image then stays unchanged for one second, after which the badger does another squat, and so on. When the badger is clicked again, it disappears.",
+     "note": "The four pictures show the badger standing, bending its knees, at the bottom, and coming up.",
+     "answer": "The pauses are not all equal (0.2 s, but 1 s after picture 1), so a chain of `setTimeout` calls is simpler than `setInterval`: `dance` shows picture n and plans the next one. `n % 4 + 1` goes 1, 2, 3, 4, 1 ...\nEach badger needs its own state. Here the state is `data-dancing` on the element. After the badger is removed, `isConnected` is false and the chain ends; otherwise the timer would go on counting squats of a badger that is not there.\nOne click listener on `document` (event delegation) also works for badgers that are created later.",
+     "sol": "// JavaScript\ndocument.addEventListener(\"click\", e => {\n  if (!e.target.matches(\".badger\")) return;\n  if (e.target.dataset.dancing) {\n    e.target.remove();                      // second click\n  } else {\n    e.target.dataset.dancing = \"yes\";       // first click\n    dance(e.target, 2);\n  }\n});\n\n// show picture n, then plan the next one\nfunction dance(badger, n) {\n  if (!badger.isConnected) return;          // it was removed: stop\n  badger.src = pic(n);\n  if (n === 1) countSquat();                // back up: one squat is finished\n  const pause = n === 1 ? 1000 : 200;\n  setTimeout(() => dance(badger, n % 4 + 1), pause);\n}",
+     "run": {
+      "css": ".badger, .mush { position: absolute; width: 100px; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; }",
+      "js": "// In the exam: const pic = n => \"resources/images/badger-\" + n + \".png\";\n// Here there are no image files, so we draw the four positions with an emoji.\nconst emoji = (e, y) => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">' +\n  '<text y=\"' + y + '\" font-size=\"70\">' + e + \"</text></svg>\");\nconst heights = [80, 88, 96, 88];\nconst pic = n => emoji(\"🦡\", heights[n - 1]);\n\nfunction addImage(src, className) {\n  const img = document.createElement(\"img\");\n  img.src = src;\n  img.className = className;\n  img.style.left = Math.random() * (window.innerWidth - 100) + \"px\";\n  img.style.top = Math.random() * (window.innerHeight - 100) + \"px\";\n  document.body.append(img);\n  return img;\n}\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"b\") addImage(pic(1), \"badger\");\n});\n\ndocument.addEventListener(\"click\", e => {\n  if (!e.target.matches(\".badger\")) return;\n  if (e.target.dataset.dancing) {\n    e.target.remove();                      // second click\n  } else {\n    e.target.dataset.dancing = \"yes\";       // first click\n    dance(e.target, 2);\n  }\n});\n\n// show picture n, then plan the next one\nfunction dance(badger, n) {\n  if (!badger.isConnected) return;          // it was removed: stop\n  badger.src = pic(n);\n  if (n === 1) countSquat();                // back up: one squat is finished\n  const pause = n === 1 ? 1000 : 200;\n  setTimeout(() => dance(badger, n % 4 + 1), pause);\n}\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key !== \"p\") return;\n  const audio = document.createElement(\"audio\");\n  audio.src = \"resources/sounds/badger.mp3\";\n  audio.play().catch(() => console.log(\"The sound file is not here\"));\n});\n\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet squats = Number(localStorage.getItem(\"squats\"));   // null becomes 0\ncounter.textContent = squats;\n\nfunction countSquat() {\n  squats++;\n  localStorage.setItem(\"squats\", squats);\n  counter.textContent = squats;\n  // In the exam: addImage(\"resources/images/mush.png\", \"mush\")\n  if (squats % 5 === 0) addImage(emoji(\"🍄\", 80), \"mush\");\n}"
+     },
+     "tests": [
+      {
+       "name": "the pictures go 2, 3, 4, 1 with the right pauses",
+       "code": "const real = window.setTimeout.bind(window), realI = window.setInterval.bind(window), delays = []; window.setTimeout = (f, ms = 0, ...a) => { delays.push(ms); return real(f, ms / 20, ...a); }; window.setInterval = (f, ms = 0, ...a) => { delays.push(ms); return realI(f, ms / 20, ...a); }; const sleep = ms => new Promise(r => real(r, ms));\nkey(\"b\"); const b = $(\".badger\"), seen = []; new MutationObserver(() => seen.push([1, 2, 3, 4].find(n => pic(n) === b.src))).observe(b, { attributes: true, attributeFilter: [\"src\"] }); click(b); await sleep(400); eq(delays.slice(0, 8), [200, 200, 200, 1000, 200, 200, 200, 1000]); assert(seen.length >= 5, \"the dance stops\"); assert(b.src, \"no image\"); assert(!seen.includes(undefined), \"unknown picture\"); "
+      },
+      {
+       "name": "the second click removes it and stops the timer",
+       "code": "const real = window.setTimeout.bind(window), realI = window.setInterval.bind(window), delays = []; window.setTimeout = (f, ms = 0, ...a) => { delays.push(ms); return real(f, ms / 20, ...a); }; window.setInterval = (f, ms = 0, ...a) => { delays.push(ms); return realI(f, ms / 20, ...a); }; const sleep = ms => new Promise(r => real(r, ms));\nkey(\"b\"); const b = $(\".badger\"); click(b); click(b); eq($$(\".badger\").length, 0); await sleep(60); const n = delays.length; await sleep(100); eq(delays.length, n, \"timers still started after removal\");"
+      },
+      {
+       "name": "every badger dances alone",
+       "code": "key(\"b\"); key(\"b\"); const [a, b] = $$(\".badger\"), one = b.src; click(a); assert(a.src !== one, \"the clicked one must change\"); eq(b.src, one);"
+      }
+     ],
+     "rubric": [
+      "2p: click on a badger, also for those created later",
+      "3p: the pictures change in order every 0.2 s",
+      "1p: pause of one second, then again",
+      "2p: the second click removes the badger and stops its timer"
+     ],
+     "refs": [
+      "c8 p29",
+      "c8 p18",
+      "c7 p33"
+     ]
+    },
+    {
+     "id": "2c",
+     "points": 4,
+     "q": "When the key `p` is pressed, the sound `badger.mp3` from the folder `resources/sounds` is played. Hint: use the HTML element `audio` (loaded dynamically with JavaScript).",
+     "answer": "`document.createElement(\"audio\")`, set `src`, call `play()`. The element does not have to be added to the page. `play()` returns a promise that is rejected when the file is missing, so `catch` avoids an error in the console. Browsers allow sound only after the user did something on the page; a key press counts.",
+     "sol": "// JavaScript\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key !== \"p\") return;\n  const audio = document.createElement(\"audio\");\n  audio.src = \"resources/sounds/badger.mp3\";\n  audio.play().catch(() => console.log(\"The sound file is not here\"));\n});",
+     "run": {
+      "css": ".badger, .mush { position: absolute; width: 100px; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; }",
+      "js": "// In the exam: const pic = n => \"resources/images/badger-\" + n + \".png\";\n// Here there are no image files, so we draw the four positions with an emoji.\nconst emoji = (e, y) => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">' +\n  '<text y=\"' + y + '\" font-size=\"70\">' + e + \"</text></svg>\");\nconst heights = [80, 88, 96, 88];\nconst pic = n => emoji(\"🦡\", heights[n - 1]);\n\nfunction addImage(src, className) {\n  const img = document.createElement(\"img\");\n  img.src = src;\n  img.className = className;\n  img.style.left = Math.random() * (window.innerWidth - 100) + \"px\";\n  img.style.top = Math.random() * (window.innerHeight - 100) + \"px\";\n  document.body.append(img);\n  return img;\n}\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"b\") addImage(pic(1), \"badger\");\n});\n\ndocument.addEventListener(\"click\", e => {\n  if (!e.target.matches(\".badger\")) return;\n  if (e.target.dataset.dancing) {\n    e.target.remove();                      // second click\n  } else {\n    e.target.dataset.dancing = \"yes\";       // first click\n    dance(e.target, 2);\n  }\n});\n\n// show picture n, then plan the next one\nfunction dance(badger, n) {\n  if (!badger.isConnected) return;          // it was removed: stop\n  badger.src = pic(n);\n  if (n === 1) countSquat();                // back up: one squat is finished\n  const pause = n === 1 ? 1000 : 200;\n  setTimeout(() => dance(badger, n % 4 + 1), pause);\n}\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key !== \"p\") return;\n  const audio = document.createElement(\"audio\");\n  audio.src = \"resources/sounds/badger.mp3\";\n  audio.play().catch(() => console.log(\"The sound file is not here\"));\n});\n\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet squats = Number(localStorage.getItem(\"squats\"));   // null becomes 0\ncounter.textContent = squats;\n\nfunction countSquat() {\n  squats++;\n  localStorage.setItem(\"squats\", squats);\n  counter.textContent = squats;\n  // In the exam: addImage(\"resources/images/mush.png\", \"mush\")\n  if (squats % 5 === 0) addImage(emoji(\"🍄\", 80), \"mush\");\n}"
+     },
+     "tests": [
+      {
+       "name": "p plays the file",
+       "code": "const played = []; HTMLMediaElement.prototype.play = function () { played.push(this.getAttribute(\"src\")); return Promise.resolve(); };\nkey(\"p\"); eq(played, [\"resources/sounds/badger.mp3\"]);"
+      },
+      {
+       "name": "other keys are silent",
+       "code": "const played = []; HTMLMediaElement.prototype.play = function () { played.push(this.getAttribute(\"src\")); return Promise.resolve(); };\nkey(\"b\"); eq(played, []);"
+      }
+     ],
+     "rubric": [
+      "1p: the key p",
+      "3p: audio element with src and play()"
+     ],
+     "refs": [
+      "c8 p14",
+      "c7 p31"
+     ]
+    },
+    {
+     "id": "2d",
+     "points": 5,
+     "q": "Save in `localStorage` the total number of squats done by the badgers and show it in the top right corner. After every 5 squats add a mushroom on the screen (using the image `mush.png` from the folder `resources/images`).",
+     "answer": "Read the old value when the page loads: `getItem` returns `null` the first time and `Number(null)` is 0. Storage holds only strings, so without `Number` the count would become \"01\", \"011\" ... After every finished squat add 1, save it and show it. `squats % 5 === 0` is true for 5, 10, 15 ... The corner is `position: fixed; top; right`.",
+     "sol": "// JavaScript\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet squats = Number(localStorage.getItem(\"squats\"));   // null becomes 0\ncounter.textContent = squats;\n\nfunction countSquat() {\n  squats++;\n  localStorage.setItem(\"squats\", squats);\n  counter.textContent = squats;\n  // In the exam: addImage(\"resources/images/mush.png\", \"mush\")\n  if (squats % 5 === 0) addImage(emoji(\"🍄\", 80), \"mush\");\n}",
+     "run": {
+      "css": ".badger, .mush { position: absolute; width: 100px; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; }",
+      "js": "// In the exam: const pic = n => \"resources/images/badger-\" + n + \".png\";\n// Here there are no image files, so we draw the four positions with an emoji.\nconst emoji = (e, y) => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">' +\n  '<text y=\"' + y + '\" font-size=\"70\">' + e + \"</text></svg>\");\nconst heights = [80, 88, 96, 88];\nconst pic = n => emoji(\"🦡\", heights[n - 1]);\n\nfunction addImage(src, className) {\n  const img = document.createElement(\"img\");\n  img.src = src;\n  img.className = className;\n  img.style.left = Math.random() * (window.innerWidth - 100) + \"px\";\n  img.style.top = Math.random() * (window.innerHeight - 100) + \"px\";\n  document.body.append(img);\n  return img;\n}\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"b\") addImage(pic(1), \"badger\");\n});\n\ndocument.addEventListener(\"click\", e => {\n  if (!e.target.matches(\".badger\")) return;\n  if (e.target.dataset.dancing) {\n    e.target.remove();                      // second click\n  } else {\n    e.target.dataset.dancing = \"yes\";       // first click\n    dance(e.target, 2);\n  }\n});\n\n// show picture n, then plan the next one\nfunction dance(badger, n) {\n  if (!badger.isConnected) return;          // it was removed: stop\n  badger.src = pic(n);\n  if (n === 1) countSquat();                // back up: one squat is finished\n  const pause = n === 1 ? 1000 : 200;\n  setTimeout(() => dance(badger, n % 4 + 1), pause);\n}\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key !== \"p\") return;\n  const audio = document.createElement(\"audio\");\n  audio.src = \"resources/sounds/badger.mp3\";\n  audio.play().catch(() => console.log(\"The sound file is not here\"));\n});\n\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet squats = Number(localStorage.getItem(\"squats\"));   // null becomes 0\ncounter.textContent = squats;\n\nfunction countSquat() {\n  squats++;\n  localStorage.setItem(\"squats\", squats);\n  counter.textContent = squats;\n  // In the exam: addImage(\"resources/images/mush.png\", \"mush\")\n  if (squats % 5 === 0) addImage(emoji(\"🍄\", 80), \"mush\");\n}"
+     },
+     "tests": [
+      {
+       "name": "a finished squat is counted, saved and shown",
+       "code": "const real = window.setTimeout.bind(window), realI = window.setInterval.bind(window), delays = []; window.setTimeout = (f, ms = 0, ...a) => { delays.push(ms); return real(f, ms / 20, ...a); }; window.setInterval = (f, ms = 0, ...a) => { delays.push(ms); return realI(f, ms / 20, ...a); }; const sleep = ms => new Promise(r => real(r, ms));\nMath.random = () => 0; key(\"b\"); click(\".badger\"); await sleep(42); assert(Number(localStorage.getItem(\"squats\")) >= 1, \"not saved\"); eq(text(\"#counter\"), localStorage.getItem(\"squats\"));"
+      },
+      {
+       "name": "the count goes on after a reload",
+       "code": "eq(text(\"#counter\"), \"7\"); countSquat(); eq(localStorage.getItem(\"squats\"), \"8\");",
+       "local": {
+        "squats": "7"
+       }
+      },
+      {
+       "name": "a mushroom after every 5 squats",
+       "code": "for (let i = 0; i < 11; i++) countSquat(); eq($$(\".mush\").length, 2, \"mushrooms after 11 squats\");"
+      },
+      {
+       "name": "the number is in the top right corner",
+       "code": "const b = box(\"#counter\"); assert(b.top < 60 && innerWidth - b.right < 60, \"not in the corner\");"
+      }
+     ],
+     "rubric": [
+      "2p: the total in localStorage, read back as a number",
+      "1p: shown in the top right corner",
+      "2p: a mushroom after every 5 squats"
+     ],
+     "refs": [
+      "c9 p4",
+      "c4 p23"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "C. Zap! Events, canvas, fetch",
+   "points": 20,
+   "parts": [
+    {
+     "id": "3a",
+     "points": 8,
+     "q": "Write an HTML file `zap.html` that draws, with the `canvas` element (and JavaScript), with SVG or with CSS, a television like the one in the picture.\nIf you cannot draw it, you may use the image `resources/images/tv.png` to go on with the rest (with partial marks).",
+     "img": "exams/img/2024-06-07-tv.png",
+     "alt": "A grey television: white screen with bars yellow, green, cyan, magenta, red, blue, and three white knobs of decreasing size at the right",
+     "answer": "The television is only rectangles and circles, drawn from back to front: case, screen, bars, knobs. The six bars have the same size, so a loop over an array of colours is enough. For each circle call `beginPath()`, then `arc(x, y, r, 0, 2 * Math.PI)`, then `fill()`. The size of the canvas goes in its HTML attributes, not in CSS, otherwise the drawing is stretched.",
+     "sol": "<!-- HTML -->\n<canvas id=\"tv\" width=\"466\" height=\"336\"></canvas>\n<div id=\"info\"></div>\n\n// JavaScript\nconst tv = document.getElementById(\"tv\");\nconst ctx = tv.getContext(\"2d\");\n\nctx.fillStyle = \"#5e5e5e\";                 // the case\nctx.fillRect(0, 0, 466, 336);\nctx.fillStyle = \"white\";                   // the screen\nctx.fillRect(32, 32, 330, 258);\n\nconst colours = [\"yellow\", \"lime\", \"cyan\", \"magenta\", \"red\", \"blue\"];\ncolours.forEach((colour, i) => {\n  ctx.fillStyle = colour;\n  ctx.fillRect(84 + i * 45, 38, 45, 246);\n});\n\nctx.fillStyle = \"white\";                   // the three knobs\n[[103, 19], [168, 17], [232, 13]].forEach(([y, r]) => {\n  ctx.beginPath();\n  ctx.arc(401, y, r, 0, 2 * Math.PI);\n  ctx.fill();\n});",
+     "run": {
+      "html": "<canvas id=\"tv\" width=\"466\" height=\"336\"></canvas>\n<div id=\"info\"></div>",
+      "css": "#tv { cursor: pointer; }",
+      "js": "const tv = document.getElementById(\"tv\");\nconst ctx = tv.getContext(\"2d\");\n\nctx.fillStyle = \"#5e5e5e\";                 // the case\nctx.fillRect(0, 0, 466, 336);\nctx.fillStyle = \"white\";                   // the screen\nctx.fillRect(32, 32, 330, 258);\n\nconst colours = [\"yellow\", \"lime\", \"cyan\", \"magenta\", \"red\", \"blue\"];\ncolours.forEach((colour, i) => {\n  ctx.fillStyle = colour;\n  ctx.fillRect(84 + i * 45, 38, 45, 246);\n});\n\nctx.fillStyle = \"white\";                   // the three knobs\n[[103, 19], [168, 17], [232, 13]].forEach(([y, r]) => {\n  ctx.beginPath();\n  ctx.arc(401, y, r, 0, 2 * Math.PI);\n  ctx.fill();\n});\n\nlet films = [];\n\nfetch(\"zap.json\")\n  .then(response => {\n    if (!response.ok) throw new Error(\"HTTP error \" + response.status);\n    return response.json();\n  })\n  .then(data => { films = data; })\n  .catch(err => console.log(\"Could not load the list: \" + err.message));\n\ntv.addEventListener(\"click\", () => {\n  if (films.length === 0) return;          // not loaded yet\n  const film = films[Math.floor(Math.random() * films.length)];\n  document.getElementById(\"info\").innerHTML =\n    '<div id=\"film\"><b>' + film.date + \"</b><br>\" + film.time + \" - \" + film.title +\n    '<br><img src=\"' + film.poster + '\" alt=\"poster\" width=\"120\">' +\n    '<p id=\"more\" hidden>With: ' + film.starring + \". Rating: \" + film.rate + \"</p></div>\";\n  addHover();\n});\n\nfunction addHover() {\n  const film = document.getElementById(\"film\");\n  const more = document.getElementById(\"more\");\n  film.addEventListener(\"mouseenter\", () => { more.hidden = false; });\n  film.addEventListener(\"mouseleave\", () => { more.hidden = true; });\n}",
+      "files": {
+       "zap.json": "[\n  {\"title\":\"The Green Hornet\",\"starring\":\"Jay Chou, Cameron Diaz, Seth Rogen\",\"rate\":\"AP\",\"poster\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' width='100' height='140'%3E%3Crect width='100' height='140' fill='seagreen'/%3E%3Ctext x='20' y='90' font-size='60'%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E\",\"date\":\"Friday 7 June 2024\",\"time\":\"09:20\"},\n  {\"title\":\"Young Sheldon\",\"starring\":\"Montana Jordan, Raegan Revord, Zoe Perry\",\"rate\":\"12\",\"poster\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' width='100' height='140'%3E%3Crect width='100' height='140' fill='skyblue'/%3E%3Ctext x='20' y='90' font-size='60'%3E%F0%9F%A4%93%3C/text%3E%3C/svg%3E\",\"date\":\"Friday 7 June 2024\",\"time\":\"15:05\"},\n  {\"title\":\"Jerry Maguire\",\"starring\":\"Kelly Preston, Renée Zellweger, Cuba Gooding Jr.\",\"rate\":\"12\",\"poster\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' width='100' height='140'%3E%3Crect width='100' height='140' fill='gold'/%3E%3Ctext x='20' y='90' font-size='60'%3E%F0%9F%8F%88%3C/text%3E%3C/svg%3E\",\"date\":\"Friday 7 June 2024\",\"time\":\"15:25\"},\n  {\"title\":\"Creed\",\"starring\":\"Sylvester Stallone, Tessa Thompson, Michael B. Jordan\",\"rate\":\"AP\",\"poster\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' width='100' height='140'%3E%3Crect width='100' height='140' fill='tomato'/%3E%3Ctext x='20' y='90' font-size='60'%3E%F0%9F%A5%8A%3C/text%3E%3C/svg%3E\",\"date\":\"Friday 7 June 2024\",\"time\":\"20:00\"}\n]"
+      }
+     },
+     "tests": [
+      {
+       "name": "case, screen, bars and knobs have the right colours",
+       "code": "const px = (x, y) => [...$(\"canvas\").getContext(\"2d\").getImageData(x, y, 1, 1).data].slice(0, 3).join();\neq(px(10, 10), \"94,94,94\", \"case\"); eq(px(60, 150), \"255,255,255\", \"left of the bars\"); [\"255,255,0\", \"0,255,0\", \"0,255,255\", \"255,0,255\", \"255,0,0\", \"0,0,255\"].forEach((c, i) => eq(px(106 + 45 * i, 150), c, \"bar \" + (i + 1))); [103, 168, 232].forEach(y => eq(px(401, y), \"255,255,255\", \"knob\"));"
+      },
+      {
+       "name": "the space between the knobs is grey",
+       "code": "const px = (x, y) => [...$(\"canvas\").getContext(\"2d\").getImageData(x, y, 1, 1).data].slice(0, 3).join();\neq(px(401, 135), \"94,94,94\"); eq(px(401, 205), \"94,94,94\");"
+      }
+     ],
+     "rubric": [
+      "2p: canvas (or SVG/CSS) set up, the case",
+      "3p: the screen with the six coloured bars",
+      "3p: the three round knobs"
+     ],
+     "refs": [
+      "c11 p5",
+      "c11 p9",
+      "c11 p14"
+     ]
+    },
+    {
+     "id": "3b",
+     "points": 8,
+     "q": "When the television is clicked, a film is chosen from the list in the file `zap.json`. Use fetch and promises to read the file from a local http server (start one for example with Python: `python3 -m http.server 5000`). At every click on the television a film is chosen at random, and under the television appear the date and time when it is shown, its title and its poster (the image from the path in the field `poster`).",
+     "code": "// zap.json, one element of the array\n{ \"title\": \"Young Sheldon\", \"starring\": \"Montana Jordan, Raegan Revord, Zoe Perry\", \"rate\": \"12\",\n  \"poster\": \"posters/05.jpg\", \"date\": \"Friday 7 June 2024\", \"time\": \"15:05\" }",
+     "note": "In our copy of the file the posters are simple coloured pictures and only a few films are kept.",
+     "answer": "Load the file once, when the page opens, and keep the array. `fetch` gives a promise for the response, `response.json()` a second one for the data. `fetch` is not rejected for a 404, so check `response.ok`. At a click choose the index with `Math.floor(Math.random() * films.length)`: whole numbers from 0 to length - 1. A click before the file has arrived finds an empty list, so it must do nothing.\nThe http server is needed because `fetch` does not work on pages opened as `file://`.",
+     "sol": "// JavaScript\nlet films = [];\n\nfetch(\"zap.json\")\n  .then(response => {\n    if (!response.ok) throw new Error(\"HTTP error \" + response.status);\n    return response.json();\n  })\n  .then(data => { films = data; })\n  .catch(err => console.log(\"Could not load the list: \" + err.message));\n\ntv.addEventListener(\"click\", () => {\n  if (films.length === 0) return;          // not loaded yet\n  const film = films[Math.floor(Math.random() * films.length)];\n  document.getElementById(\"info\").innerHTML =\n    '<div id=\"film\"><b>' + film.date + \"</b><br>\" + film.time + \" - \" + film.title +\n    '<br><img src=\"' + film.poster + '\" alt=\"poster\" width=\"120\">' +\n    '<p id=\"more\" hidden>With: ' + film.starring + \". Rating: \" + film.rate + \"</p></div>\";\n  addHover();\n});",
+     "run": {
+      "html": "<canvas id=\"tv\" width=\"466\" height=\"336\"></canvas>\n<div id=\"info\"></div>",
+      "css": "#tv { cursor: pointer; }",
+      "js": "const tv = document.getElementById(\"tv\");\nconst ctx = tv.getContext(\"2d\");\n\nctx.fillStyle = \"#5e5e5e\";                 // the case\nctx.fillRect(0, 0, 466, 336);\nctx.fillStyle = \"white\";                   // the screen\nctx.fillRect(32, 32, 330, 258);\n\nconst colours = [\"yellow\", \"lime\", \"cyan\", \"magenta\", \"red\", \"blue\"];\ncolours.forEach((colour, i) => {\n  ctx.fillStyle = colour;\n  ctx.fillRect(84 + i * 45, 38, 45, 246);\n});\n\nctx.fillStyle = \"white\";                   // the three knobs\n[[103, 19], [168, 17], [232, 13]].forEach(([y, r]) => {\n  ctx.beginPath();\n  ctx.arc(401, y, r, 0, 2 * Math.PI);\n  ctx.fill();\n});\n\nlet films = [];\n\nfetch(\"zap.json\")\n  .then(response => {\n    if (!response.ok) throw new Error(\"HTTP error \" + response.status);\n    return response.json();\n  })\n  .then(data => { films = data; })\n  .catch(err => console.log(\"Could not load the list: \" + err.message));\n\ntv.addEventListener(\"click\", () => {\n  if (films.length === 0) return;          // not loaded yet\n  const film = films[Math.floor(Math.random() * films.length)];\n  document.getElementById(\"info\").innerHTML =\n    '<div id=\"film\"><b>' + film.date + \"</b><br>\" + film.time + \" - \" + film.title +\n    '<br><img src=\"' + film.poster + '\" alt=\"poster\" width=\"120\">' +\n    '<p id=\"more\" hidden>With: ' + film.starring + \". Rating: \" + film.rate + \"</p></div>\";\n  addHover();\n});\n\nfunction addHover() {\n  const film = document.getElementById(\"film\");\n  const more = document.getElementById(\"more\");\n  film.addEventListener(\"mouseenter\", () => { more.hidden = false; });\n  film.addEventListener(\"mouseleave\", () => { more.hidden = true; });\n}",
+      "files": {
+       "zap.json": "[\n  {\"title\":\"The Green Hornet\",\"starring\":\"Jay Chou, Cameron Diaz, Seth Rogen\",\"rate\":\"AP\",\"poster\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' width='100' height='140'%3E%3Crect width='100' height='140' fill='seagreen'/%3E%3Ctext x='20' y='90' font-size='60'%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E\",\"date\":\"Friday 7 June 2024\",\"time\":\"09:20\"},\n  {\"title\":\"Young Sheldon\",\"starring\":\"Montana Jordan, Raegan Revord, Zoe Perry\",\"rate\":\"12\",\"poster\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' width='100' height='140'%3E%3Crect width='100' height='140' fill='skyblue'/%3E%3Ctext x='20' y='90' font-size='60'%3E%F0%9F%A4%93%3C/text%3E%3C/svg%3E\",\"date\":\"Friday 7 June 2024\",\"time\":\"15:05\"},\n  {\"title\":\"Jerry Maguire\",\"starring\":\"Kelly Preston, Renée Zellweger, Cuba Gooding Jr.\",\"rate\":\"12\",\"poster\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' width='100' height='140'%3E%3Crect width='100' height='140' fill='gold'/%3E%3Ctext x='20' y='90' font-size='60'%3E%F0%9F%8F%88%3C/text%3E%3C/svg%3E\",\"date\":\"Friday 7 June 2024\",\"time\":\"15:25\"},\n  {\"title\":\"Creed\",\"starring\":\"Sylvester Stallone, Tessa Thompson, Michael B. Jordan\",\"rate\":\"AP\",\"poster\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' width='100' height='140'%3E%3Crect width='100' height='140' fill='tomato'/%3E%3Ctext x='20' y='90' font-size='60'%3E%F0%9F%A5%8A%3C/text%3E%3C/svg%3E\",\"date\":\"Friday 7 June 2024\",\"time\":\"20:00\"}\n]"
+      }
+     },
+     "tests": [
+      {
+       "name": "a click shows date, time, title and poster",
+       "code": "await wait(60); Math.random = () => 0.3; click(\"#tv\"); const s = text(\"#info\"); [\"Friday 7 June 2024\", \"15:05\", \"Young Sheldon\"].forEach(x => assert(s.includes(x), x + \" is missing\")); eq($$(\"#info img\").length, 1);"
+      },
+      {
+       "name": "the last film can be chosen and the old one is replaced",
+       "code": "await wait(60); Math.random = () => 0; click(\"#tv\"); Math.random = () => 0.999; click(\"#tv\"); assert(text(\"#info\").includes(\"Creed\"), \"last film\"); assert(!text(\"#info\").includes(\"Hornet\"), \"the first film is still there\");"
+      },
+      {
+       "name": "a click before the file has arrived is no error",
+       "code": "click(\"#tv\"); eq(errors, []); eq(text(\"#info\"), \"\");"
+      }
+     ],
+     "rubric": [
+      "3p: fetch with promises, response turned into an array",
+      "1p: click handler on the television",
+      "2p: random film, a new one at every click",
+      "2p: date, time, title and poster under the television"
+     ],
+     "refs": [
+      "c10 p72",
+      "c10 p74",
+      "c8 p16"
+     ]
+    },
+    {
+     "id": "3c",
+     "points": 4,
+     "q": "When the mouse is over a film, extra information about it appears under the poster: the cast and the rating.",
+     "note": "The picture in the paper showed: television, \"Vineri 7 iunie 2024\", \"15:05 - Tânărul Sheldon\", the poster and, under it, \"Cu: Montana Jordan, Raegan Revord, Zoe Perry. Rating: 12\".",
+     "answer": "The extra text is already in the page with the attribute `hidden`; `mouseenter` shows it and `mouseleave` hides it. These two do not fire again when the mouse moves from the film to one of its children, as `mouseover` and `mouseout` do. The film is new at each click, so the listeners are added after it was created.",
+     "sol": "// JavaScript\nfunction addHover() {\n  const film = document.getElementById(\"film\");\n  const more = document.getElementById(\"more\");\n  film.addEventListener(\"mouseenter\", () => { more.hidden = false; });\n  film.addEventListener(\"mouseleave\", () => { more.hidden = true; });\n}",
+     "run": {
+      "html": "<canvas id=\"tv\" width=\"466\" height=\"336\"></canvas>\n<div id=\"info\"></div>",
+      "css": "#tv { cursor: pointer; }",
+      "js": "const tv = document.getElementById(\"tv\");\nconst ctx = tv.getContext(\"2d\");\n\nctx.fillStyle = \"#5e5e5e\";                 // the case\nctx.fillRect(0, 0, 466, 336);\nctx.fillStyle = \"white\";                   // the screen\nctx.fillRect(32, 32, 330, 258);\n\nconst colours = [\"yellow\", \"lime\", \"cyan\", \"magenta\", \"red\", \"blue\"];\ncolours.forEach((colour, i) => {\n  ctx.fillStyle = colour;\n  ctx.fillRect(84 + i * 45, 38, 45, 246);\n});\n\nctx.fillStyle = \"white\";                   // the three knobs\n[[103, 19], [168, 17], [232, 13]].forEach(([y, r]) => {\n  ctx.beginPath();\n  ctx.arc(401, y, r, 0, 2 * Math.PI);\n  ctx.fill();\n});\n\nlet films = [];\n\nfetch(\"zap.json\")\n  .then(response => {\n    if (!response.ok) throw new Error(\"HTTP error \" + response.status);\n    return response.json();\n  })\n  .then(data => { films = data; })\n  .catch(err => console.log(\"Could not load the list: \" + err.message));\n\ntv.addEventListener(\"click\", () => {\n  if (films.length === 0) return;          // not loaded yet\n  const film = films[Math.floor(Math.random() * films.length)];\n  document.getElementById(\"info\").innerHTML =\n    '<div id=\"film\"><b>' + film.date + \"</b><br>\" + film.time + \" - \" + film.title +\n    '<br><img src=\"' + film.poster + '\" alt=\"poster\" width=\"120\">' +\n    '<p id=\"more\" hidden>With: ' + film.starring + \". Rating: \" + film.rate + \"</p></div>\";\n  addHover();\n});\n\nfunction addHover() {\n  const film = document.getElementById(\"film\");\n  const more = document.getElementById(\"more\");\n  film.addEventListener(\"mouseenter\", () => { more.hidden = false; });\n  film.addEventListener(\"mouseleave\", () => { more.hidden = true; });\n}",
+      "files": {
+       "zap.json": "[\n  {\"title\":\"The Green Hornet\",\"starring\":\"Jay Chou, Cameron Diaz, Seth Rogen\",\"rate\":\"AP\",\"poster\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' width='100' height='140'%3E%3Crect width='100' height='140' fill='seagreen'/%3E%3Ctext x='20' y='90' font-size='60'%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E\",\"date\":\"Friday 7 June 2024\",\"time\":\"09:20\"},\n  {\"title\":\"Young Sheldon\",\"starring\":\"Montana Jordan, Raegan Revord, Zoe Perry\",\"rate\":\"12\",\"poster\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' width='100' height='140'%3E%3Crect width='100' height='140' fill='skyblue'/%3E%3Ctext x='20' y='90' font-size='60'%3E%F0%9F%A4%93%3C/text%3E%3C/svg%3E\",\"date\":\"Friday 7 June 2024\",\"time\":\"15:05\"},\n  {\"title\":\"Jerry Maguire\",\"starring\":\"Kelly Preston, Renée Zellweger, Cuba Gooding Jr.\",\"rate\":\"12\",\"poster\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' width='100' height='140'%3E%3Crect width='100' height='140' fill='gold'/%3E%3Ctext x='20' y='90' font-size='60'%3E%F0%9F%8F%88%3C/text%3E%3C/svg%3E\",\"date\":\"Friday 7 June 2024\",\"time\":\"15:25\"},\n  {\"title\":\"Creed\",\"starring\":\"Sylvester Stallone, Tessa Thompson, Michael B. Jordan\",\"rate\":\"AP\",\"poster\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' width='100' height='140'%3E%3Crect width='100' height='140' fill='tomato'/%3E%3Ctext x='20' y='90' font-size='60'%3E%F0%9F%A5%8A%3C/text%3E%3C/svg%3E\",\"date\":\"Friday 7 June 2024\",\"time\":\"20:00\"}\n]"
+      }
+     },
+     "tests": [
+      {
+       "name": "the cast and the rating appear only while the mouse is there",
+       "code": "await wait(60); Math.random = () => 0.3; click(\"#tv\"); assert(!$(\"#info\").innerText.includes(\"Raegan\"), \"visible too early\"); fire(\"#film\", \"mouseenter\"); const s = $(\"#info\").innerText; assert(s.includes(\"Raegan Revord\") && s.includes(\"12\"), \"cast or rating missing\"); fire(\"#film\", \"mouseleave\"); assert(!$(\"#info\").innerText.includes(\"Raegan\"), \"still visible\");"
+      },
+      {
+       "name": "it is under the poster",
+       "code": "await wait(60); click(\"#tv\"); fire(\"#film\", \"mouseenter\"); assert(box(\"#more\").top >= box(\"#info img\").bottom - 1, \"not under the poster\");"
+      }
+     ],
+     "rubric": [
+      "2p: events for the mouse entering (and leaving) the film",
+      "2p: cast and rating shown under the poster"
+     ],
+     "refs": [
+      "c8 p10",
+      "c7 p21"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,400 @@
+{
+ "id": "2025-01-27",
+ "title": "Exam 27 January 2025",
+ "kind": "past",
+ "focus": "This year's lecturer, Claudia Chiriță: the first January 2025 exam, solved on a computer. All tasks were compulsory and 3 of the 6 points were needed to pass; here 1 point = 10 marks. The paper gives marks only per section; the split inside a section is ours.",
+ "date": "2025-01-27",
+ "minutes": 120,
+ "total": 60,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "A. Layout, transitions, media query",
+   "points": 15,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 8,
+     "q": "Write an HTML file `sher.html` that contains a div with the class `container`. Inside it add 8 more divs. Create a file `sher.css` with CSS rules that make the page look like the picture, and:\n- every column is 80px wide\n- the space between rows and columns is 4px\n- the divs have a padding of 26px\n- the text is centred horizontally\n- the divs (except the circle) have the background `#fbec5d` or `DarkOrange` (the legs and the beak), black text and a dotted border of 3px in the colour `Indigo`\n- the div shaped like a circle has no border and has the background `Ivory`.",
+     "img": "exams/img/2025-01-27-sher.png",
+     "alt": "A yellow bird made of boxes: 1 is the orange beak, a large head with a white oval \"o\", 2 and 3 the neck, 4 the wide body, 6 the orange leg",
+     "note": "The statement says 8 divs, but the picture (and the numbering, which has no 5) shows only 7 with the circle. We follow the picture. An extra empty div is not worth marks. The paper also had a bonus without marks: name the bird in an HTML comment (`<!-- ... -->`). The official answer is not published.",
+     "answer": "Draw the grid lines over the picture: 5 columns, 7 rows. The beak is in column 1, row 2; the head covers columns 2-3 and rows 1-2; 2 and 3 are in column 3; the body covers columns 3-5; the leg is in column 4.\nThe container gets `display: grid`, `repeat(5, 80px)` and `gap: 4px`; every box gets its place with `grid-area`.\n`.container .limb` is needed for the orange boxes: `.limb` alone loses against `.container div`, which has the higher specificity.",
+     "sol": "<!-- HTML -->\n<!-- the bird: write the name of the species here -->\n<div class=\"container\">\n  <div class=\"limb beak\">1</div>\n  <div class=\"head\"><div class=\"eye\">o</div></div>\n  <div class=\"neck1\">2</div>\n  <div class=\"neck2\">3</div>\n  <div class=\"body\">4</div>\n  <div class=\"limb leg\">6</div>\n</div>\n\n/* CSS */\nbody { background: LightSteelBlue; }\n\n.container {\n  display: grid;\n  grid-template-columns: repeat(5, 80px);\n  grid-template-rows: 96px auto auto auto 62px 62px auto;\n  gap: 4px;\n}\n.container div {\n  padding: 26px;\n  border: 3px dotted Indigo;\n  background: #fbec5d;\n  color: black;\n  text-align: center;\n}\n.container .limb { background: DarkOrange; }   /* two classes beat \".container div\" */\n\n/* row / column / how many rows / how many columns */\n.beak  { grid-area: 2 / 1; }\n.head  { grid-area: 1 / 2 / span 2 / span 2; display: grid; place-content: center; }\n.neck1 { grid-area: 3 / 3; }\n.neck2 { grid-area: 4 / 3; }\n.body  { grid-area: 5 / 3 / span 2 / span 3; display: grid; align-content: center; }\n.leg   { grid-area: 7 / 4; }\n\n.container .eye {\n  border: none;\n  border-radius: 50%;\n  background: Ivory;\n}",
+     "run": {
+      "html": "<!-- the bird: write the name of the species here -->\n<div class=\"container\">\n  <div class=\"limb beak\">1</div>\n  <div class=\"head\"><div class=\"eye\">o</div></div>\n  <div class=\"neck1\">2</div>\n  <div class=\"neck2\">3</div>\n  <div class=\"body\">4</div>\n  <div class=\"limb leg\">6</div>\n</div>",
+      "css": "body { background: LightSteelBlue; }\n\n.container {\n  display: grid;\n  grid-template-columns: repeat(5, 80px);\n  grid-template-rows: 96px auto auto auto 62px 62px auto;\n  gap: 4px;\n}\n.container div {\n  padding: 26px;\n  border: 3px dotted Indigo;\n  background: #fbec5d;\n  color: black;\n  text-align: center;\n}\n.container .limb { background: DarkOrange; }   /* two classes beat \".container div\" */\n\n/* row / column / how many rows / how many columns */\n.beak  { grid-area: 2 / 1; }\n.head  { grid-area: 1 / 2 / span 2 / span 2; display: grid; place-content: center; }\n.neck1 { grid-area: 3 / 3; }\n.neck2 { grid-area: 4 / 3; }\n.body  { grid-area: 5 / 3 / span 2 / span 3; display: grid; align-content: center; }\n.leg   { grid-area: 7 / 4; }\n\n.container .eye {\n  border: none;\n  border-radius: 50%;\n  background: Ivory;\n}\n\n.container .eye { transition: 0.4s; }\n\n.container .eye:active {\n  background: Crimson;\n  color: Crimson;\n  transform: scale(0.333);\n}\n\n@media (min-width: 330px) and (max-width: 620px) {\n  .container { display: block; }\n  .container .eye { transform: scaleX(0.5); }\n}"
+     },
+     "tests": [
+      {
+       "name": "the columns and gaps have the right size",
+       "code": "near(box(\".beak\").width, 80, 1, \"width of box 1\"); near(box(\".head\").width, 164, 1, \"width of the head\"); near(box(\".body\").width, 248, 1, \"width of box 4\"); near(box(\".head\").left - box(\".beak\").right, 4, 1, \"gap between columns\"); near(box(\".neck2\").top - box(\".neck1\").bottom, 4, 1, \"gap between rows\");"
+      },
+      {
+       "name": "the boxes stand as in the picture",
+       "code": "near(box(\".beak\").bottom, box(\".head\").bottom, 1, \"bottom of 1 and of the head\"); near(box(\".neck1\").right, box(\".head\").right, 1, \"right side of 2 and of the head\"); near(box(\".neck1\").left, box(\".body\").left, 1, \"left side of 2 and 4\"); near(box(\".leg\").left + box(\".leg\").width / 2, box(\".body\").left + box(\".body\").width / 2, 1, \"6 is under the middle of 4\"); assert(box(\".body\").top > box(\".neck2\").bottom && box(\".leg\").top > box(\".body\").bottom, \"order from top to bottom\");"
+      },
+      {
+       "name": "colours, padding, border and circle",
+       "code": "eq(css(\".beak\", \"background-color\"), rgb(\"DarkOrange\")); eq(css(\".body\", \"background-color\"), rgb(\"#fbec5d\")); eq(css(\".eye\", \"background-color\"), rgb(\"Ivory\")); eq(css(\".body\", \"padding-left\"), \"26px\"); eq(css(\".body\", \"border-top\"), \"3px dotted \" + rgb(\"Indigo\")); eq(css(\".eye\", \"border-top-width\"), \"0px\"); eq(css(\".eye\", \"border-top-left-radius\"), \"50%\"); eq(css(\".body\", \"text-align\"), \"center\");"
+      }
+     ],
+     "rubric": [
+      "2p: container and nested divs in the HTML",
+      "3p: grid with 80px columns and 4px gap, every box in the right place",
+      "2p: padding, dotted border, centred text and the right colours",
+      "1p: the circle (border-radius 50%, no border, Ivory)"
+     ],
+     "refs": [
+      "c4 p51",
+      "c4 p57",
+      "c3 p27"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 3,
+     "q": "Add CSS rules so that while the mouse button is held down on the div shaped like a circle:\n- the div has the background (and text) `Crimson`\n- it shrinks to a third of its initial size, gradually, in a transition of 0.4 seconds.",
+     "img": "exams/img/2025-01-27-sher-active.png",
+     "alt": "The same bird, the eye is a small crimson oval",
+     "answer": "\"Held down\" is the pseudo-class `:active`, not `:hover`. Colours and `transform: scale(0.333)` go in the `:active` rule, the `transition` in the normal rule so that the way back is gradual too. When the circle becomes smaller than the place where the mouse is, it stays active until the button is released.",
+     "sol": "/* CSS */\n.container .eye { transition: 0.4s; }\n\n.container .eye:active {\n  background: Crimson;\n  color: Crimson;\n  transform: scale(0.333);\n}",
+     "run": {
+      "html": "<!-- the bird: write the name of the species here -->\n<div class=\"container\">\n  <div class=\"limb beak\">1</div>\n  <div class=\"head\"><div class=\"eye\">o</div></div>\n  <div class=\"neck1\">2</div>\n  <div class=\"neck2\">3</div>\n  <div class=\"body\">4</div>\n  <div class=\"limb leg\">6</div>\n</div>",
+      "css": "body { background: LightSteelBlue; }\n\n.container {\n  display: grid;\n  grid-template-columns: repeat(5, 80px);\n  grid-template-rows: 96px auto auto auto 62px 62px auto;\n  gap: 4px;\n}\n.container div {\n  padding: 26px;\n  border: 3px dotted Indigo;\n  background: #fbec5d;\n  color: black;\n  text-align: center;\n}\n.container .limb { background: DarkOrange; }   /* two classes beat \".container div\" */\n\n/* row / column / how many rows / how many columns */\n.beak  { grid-area: 2 / 1; }\n.head  { grid-area: 1 / 2 / span 2 / span 2; display: grid; place-content: center; }\n.neck1 { grid-area: 3 / 3; }\n.neck2 { grid-area: 4 / 3; }\n.body  { grid-area: 5 / 3 / span 2 / span 3; display: grid; align-content: center; }\n.leg   { grid-area: 7 / 4; }\n\n.container .eye {\n  border: none;\n  border-radius: 50%;\n  background: Ivory;\n}\n\n.container .eye { transition: 0.4s; }\n\n.container .eye:active {\n  background: Crimson;\n  color: Crimson;\n  transform: scale(0.333);\n}\n\n@media (min-width: 330px) and (max-width: 620px) {\n  .container { display: block; }\n  .container .eye { transform: scaleX(0.5); }\n}"
+     },
+     "tests": [
+      {
+       "name": "the rule for :active is right",
+       "code": "eq(rule(\".container .eye:active\", \"background-color\"), \"crimson\"); eq(rule(\".container .eye:active\", \"color\"), \"crimson\"); eq(rule(\".container .eye:active\", \"transform\"), \"scale(0.333)\");"
+      },
+      {
+       "name": "the change is gradual, both ways",
+       "code": "eq(css(\".eye\", \"transition-duration\"), \"0.4s\");"
+      }
+     ],
+     "rubric": [
+      "1p: :active with Crimson background and text",
+      "1p: scale to a third",
+      "1p: transition of 0.4s"
+     ],
+     "refs": [
+      "c4 p4",
+      "c5 p28",
+      "c5 p34"
+     ]
+    },
+    {
+     "id": "1c",
+     "points": 4,
+     "q": "Write a media query for windows with a width between 330px and 620px so that the divs are no longer shown with the layout above but in the default format, one under the other, taking the whole width of the container, as in the picture. Also, the circle is shrunk to half horizontally.",
+     "img": "exams/img/2025-01-27-sher-media.png",
+     "alt": "All boxes stacked one under the other, full width; the eye is narrower",
+     "answer": "Between two widths means `(min-width: 330px) and (max-width: 620px)`, both ends included. `display: block` on the container switches the grid off, so the divs are stacked and full width again. `scaleX(0.5)` halves only the width. Put the query after the normal rules. The exact place of the oval in the head depends on how you centred it and is not important.",
+     "sol": "/* CSS */\n@media (min-width: 330px) and (max-width: 620px) {\n  .container { display: block; }\n  .container .eye { transform: scaleX(0.5); }\n}",
+     "run": {
+      "html": "<!-- the bird: write the name of the species here -->\n<div class=\"container\">\n  <div class=\"limb beak\">1</div>\n  <div class=\"head\"><div class=\"eye\">o</div></div>\n  <div class=\"neck1\">2</div>\n  <div class=\"neck2\">3</div>\n  <div class=\"body\">4</div>\n  <div class=\"limb leg\">6</div>\n</div>",
+      "css": "body { background: LightSteelBlue; }\n\n.container {\n  display: grid;\n  grid-template-columns: repeat(5, 80px);\n  grid-template-rows: 96px auto auto auto 62px 62px auto;\n  gap: 4px;\n}\n.container div {\n  padding: 26px;\n  border: 3px dotted Indigo;\n  background: #fbec5d;\n  color: black;\n  text-align: center;\n}\n.container .limb { background: DarkOrange; }   /* two classes beat \".container div\" */\n\n/* row / column / how many rows / how many columns */\n.beak  { grid-area: 2 / 1; }\n.head  { grid-area: 1 / 2 / span 2 / span 2; display: grid; place-content: center; }\n.neck1 { grid-area: 3 / 3; }\n.neck2 { grid-area: 4 / 3; }\n.body  { grid-area: 5 / 3 / span 2 / span 3; display: grid; align-content: center; }\n.leg   { grid-area: 7 / 4; }\n\n.container .eye {\n  border: none;\n  border-radius: 50%;\n  background: Ivory;\n}\n\n.container .eye { transition: 0.4s; }\n\n.container .eye:active {\n  background: Crimson;\n  color: Crimson;\n  transform: scale(0.333);\n}\n\n@media (min-width: 330px) and (max-width: 620px) {\n  .container { display: block; }\n  .container .eye { transform: scaleX(0.5); }\n}"
+     },
+     "tests": [
+      {
+       "name": "stacked and full width inside the range",
+       "code": "const c = box(\".container\"), kids = [...$(\".container\").children]; kids.forEach((k, i) => { near(box(k).width, c.width, 1, \"width of box \" + (i + 1)); if (i) near(box(k).top, box(kids[i - 1]).bottom, 1, \"box \" + (i + 1) + \" is under the one before\"); }); await wait(550); eq(css(\".eye\", \"transform\"), \"matrix(0.5, 0, 0, 1, 0, 0)\");",
+       "width": 475
+      },
+      {
+       "name": "the ends of the range belong to it",
+       "code": "eq(css(\".container\", \"display\"), \"block\");",
+       "width": 620
+      },
+      {
+       "name": "the grid is back just outside the range",
+       "code": "eq(css(\".container\", \"display\"), \"grid\");",
+       "width": 621
+      }
+     ],
+     "rubric": [
+      "1p: the condition of the media query",
+      "2p: the grid is switched off, boxes stacked and full width",
+      "1p: circle halved with scaleX"
+     ],
+     "refs": [
+      "c5 p10",
+      "c5 p28",
+      "c3 p52"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "B. Burst the bubble! Events, DOM, sessionStorage",
+   "points": 25,
+   "parts": [
+    {
+     "id": "2a",
+     "points": 7,
+     "q": "Write an HTML file `soap.html` with an empty body that loads the given style file `soap.css`. Add JavaScript code in the file `soap.js` to make a small game with soap bubbles.\nWhen the key `s` is pressed, a soap bubble appears on the screen at a random position: use the image `bubble-1.png` from the folder `resources/images`.",
+     "note": "The picture was a transparent soap bubble on a dark background. The model solution uses emoji instead of the image files, and a small CSS file of our own.",
+     "answer": "A `keydown` listener on `document` checks `e.key`. It creates an `img` with `position: absolute` and random `left` and `top`: `Math.random()` times the window size minus the image size, so that the bubble is fully visible. The units matter: `\"120px\"`, not `120`.",
+     "sol": "/* CSS */\nbody { background: #333; color: white; }\n.bubble { position: absolute; width: 100px; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; }\n\n// JavaScript\n// In the exam: const pic = n => \"resources/images/bubble-\" + n + \".png\";\n// Here there are no image files, so each picture is an emoji.\nconst faces = [\"🫧\", \"💦\", \"💥\", \"✨\"];\nconst pic = n => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">' +\n  '<text y=\"80\" font-size=\"75\">' + faces[n - 1] + \"</text></svg>\");\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key !== \"s\") return;\n  const bubble = document.createElement(\"img\");\n  bubble.src = pic(1);\n  bubble.className = \"bubble\";\n  bubble.style.left = Math.random() * (window.innerWidth - 100) + \"px\";\n  bubble.style.top = Math.random() * (window.innerHeight - 100) + \"px\";\n  bubble.addEventListener(\"click\", () => burst(bubble), { once: true });\n  document.body.append(bubble);\n});",
+     "run": {
+      "css": "body { background: #333; color: white; }\n.bubble { position: absolute; width: 100px; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; }",
+      "js": "// In the exam: const pic = n => \"resources/images/bubble-\" + n + \".png\";\n// Here there are no image files, so each picture is an emoji.\nconst faces = [\"🫧\", \"💦\", \"💥\", \"✨\"];\nconst pic = n => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">' +\n  '<text y=\"80\" font-size=\"75\">' + faces[n - 1] + \"</text></svg>\");\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key !== \"s\") return;\n  const bubble = document.createElement(\"img\");\n  bubble.src = pic(1);\n  bubble.className = \"bubble\";\n  bubble.style.left = Math.random() * (window.innerWidth - 100) + \"px\";\n  bubble.style.top = Math.random() * (window.innerHeight - 100) + \"px\";\n  bubble.addEventListener(\"click\", () => burst(bubble), { once: true });\n  document.body.append(bubble);\n});\n\nfunction burst(bubble) {\n  countBurst();\n  let n = 1;\n  const timer = setInterval(() => {\n    n++;\n    if (n <= 4) {\n      bubble.src = pic(n);\n    } else {\n      clearInterval(timer);\n      bubble.remove();\n    }\n  }, 100);\n}\n\nlet moving = null;       // the interval, or null when the bubbles stand still\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"p\" && moving === null) moving = setInterval(moveAll, 50);\n  if (e.key === \"f\") {\n    clearInterval(moving);\n    moving = null;\n  }\n});\n\nfunction moveAll() {\n  for (const bubble of document.querySelectorAll(\".bubble\")) {\n    // a step between -10 and 10 in both directions\n    bubble.style.left = parseFloat(bubble.style.left) + Math.random() * 20 - 10 + \"px\";\n    bubble.style.top = parseFloat(bubble.style.top) + Math.random() * 20 - 10 + \"px\";\n  }\n}\n\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet total = Number(sessionStorage.getItem(\"burst\"));   // null becomes 0\ncounter.textContent = total;\n\nfunction countBurst() {\n  total++;\n  sessionStorage.setItem(\"burst\", total);\n  counter.textContent = total;\n}"
+     },
+     "tests": [
+      {
+       "name": "s makes a bubble inside the window",
+       "code": "key(\"s\"); key(\"s\"); eq($$(\".bubble\").length, 2, \"bubbles\"); const b = box(\".bubble\"); assert(b.left >= 0 && b.right <= innerWidth && b.top >= 0, \"outside the window\");"
+      },
+      {
+       "name": "other keys make none",
+       "code": "key(\"p\"); key(\"f\"); key(\"a\"); eq($$(\".bubble\").length, 0);"
+      },
+      {
+       "name": "the position is random",
+       "code": "Math.random = () => 0; key(\"s\"); Math.random = () => 0.5; key(\"s\"); assert($$(\".bubble\")[0].style.left !== $$(\".bubble\")[1].style.left, \"same place\");"
+      }
+     ],
+     "rubric": [
+      "2p: the page loads the CSS and JS files correctly",
+      "1p: keydown listener and the check for s",
+      "2p: the image is created and added to the page",
+      "2p: random position inside the window"
+     ],
+     "refs": [
+      "c8 p14",
+      "c7 p31",
+      "c6 p35"
+     ]
+    },
+    {
+     "id": "2b",
+     "points": 7,
+     "q": "When a bubble on the screen is clicked, it bursts: its image is replaced in turn by the images `bubble-2.png`, `bubble-3.png`, `bubble-4.png`, and then it disappears.",
+     "answer": "The pictures must be visible one after the other, so a timer is needed: three changes of `src` in a normal loop would show only the last one. `setInterval` with a counter n does it, and at the fifth step it stops itself and removes the bubble. The paper does not give the time; 100 ms looks fine.\n`{ once: true }` keeps only the first click, so a double click does not burst (and count) the same bubble twice.",
+     "sol": "// JavaScript\nfunction burst(bubble) {\n  countBurst();\n  let n = 1;\n  const timer = setInterval(() => {\n    n++;\n    if (n <= 4) {\n      bubble.src = pic(n);\n    } else {\n      clearInterval(timer);\n      bubble.remove();\n    }\n  }, 100);\n}",
+     "run": {
+      "css": "body { background: #333; color: white; }\n.bubble { position: absolute; width: 100px; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; }",
+      "js": "// In the exam: const pic = n => \"resources/images/bubble-\" + n + \".png\";\n// Here there are no image files, so each picture is an emoji.\nconst faces = [\"🫧\", \"💦\", \"💥\", \"✨\"];\nconst pic = n => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">' +\n  '<text y=\"80\" font-size=\"75\">' + faces[n - 1] + \"</text></svg>\");\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key !== \"s\") return;\n  const bubble = document.createElement(\"img\");\n  bubble.src = pic(1);\n  bubble.className = \"bubble\";\n  bubble.style.left = Math.random() * (window.innerWidth - 100) + \"px\";\n  bubble.style.top = Math.random() * (window.innerHeight - 100) + \"px\";\n  bubble.addEventListener(\"click\", () => burst(bubble), { once: true });\n  document.body.append(bubble);\n});\n\nfunction burst(bubble) {\n  countBurst();\n  let n = 1;\n  const timer = setInterval(() => {\n    n++;\n    if (n <= 4) {\n      bubble.src = pic(n);\n    } else {\n      clearInterval(timer);\n      bubble.remove();\n    }\n  }, 100);\n}\n\nlet moving = null;       // the interval, or null when the bubbles stand still\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"p\" && moving === null) moving = setInterval(moveAll, 50);\n  if (e.key === \"f\") {\n    clearInterval(moving);\n    moving = null;\n  }\n});\n\nfunction moveAll() {\n  for (const bubble of document.querySelectorAll(\".bubble\")) {\n    // a step between -10 and 10 in both directions\n    bubble.style.left = parseFloat(bubble.style.left) + Math.random() * 20 - 10 + \"px\";\n    bubble.style.top = parseFloat(bubble.style.top) + Math.random() * 20 - 10 + \"px\";\n  }\n}\n\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet total = Number(sessionStorage.getItem(\"burst\"));   // null becomes 0\ncounter.textContent = total;\n\nfunction countBurst() {\n  total++;\n  sessionStorage.setItem(\"burst\", total);\n  counter.textContent = total;\n}"
+     },
+     "tests": [
+      {
+       "name": "pictures 2, 3, 4, then gone",
+       "code": "key(\"s\"); const b = $(\".bubble\"), seen = [b.src]; new MutationObserver(() => seen.push(b.src)).observe(b, { attributes: true, attributeFilter: [\"src\"] }); click(b); await wait(600); eq(seen, [pic(1), pic(2), pic(3), pic(4)]); eq($$(\".bubble\").length, 0);"
+      },
+      {
+       "name": "only the clicked bubble bursts",
+       "code": "key(\"s\"); key(\"s\"); click(\".bubble\"); await wait(600); eq($$(\".bubble\").length, 1); eq($(\".bubble\").src, pic(1));"
+      }
+     ],
+     "rubric": [
+      "2p: click handler for every bubble",
+      "3p: the images change one after the other with a timer",
+      "2p: the bubble is removed at the end and the timer stopped"
+     ],
+     "refs": [
+      "c8 p30",
+      "c7 p33",
+      "c7 p31"
+     ]
+    },
+    {
+     "id": "2c",
+     "points": 6,
+     "q": "When the key `p` is pressed, the bubbles start to float in all directions: they move randomly on the page (they may leave the screen). Hint: use `setInterval`. When the key `f` is pressed, they all stop: the bubbles no longer move.",
+     "answer": "One interval moves all bubbles, also those created later, because the list is read again at every step. `Math.random() * 20 - 10` is a step between -10 and 10. `left` is a string such as \"120px\": `parseFloat` takes the number out of it.\nThe id of the interval is kept in a variable outside the handler, so that `f` can stop it. The check `moving === null` is important: pressing `p` twice would start two intervals, and `f` could stop only the last.",
+     "sol": "// JavaScript\nlet moving = null;       // the interval, or null when the bubbles stand still\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"p\" && moving === null) moving = setInterval(moveAll, 50);\n  if (e.key === \"f\") {\n    clearInterval(moving);\n    moving = null;\n  }\n});\n\nfunction moveAll() {\n  for (const bubble of document.querySelectorAll(\".bubble\")) {\n    // a step between -10 and 10 in both directions\n    bubble.style.left = parseFloat(bubble.style.left) + Math.random() * 20 - 10 + \"px\";\n    bubble.style.top = parseFloat(bubble.style.top) + Math.random() * 20 - 10 + \"px\";\n  }\n}",
+     "run": {
+      "css": "body { background: #333; color: white; }\n.bubble { position: absolute; width: 100px; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; }",
+      "js": "// In the exam: const pic = n => \"resources/images/bubble-\" + n + \".png\";\n// Here there are no image files, so each picture is an emoji.\nconst faces = [\"🫧\", \"💦\", \"💥\", \"✨\"];\nconst pic = n => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">' +\n  '<text y=\"80\" font-size=\"75\">' + faces[n - 1] + \"</text></svg>\");\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key !== \"s\") return;\n  const bubble = document.createElement(\"img\");\n  bubble.src = pic(1);\n  bubble.className = \"bubble\";\n  bubble.style.left = Math.random() * (window.innerWidth - 100) + \"px\";\n  bubble.style.top = Math.random() * (window.innerHeight - 100) + \"px\";\n  bubble.addEventListener(\"click\", () => burst(bubble), { once: true });\n  document.body.append(bubble);\n});\n\nfunction burst(bubble) {\n  countBurst();\n  let n = 1;\n  const timer = setInterval(() => {\n    n++;\n    if (n <= 4) {\n      bubble.src = pic(n);\n    } else {\n      clearInterval(timer);\n      bubble.remove();\n    }\n  }, 100);\n}\n\nlet moving = null;       // the interval, or null when the bubbles stand still\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"p\" && moving === null) moving = setInterval(moveAll, 50);\n  if (e.key === \"f\") {\n    clearInterval(moving);\n    moving = null;\n  }\n});\n\nfunction moveAll() {\n  for (const bubble of document.querySelectorAll(\".bubble\")) {\n    // a step between -10 and 10 in both directions\n    bubble.style.left = parseFloat(bubble.style.left) + Math.random() * 20 - 10 + \"px\";\n    bubble.style.top = parseFloat(bubble.style.top) + Math.random() * 20 - 10 + \"px\";\n  }\n}\n\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet total = Number(sessionStorage.getItem(\"burst\"));   // null becomes 0\ncounter.textContent = total;\n\nfunction countBurst() {\n  total++;\n  sessionStorage.setItem(\"burst\", total);\n  counter.textContent = total;\n}"
+     },
+     "tests": [
+      {
+       "name": "p moves all bubbles",
+       "code": "key(\"s\"); key(\"s\"); const x = $$(\".bubble\").map(b => b.style.left); key(\"p\"); await wait(200); $$(\".bubble\").forEach((b, i) => assert(b.style.left !== x[i], \"a bubble did not move\"));"
+      },
+      {
+       "name": "f stops them, even after p was pressed twice",
+       "code": "key(\"s\"); key(\"p\"); key(\"p\"); await wait(120); key(\"f\"); const x = $(\".bubble\").style.left; await wait(200); eq($(\".bubble\").style.left, x);"
+      },
+      {
+       "name": "they can start again",
+       "code": "key(\"s\"); key(\"p\"); key(\"f\"); const x = $(\".bubble\").style.left; key(\"p\"); await wait(200); assert($(\".bubble\").style.left !== x, \"does not move again\");"
+      }
+     ],
+     "rubric": [
+      "2p: the key p starts an interval",
+      "2p: random step in both directions for all bubbles",
+      "2p: f stops the movement with clearInterval"
+     ],
+     "refs": [
+      "c8 p30",
+      "c7 p37",
+      "c6 p35"
+     ]
+    },
+    {
+     "id": "2d",
+     "points": 5,
+     "q": "Save in `sessionStorage` the total number of bubbles that were burst and show it in the top right corner of the screen.",
+     "answer": "Read the value at the start, turn it into a number (`Number(null)` is 0), add 1 at each burst, save it and show it. `sessionStorage` keeps the value after a reload but loses it when the tab is closed; `localStorage` would keep it. The corner is `position: fixed; top: 10px; right: 10px`.",
+     "sol": "// JavaScript\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet total = Number(sessionStorage.getItem(\"burst\"));   // null becomes 0\ncounter.textContent = total;\n\nfunction countBurst() {\n  total++;\n  sessionStorage.setItem(\"burst\", total);\n  counter.textContent = total;\n}",
+     "run": {
+      "css": "body { background: #333; color: white; }\n.bubble { position: absolute; width: 100px; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; }",
+      "js": "// In the exam: const pic = n => \"resources/images/bubble-\" + n + \".png\";\n// Here there are no image files, so each picture is an emoji.\nconst faces = [\"🫧\", \"💦\", \"💥\", \"✨\"];\nconst pic = n => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">' +\n  '<text y=\"80\" font-size=\"75\">' + faces[n - 1] + \"</text></svg>\");\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key !== \"s\") return;\n  const bubble = document.createElement(\"img\");\n  bubble.src = pic(1);\n  bubble.className = \"bubble\";\n  bubble.style.left = Math.random() * (window.innerWidth - 100) + \"px\";\n  bubble.style.top = Math.random() * (window.innerHeight - 100) + \"px\";\n  bubble.addEventListener(\"click\", () => burst(bubble), { once: true });\n  document.body.append(bubble);\n});\n\nfunction burst(bubble) {\n  countBurst();\n  let n = 1;\n  const timer = setInterval(() => {\n    n++;\n    if (n <= 4) {\n      bubble.src = pic(n);\n    } else {\n      clearInterval(timer);\n      bubble.remove();\n    }\n  }, 100);\n}\n\nlet moving = null;       // the interval, or null when the bubbles stand still\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"p\" && moving === null) moving = setInterval(moveAll, 50);\n  if (e.key === \"f\") {\n    clearInterval(moving);\n    moving = null;\n  }\n});\n\nfunction moveAll() {\n  for (const bubble of document.querySelectorAll(\".bubble\")) {\n    // a step between -10 and 10 in both directions\n    bubble.style.left = parseFloat(bubble.style.left) + Math.random() * 20 - 10 + \"px\";\n    bubble.style.top = parseFloat(bubble.style.top) + Math.random() * 20 - 10 + \"px\";\n  }\n}\n\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet total = Number(sessionStorage.getItem(\"burst\"));   // null becomes 0\ncounter.textContent = total;\n\nfunction countBurst() {\n  total++;\n  sessionStorage.setItem(\"burst\", total);\n  counter.textContent = total;\n}"
+     },
+     "tests": [
+      {
+       "name": "a burst is counted, saved and shown",
+       "code": "eq(text(\"#counter\"), \"0\"); key(\"s\"); click(\".bubble\"); eq(text(\"#counter\"), \"1\"); eq(sessionStorage.getItem(\"burst\"), \"1\");"
+      },
+      {
+       "name": "two clicks on one bubble count once",
+       "code": "key(\"s\"); click(\".bubble\"); click(\".bubble\"); eq(text(\"#counter\"), \"1\");"
+      },
+      {
+       "name": "the count goes on after a reload",
+       "code": "eq(text(\"#counter\"), \"9\"); key(\"s\"); click(\".bubble\"); eq(sessionStorage.getItem(\"burst\"), \"10\");",
+       "session": {
+        "burst": "9"
+       }
+      },
+      {
+       "name": "top right corner",
+       "code": "const b = box(\"#counter\"); assert(b.top < 60 && innerWidth - b.right < 60, \"not in the corner\");"
+      }
+     ],
+     "rubric": [
+      "3p: the total in sessionStorage, read back as a number",
+      "2p: shown and updated in the top right corner"
+     ],
+     "refs": [
+      "c9 p3",
+      "c9 p4",
+      "c4 p23"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "C. Thru the hoop! Events, canvas, fetch",
+   "points": 20,
+   "parts": [
+    {
+     "id": "3a",
+     "points": 8,
+     "q": "Write an HTML file `fibacup.html` that draws, with the `canvas` element (and JavaScript), with SVG or with CSS, a basketball court like the one in the picture.\nIf you cannot draw it, you may use the image `resources/images/court.png` to go on with the rest (with partial marks).",
+     "img": "exams/img/2025-01-27-court.png",
+     "alt": "An orange court with white lines: middle line and circle, and at both ends a large arc, a small circle and a rectangle",
+     "answer": "Fill the court, then draw white lines with `lineWidth = 5`. Two small functions, `line` and `circle`, save a lot of typing. The large arc is a circle whose centre is outside the canvas: everything outside is simply cut off. The right half is the left half mirrored: x becomes 500 - x.\nEvery shape needs its own `beginPath()`, otherwise a line connects it to the shape before.",
+     "sol": "<!-- HTML -->\n<canvas id=\"court\" width=\"500\" height=\"324\"></canvas>\n<div id=\"flags\"></div>\n<div id=\"when\"></div>\n<div id=\"country\"></div>\n\n// JavaScript\nconst field = document.getElementById(\"court\");\nconst ctx = field.getContext(\"2d\");\n\nfunction circle(x, y, r) {\n  ctx.beginPath();\n  ctx.arc(x, y, r, 0, 2 * Math.PI);\n  ctx.stroke();\n}\nfunction line(x1, y1, x2, y2) {\n  ctx.beginPath();\n  ctx.moveTo(x1, y1);\n  ctx.lineTo(x2, y2);\n  ctx.stroke();\n}\n\nctx.fillStyle = \"#e9692c\";\nctx.fillRect(0, 0, 500, 324);\nctx.strokeStyle = \"white\";\nctx.lineWidth = 5;\n\nline(250, 0, 250, 324);            // the middle\ncircle(250, 162, 57);\n\nfor (const side of [\"left\", \"right\"]) {\n  const x = d => side === \"left\" ? d : 500 - d;   // the right half is a mirror image\n  circle(x(-26), 162, 157);        // most of this circle is outside the canvas\n  circle(x(62), 162, 46);\n  line(x(0), 117, x(62), 117);\n  line(x(0), 207, x(62), 207);\n  line(x(62), 117, x(62), 207);\n}",
+     "run": {
+      "html": "<canvas id=\"court\" width=\"500\" height=\"324\"></canvas>\n<div id=\"flags\"></div>\n<div id=\"when\"></div>\n<div id=\"country\"></div>",
+      "css": "#court { cursor: pointer; }\n#flags img { margin: 10px; border: 1px solid gray; }",
+      "js": "const field = document.getElementById(\"court\");\nconst ctx = field.getContext(\"2d\");\n\nfunction circle(x, y, r) {\n  ctx.beginPath();\n  ctx.arc(x, y, r, 0, 2 * Math.PI);\n  ctx.stroke();\n}\nfunction line(x1, y1, x2, y2) {\n  ctx.beginPath();\n  ctx.moveTo(x1, y1);\n  ctx.lineTo(x2, y2);\n  ctx.stroke();\n}\n\nctx.fillStyle = \"#e9692c\";\nctx.fillRect(0, 0, 500, 324);\nctx.strokeStyle = \"white\";\nctx.lineWidth = 5;\n\nline(250, 0, 250, 324);            // the middle\ncircle(250, 162, 57);\n\nfor (const side of [\"left\", \"right\"]) {\n  const x = d => side === \"left\" ? d : 500 - d;   // the right half is a mirror image\n  circle(x(-26), 162, 157);        // most of this circle is outside the canvas\n  circle(x(62), 162, 46);\n  line(x(0), 117, x(62), 117);\n  line(x(0), 207, x(62), 207);\n  line(x(62), 117, x(62), 207);\n}\n\nlet matches = [];\n\nfetch(\"fibacup.json\")\n  .then(response => {\n    if (!response.ok) throw new Error(\"HTTP error \" + response.status);\n    return response.json();\n  })\n  .then(data => { matches = data; })\n  .catch(err => console.log(\"Could not load the list: \" + err.message));\n\nfield.addEventListener(\"click\", () => {\n  if (matches.length === 0) return;        // not loaded yet\n  const match = matches[Math.floor(Math.random() * matches.length)];\n  const flags = document.getElementById(\"flags\");\n  flags.replaceChildren(flag(match.homeflag, match.home), flag(match.guestflag, match.guest));\n  document.getElementById(\"when\").textContent = match.date + \" at \" + match.time;\n  document.getElementById(\"country\").textContent = \"\";\n});\n\nfunction flag(src, country) {\n  const img = document.createElement(\"img\");\n  img.src = src;\n  img.alt = country;\n  img.width = 90;\n  const line = document.getElementById(\"country\");\n  img.addEventListener(\"mouseover\", () => { line.textContent = country; });\n  img.addEventListener(\"mouseout\", () => { line.textContent = \"\"; });\n  return img;\n}",
+      "files": {
+       "fibacup.json": "[\n  {\"home\":\"Germany\",\"homeflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='20' fill='black'/%3E%3Crect y='20' width='90' height='20' fill='red'/%3E%3Crect y='40' width='90' height='20' fill='gold'/%3E%3C/svg%3E\",\"guest\":\"Scotland\",\"guestflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='60' fill='royalblue'/%3E%3Cpath d='M0 0L90 60M90 0L0 60' stroke='white' stroke-width='10'/%3E%3C/svg%3E\",\"date\":\"Friday 14 February 2025\",\"time\":\"12:00\"},\n  {\"home\":\"Hungary\",\"homeflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='20' fill='red'/%3E%3Crect y='20' width='90' height='20' fill='white'/%3E%3Crect y='40' width='90' height='20' fill='green'/%3E%3C/svg%3E\",\"guest\":\"Switzerland\",\"guestflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='60' fill='red'/%3E%3Cpath d='M39 12h12v12h12v12h-12v12h-12v-12h-12v-12h12z' fill='white'/%3E%3C/svg%3E\",\"date\":\"Saturday 15 February 2025\",\"time\":\"16:00\"},\n  {\"home\":\"Poland\",\"homeflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='30' fill='white'/%3E%3Crect y='30' width='90' height='30' fill='crimson'/%3E%3C/svg%3E\",\"guest\":\"Netherlands\",\"guestflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='20' fill='crimson'/%3E%3Crect y='20' width='90' height='20' fill='white'/%3E%3Crect y='40' width='90' height='20' fill='navy'/%3E%3C/svg%3E\",\"date\":\"Sunday 16 February 2025\",\"time\":\"16:00\"},\n  {\"home\":\"Romania\",\"homeflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='30' height='60' fill='blue'/%3E%3Crect x='30' width='30' height='60' fill='yellow'/%3E%3Crect x='60' width='30' height='60' fill='red'/%3E%3C/svg%3E\",\"guest\":\"Ukraine\",\"guestflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='30' fill='royalblue'/%3E%3Crect y='30' width='90' height='30' fill='gold'/%3E%3C/svg%3E\",\"date\":\"Monday 17 February 2025\",\"time\":\"16:00\"}\n]"
+      }
+     },
+     "tests": [
+      {
+       "name": "the court is orange and the middle is white",
+       "code": "const px = (x, y) => [...$(\"canvas\").getContext(\"2d\").getImageData(x, y, 1, 1).data].slice(0, 3).join();\neq(px(180, 40), \"233,105,44\"); eq(px(250, 20), \"255,255,255\", \"middle line\"); eq(px(250 + 57, 162), \"255,255,255\", \"middle circle\");"
+      },
+      {
+       "name": "both ends have the arc, the circle and the rectangle",
+       "code": "const px = (x, y) => [...$(\"canvas\").getContext(\"2d\").getImageData(x, y, 1, 1).data].slice(0, 3).join();\n[d => d, d => 499 - d].forEach(x => { eq(px(x(130), 162), \"255,255,255\", \"large arc\"); eq(px(x(108), 162), \"255,255,255\", \"small circle\"); eq(px(x(10), 117), \"255,255,255\", \"rectangle\"); eq(px(x(62), 140), \"255,255,255\", \"line in the circle\"); });"
+      }
+     ],
+     "rubric": [
+      "2p: canvas (or SVG/CSS) set up, orange court",
+      "2p: middle line and circle",
+      "4p: arcs, circles and rectangles at both ends"
+     ],
+     "refs": [
+      "c11 p12",
+      "c11 p14",
+      "c11 p21"
+     ]
+    },
+    {
+     "id": "3b",
+     "points": 8,
+     "q": "When the basketball court is clicked, a match is chosen from the list in the file `fibacup.json`. Use fetch and promises to read the file from a local http server (start one for example with Python: `python3 -m http.server 5000`). At every click on the basketball court a match is chosen at random, and under it appear the flags of the countries of the two teams (the images whose path is in the fields `homeflag` and `guestflag`) and, under the images, the date and time of the match.",
+     "code": "// fibacup.json, one element of the array\n{ \"home\": \"Hungary\", \"homeflag\": \"flags/HUN.png\", \"guest\": \"Switzerland\", \"guestflag\": \"flags/SUI.png\",\n  \"date\": \"Saturday 15 February 2025\", \"time\": \"16:00\" }",
+     "note": "In our copy of the file the flags are small drawings written directly in the field, and only a few matches are kept.",
+     "answer": "Load the list once with `fetch`, check `response.ok`, turn the response into an array with `response.json()`. At a click take a random element, make two `img` elements from the two paths and write the date under them. `replaceChildren` removes the flags of the match before, so they do not pile up.",
+     "sol": "<!-- HTML -->\n<canvas id=\"court\" width=\"500\" height=\"324\"></canvas>\n<div id=\"flags\"></div>\n<div id=\"when\"></div>\n<div id=\"country\"></div>\n\n// JavaScript\nlet matches = [];\n\nfetch(\"fibacup.json\")\n  .then(response => {\n    if (!response.ok) throw new Error(\"HTTP error \" + response.status);\n    return response.json();\n  })\n  .then(data => { matches = data; })\n  .catch(err => console.log(\"Could not load the list: \" + err.message));\n\nfield.addEventListener(\"click\", () => {\n  if (matches.length === 0) return;        // not loaded yet\n  const match = matches[Math.floor(Math.random() * matches.length)];\n  const flags = document.getElementById(\"flags\");\n  flags.replaceChildren(flag(match.homeflag, match.home), flag(match.guestflag, match.guest));\n  document.getElementById(\"when\").textContent = match.date + \" at \" + match.time;\n  document.getElementById(\"country\").textContent = \"\";\n});",
+     "run": {
+      "html": "<canvas id=\"court\" width=\"500\" height=\"324\"></canvas>\n<div id=\"flags\"></div>\n<div id=\"when\"></div>\n<div id=\"country\"></div>",
+      "css": "#court { cursor: pointer; }\n#flags img { margin: 10px; border: 1px solid gray; }",
+      "js": "const field = document.getElementById(\"court\");\nconst ctx = field.getContext(\"2d\");\n\nfunction circle(x, y, r) {\n  ctx.beginPath();\n  ctx.arc(x, y, r, 0, 2 * Math.PI);\n  ctx.stroke();\n}\nfunction line(x1, y1, x2, y2) {\n  ctx.beginPath();\n  ctx.moveTo(x1, y1);\n  ctx.lineTo(x2, y2);\n  ctx.stroke();\n}\n\nctx.fillStyle = \"#e9692c\";\nctx.fillRect(0, 0, 500, 324);\nctx.strokeStyle = \"white\";\nctx.lineWidth = 5;\n\nline(250, 0, 250, 324);            // the middle\ncircle(250, 162, 57);\n\nfor (const side of [\"left\", \"right\"]) {\n  const x = d => side === \"left\" ? d : 500 - d;   // the right half is a mirror image\n  circle(x(-26), 162, 157);        // most of this circle is outside the canvas\n  circle(x(62), 162, 46);\n  line(x(0), 117, x(62), 117);\n  line(x(0), 207, x(62), 207);\n  line(x(62), 117, x(62), 207);\n}\n\nlet matches = [];\n\nfetch(\"fibacup.json\")\n  .then(response => {\n    if (!response.ok) throw new Error(\"HTTP error \" + response.status);\n    return response.json();\n  })\n  .then(data => { matches = data; })\n  .catch(err => console.log(\"Could not load the list: \" + err.message));\n\nfield.addEventListener(\"click\", () => {\n  if (matches.length === 0) return;        // not loaded yet\n  const match = matches[Math.floor(Math.random() * matches.length)];\n  const flags = document.getElementById(\"flags\");\n  flags.replaceChildren(flag(match.homeflag, match.home), flag(match.guestflag, match.guest));\n  document.getElementById(\"when\").textContent = match.date + \" at \" + match.time;\n  document.getElementById(\"country\").textContent = \"\";\n});\n\nfunction flag(src, country) {\n  const img = document.createElement(\"img\");\n  img.src = src;\n  img.alt = country;\n  img.width = 90;\n  const line = document.getElementById(\"country\");\n  img.addEventListener(\"mouseover\", () => { line.textContent = country; });\n  img.addEventListener(\"mouseout\", () => { line.textContent = \"\"; });\n  return img;\n}",
+      "files": {
+       "fibacup.json": "[\n  {\"home\":\"Germany\",\"homeflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='20' fill='black'/%3E%3Crect y='20' width='90' height='20' fill='red'/%3E%3Crect y='40' width='90' height='20' fill='gold'/%3E%3C/svg%3E\",\"guest\":\"Scotland\",\"guestflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='60' fill='royalblue'/%3E%3Cpath d='M0 0L90 60M90 0L0 60' stroke='white' stroke-width='10'/%3E%3C/svg%3E\",\"date\":\"Friday 14 February 2025\",\"time\":\"12:00\"},\n  {\"home\":\"Hungary\",\"homeflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='20' fill='red'/%3E%3Crect y='20' width='90' height='20' fill='white'/%3E%3Crect y='40' width='90' height='20' fill='green'/%3E%3C/svg%3E\",\"guest\":\"Switzerland\",\"guestflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='60' fill='red'/%3E%3Cpath d='M39 12h12v12h12v12h-12v12h-12v-12h-12v-12h12z' fill='white'/%3E%3C/svg%3E\",\"date\":\"Saturday 15 February 2025\",\"time\":\"16:00\"},\n  {\"home\":\"Poland\",\"homeflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='30' fill='white'/%3E%3Crect y='30' width='90' height='30' fill='crimson'/%3E%3C/svg%3E\",\"guest\":\"Netherlands\",\"guestflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='20' fill='crimson'/%3E%3Crect y='20' width='90' height='20' fill='white'/%3E%3Crect y='40' width='90' height='20' fill='navy'/%3E%3C/svg%3E\",\"date\":\"Sunday 16 February 2025\",\"time\":\"16:00\"},\n  {\"home\":\"Romania\",\"homeflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='30' height='60' fill='blue'/%3E%3Crect x='30' width='30' height='60' fill='yellow'/%3E%3Crect x='60' width='30' height='60' fill='red'/%3E%3C/svg%3E\",\"guest\":\"Ukraine\",\"guestflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='30' fill='royalblue'/%3E%3Crect y='30' width='90' height='30' fill='gold'/%3E%3C/svg%3E\",\"date\":\"Monday 17 February 2025\",\"time\":\"16:00\"}\n]"
+      }
+     },
+     "tests": [
+      {
+       "name": "a click shows two flags, the date and the time",
+       "code": "await wait(60); Math.random = () => 0; click(\"#court\"); eq($$(\"#flags img\").length, 2, \"flags\"); const g = matches[0]; eq($(\"#flags img\").src, g.homeflag); eq(text(\"#when\"), g.date + \" at \" + g.time); assert(box(\"#when\").top >= box(\"#flags\").bottom - 1, \"the date must be under the flags\");"
+      },
+      {
+       "name": "another click replaces the match, the last one can appear too",
+       "code": "await wait(60); click(\"#court\"); Math.random = () => 0.999; click(\"#court\"); eq($$(\"#flags img\").length, 2, \"flags\"); eq(text(\"#when\"), matches.at(-1).date + \" at \" + matches.at(-1).time);"
+      },
+      {
+       "name": "a click before the file has arrived is no error",
+       "code": "click(\"#court\"); eq(errors, []);"
+      }
+     ],
+     "rubric": [
+      "3p: fetch with promises, response turned into an array",
+      "1p: click handler on the basketball court",
+      "2p: random match, a new one at every click",
+      "2p: both flags, and under them the date and time"
+     ],
+     "refs": [
+      "c10 p72",
+      "c10 p74",
+      "c8 p16"
+     ]
+    },
+    {
+     "id": "3c",
+     "points": 4,
+     "q": "When the mouse is over a flag, the country it belongs to is shown under the information about the match.",
+     "answer": "Each flag must know its country. A function `flag(src, country)` makes the image and adds the two listeners; because of the closure each listener remembers its own `country`. `mouseover` writes the name, `mouseout` clears it.",
+     "sol": "// JavaScript\nfunction flag(src, country) {\n  const img = document.createElement(\"img\");\n  img.src = src;\n  img.alt = country;\n  img.width = 90;\n  const line = document.getElementById(\"country\");\n  img.addEventListener(\"mouseover\", () => { line.textContent = country; });\n  img.addEventListener(\"mouseout\", () => { line.textContent = \"\"; });\n  return img;\n}",
+     "run": {
+      "html": "<canvas id=\"court\" width=\"500\" height=\"324\"></canvas>\n<div id=\"flags\"></div>\n<div id=\"when\"></div>\n<div id=\"country\"></div>",
+      "css": "#court { cursor: pointer; }\n#flags img { margin: 10px; border: 1px solid gray; }",
+      "js": "const field = document.getElementById(\"court\");\nconst ctx = field.getContext(\"2d\");\n\nfunction circle(x, y, r) {\n  ctx.beginPath();\n  ctx.arc(x, y, r, 0, 2 * Math.PI);\n  ctx.stroke();\n}\nfunction line(x1, y1, x2, y2) {\n  ctx.beginPath();\n  ctx.moveTo(x1, y1);\n  ctx.lineTo(x2, y2);\n  ctx.stroke();\n}\n\nctx.fillStyle = \"#e9692c\";\nctx.fillRect(0, 0, 500, 324);\nctx.strokeStyle = \"white\";\nctx.lineWidth = 5;\n\nline(250, 0, 250, 324);            // the middle\ncircle(250, 162, 57);\n\nfor (const side of [\"left\", \"right\"]) {\n  const x = d => side === \"left\" ? d : 500 - d;   // the right half is a mirror image\n  circle(x(-26), 162, 157);        // most of this circle is outside the canvas\n  circle(x(62), 162, 46);\n  line(x(0), 117, x(62), 117);\n  line(x(0), 207, x(62), 207);\n  line(x(62), 117, x(62), 207);\n}\n\nlet matches = [];\n\nfetch(\"fibacup.json\")\n  .then(response => {\n    if (!response.ok) throw new Error(\"HTTP error \" + response.status);\n    return response.json();\n  })\n  .then(data => { matches = data; })\n  .catch(err => console.log(\"Could not load the list: \" + err.message));\n\nfield.addEventListener(\"click\", () => {\n  if (matches.length === 0) return;        // not loaded yet\n  const match = matches[Math.floor(Math.random() * matches.length)];\n  const flags = document.getElementById(\"flags\");\n  flags.replaceChildren(flag(match.homeflag, match.home), flag(match.guestflag, match.guest));\n  document.getElementById(\"when\").textContent = match.date + \" at \" + match.time;\n  document.getElementById(\"country\").textContent = \"\";\n});\n\nfunction flag(src, country) {\n  const img = document.createElement(\"img\");\n  img.src = src;\n  img.alt = country;\n  img.width = 90;\n  const line = document.getElementById(\"country\");\n  img.addEventListener(\"mouseover\", () => { line.textContent = country; });\n  img.addEventListener(\"mouseout\", () => { line.textContent = \"\"; });\n  return img;\n}",
+      "files": {
+       "fibacup.json": "[\n  {\"home\":\"Germany\",\"homeflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='20' fill='black'/%3E%3Crect y='20' width='90' height='20' fill='red'/%3E%3Crect y='40' width='90' height='20' fill='gold'/%3E%3C/svg%3E\",\"guest\":\"Scotland\",\"guestflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='60' fill='royalblue'/%3E%3Cpath d='M0 0L90 60M90 0L0 60' stroke='white' stroke-width='10'/%3E%3C/svg%3E\",\"date\":\"Friday 14 February 2025\",\"time\":\"12:00\"},\n  {\"home\":\"Hungary\",\"homeflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='20' fill='red'/%3E%3Crect y='20' width='90' height='20' fill='white'/%3E%3Crect y='40' width='90' height='20' fill='green'/%3E%3C/svg%3E\",\"guest\":\"Switzerland\",\"guestflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='60' fill='red'/%3E%3Cpath d='M39 12h12v12h12v12h-12v12h-12v-12h-12v-12h12z' fill='white'/%3E%3C/svg%3E\",\"date\":\"Saturday 15 February 2025\",\"time\":\"16:00\"},\n  {\"home\":\"Poland\",\"homeflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='30' fill='white'/%3E%3Crect y='30' width='90' height='30' fill='crimson'/%3E%3C/svg%3E\",\"guest\":\"Netherlands\",\"guestflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='20' fill='crimson'/%3E%3Crect y='20' width='90' height='20' fill='white'/%3E%3Crect y='40' width='90' height='20' fill='navy'/%3E%3C/svg%3E\",\"date\":\"Sunday 16 February 2025\",\"time\":\"16:00\"},\n  {\"home\":\"Romania\",\"homeflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='30' height='60' fill='blue'/%3E%3Crect x='30' width='30' height='60' fill='yellow'/%3E%3Crect x='60' width='30' height='60' fill='red'/%3E%3C/svg%3E\",\"guest\":\"Ukraine\",\"guestflag\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'%3E%3Crect width='90' height='30' fill='royalblue'/%3E%3Crect y='30' width='90' height='30' fill='gold'/%3E%3C/svg%3E\",\"date\":\"Monday 17 February 2025\",\"time\":\"16:00\"}\n]"
+      }
+     },
+     "tests": [
+      {
+       "name": "the country appears while the mouse is over its flag",
+       "code": "await wait(60); Math.random = () => 0; click(\"#court\"); const [h, g] = $$(\"#flags img\"); fire(h, \"mouseover\"); eq(text(\"#country\"), matches[0].home); fire(h, \"mouseout\"); eq(text(\"#country\"), \"\"); fire(g, \"mouseover\"); eq(text(\"#country\"), matches[0].guest);"
+      },
+      {
+       "name": "it is under the date",
+       "code": "await wait(60); click(\"#court\"); fire(\"#flags img\", \"mouseover\"); assert(box(\"#country\").top >= box(\"#when\").bottom - 1, \"not under the date\");"
+      }
+     ],
+     "rubric": [
+      "2p: mouse events on both flags",
+      "2p: the right country under the date"
+     ],
+     "refs": [
+      "c8 p10",
+      "c7 p21"
+     ]
+    }
+   ]
+  }
+ ]
+}

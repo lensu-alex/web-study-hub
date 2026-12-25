@@ -1,0 +1,355 @@
+{
+ "id": "other-nine-tasks",
+ "title": "Older exam: nine short tasks (series 24)",
+ "kind": "other",
+ "focus": "By other lecturers of the same course: the exam of series 24 on 18 January (2019 or 2020), variant 1. The HTML files were given and could not be changed; only CSS or JavaScript was written. Its tenth task needs a Node server, which is not part of this year's course, so it is left out. The original gives no marks per task and no time, so ours are a guess.",
+ "minutes": 110,
+ "total": 92,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "CSS",
+   "points": 22,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 12,
+     "q": "Solve with CSS only, without changing the HTML (the texts in brackets show what must be styled):\n1. Paragraphs that do not have the attribute `title` get a green background.\n2. The elements of type `b` on odd positions, in the paragraphs that have the class `c1` or `c2` (or both), are underlined.\n3. At the beginning of all paragraphs after the last div of the page the text \"final\" is generated, written in red and with a font size 2.5 times larger than the text of the paragraphs (relative units).\n4. When the cursor is over a div in the page, all elements inside it get a green dotted border of 2px.",
+     "code": "<!-- HTML -->\n<p>(green background)</p>\n<p title=\"description\" class=\"c1 c2\">Text <b>(underlined)</b></p>\n\n<div>Text</div>\n\n<p class=\"c2\">(green background) <b>(underlined)</b> Text<b>Text</b> Text<b>(underlined)</b></p>\n<div>Text\n  <p>(green border on hover)<i>(green border on hover)</i></p>\n</div>\n<p class=\"c1\">(green background, new text) <b>(underlined)</b> Text<b>Text</b> Text<b>(underlined)</b></p>\n<p title=\"description\" class=\"c3\">(new text) Text <b>Text</b></p>",
+     "note": "The HTML and the texts in it are translated.",
+     "answer": "1. `:not([title])` combines two selectors. 2. A list with a comma means \"or\". `:nth-of-type(odd)` counts only the `b` elements; here `:nth-child(odd)` gives the same, but not if there are other tags between them. 3. `~` selects all later siblings, `::before` with `content` generates the text, `em` is relative to the font size of the paragraph. 4. `div:hover *` = everything inside the div that has the mouse over it; `div:hover` alone would put the border on the div.",
+     "sol": "<!-- HTML -->\n<p>(green background)</p>\n<p title=\"description\" class=\"c1 c2\">Text <b>(underlined)</b></p>\n\n<div>Text</div>\n\n<p class=\"c2\">(green background) <b>(underlined)</b> Text<b>Text</b> Text<b>(underlined)</b></p>\n<div>Text\n  <p>(green border on hover)<i>(green border on hover)</i></p>\n</div>\n<p class=\"c1\">(green background, new text) <b>(underlined)</b> Text<b>Text</b> Text<b>(underlined)</b></p>\n<p title=\"description\" class=\"c3\">(new text) Text <b>Text</b></p>\n\n/* CSS */\n/* 1 */\np:not([title]) { background: green; }\n\n/* 2 */\np.c1 b:nth-of-type(odd),\np.c2 b:nth-of-type(odd) { text-decoration: underline; }\n\n/* 3 */\nbody > div:last-of-type ~ p::before {\n  content: \"final\";\n  color: red;\n  font-size: 2.5em;\n}\n\n/* 4 */\ndiv:hover * { border: 2px dotted green; }",
+     "run": {
+      "html": "<p>(green background)</p>\n<p title=\"description\" class=\"c1 c2\">Text <b>(underlined)</b></p>\n\n<div>Text</div>\n\n<p class=\"c2\">(green background) <b>(underlined)</b> Text<b>Text</b> Text<b>(underlined)</b></p>\n<div>Text\n  <p>(green border on hover)<i>(green border on hover)</i></p>\n</div>\n<p class=\"c1\">(green background, new text) <b>(underlined)</b> Text<b>Text</b> Text<b>(underlined)</b></p>\n<p title=\"description\" class=\"c3\">(new text) Text <b>Text</b></p>",
+      "css": "/* 1 */\np:not([title]) { background: green; }\n\n/* 2 */\np.c1 b:nth-of-type(odd),\np.c2 b:nth-of-type(odd) { text-decoration: underline; }\n\n/* 3 */\nbody > div:last-of-type ~ p::before {\n  content: \"final\";\n  color: red;\n  font-size: 2.5em;\n}\n\n/* 4 */\ndiv:hover * { border: 2px dotted green; }"
+     },
+     "tests": [
+      {
+       "name": "1: green background without title",
+       "code": "eq($$(\"p\").map(p => css(p, \"background-color\") === rgb(\"green\")), $$(\"p\").map(p => !p.hasAttribute(\"title\")));"
+      },
+      {
+       "name": "2: the right b elements are underlined",
+       "code": "eq($$(\"b\").map(b => css(b, \"text-decoration-line\") === \"underline\"), $$(\"b\").map(b => b.textContent === \"(underlined)\"));"
+      },
+      {
+       "name": "3: the text before the last two paragraphs only",
+       "code": "const p = $$(\"p\"); eq(p.map(x => css(x, \"content\", \"::before\") === \"\\\"final\\\"\"), [false, false, false, false, true, true]); eq(css(p[4], \"color\", \"::before\"), rgb(\"red\")); near(parseFloat(css(p[4], \"font-size\", \"::before\")), 2.5 * parseFloat(css(p[4], \"font-size\")), 0.5, \"font size\");"
+      },
+      {
+       "name": "4: the hover rule",
+       "code": "eq(rule(\"div:hover *\", \"border-top-style\"), \"dotted\"); eq(rule(\"div:hover *\", \"border-top-width\"), \"2px\"); eq(rule(\"div:hover *\", \"border-top-color\"), \"green\");"
+      }
+     ],
+     "rubric": [
+      "3p: paragraphs without title",
+      "3p: odd b elements in .c1 or .c2",
+      "3p: generated text after the last div",
+      "3p: border inside the hovered div"
+     ],
+     "refs": [
+      "c4 p7",
+      "c3 p33",
+      "c4 p12",
+      "c4 p14"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 10,
+     "q": "1. Write CSS code so that the 4 divs are shown as in the picture.\n2. When the page is wider than 300px but narrower than 600px, the divs `d2`, `d3` and `d4` are hidden and the div `d1` takes the whole width and height of the container.",
+     "img": "exams/img/other-nine-tasks-layout.png",
+     "alt": "Div 1 over the whole first row, div 2 over the left two thirds of the second row, in the third row div 3 at the left and div 4 at the right, each one third wide",
+     "code": "<!-- HTML -->\n<div id=\"container\">\n  <div id=\"d1\">1</div>\n  <div id=\"d2\">2</div>\n  <div id=\"d3\">3</div>\n  <div id=\"d4\">4</div>\n</div>\n\n/* CSS */\n#container {\n  border: 1px solid lightgray;\n  width: 70%;\n  padding: 5px;\n  height: 400px;\n}\n#container div {\n  border: 1px solid black;\n  box-sizing: border-box;\n  padding: 0px;\n}",
+     "note": "Our picture is drawn again from the printed one.",
+     "answer": "The widths in the picture are 3/3, 2/3, 1/3 and 1/3, so a grid with 3 equal columns and 3 equal rows. Div 4 is in the third column of the last row, the middle place stays empty.\nIn the media query `display: none` hides three divs. `height: 100%` works for `d1` because the container has a fixed height of 400px.",
+     "sol": "/* CSS, added to the given file */\n#container {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  grid-template-rows: repeat(3, 1fr);\n}\n#d1 { grid-area: 1 / 1 / span 1 / span 3; }\n#d2 { grid-area: 2 / 1 / span 1 / span 2; }\n#d3 { grid-area: 3 / 1; }\n#d4 { grid-area: 3 / 3; }\n\n@media (min-width: 301px) and (max-width: 599px) {\n  #container { display: block; }\n  #d2, #d3, #d4 { display: none; }\n  #d1 { height: 100%; }\n}",
+     "run": {
+      "html": "<div id=\"container\">\n  <div id=\"d1\">1</div>\n  <div id=\"d2\">2</div>\n  <div id=\"d3\">3</div>\n  <div id=\"d4\">4</div>\n</div>",
+      "css": "#container {\n  border: 1px solid lightgray;\n  width: 70%;\n  padding: 5px;\n  height: 400px;\n}\n#container div {\n  border: 1px solid black;\n  box-sizing: border-box;\n  padding: 0px;\n}\n\n#container {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  grid-template-rows: repeat(3, 1fr);\n}\n#d1 { grid-area: 1 / 1 / span 1 / span 3; }\n#d2 { grid-area: 2 / 1 / span 1 / span 2; }\n#d3 { grid-area: 3 / 1; }\n#d4 { grid-area: 3 / 3; }\n\n@media (min-width: 301px) and (max-width: 599px) {\n  #container { display: block; }\n  #d2, #d3, #d4 { display: none; }\n  #d1 { height: 100%; }\n}"
+     },
+     "tests": [
+      {
+       "name": "the layout of the picture",
+       "code": "const [a, b, c, d] = $$(\"#container div\").map(x => box(x)); near(b.width, a.width * 2 / 3, 2, \"2 is two thirds\"); near(c.width, a.width / 3, 2, \"3 is a third\"); near(d.width, a.width / 3, 2, \"4 is a third\"); near(b.top, a.bottom, 1, \"2 under 1\"); near(c.top, b.bottom, 1, \"3 under 2\"); near(d.top, c.top, 1, \"3 and 4 in one row\"); near(d.left, b.right, 2, \"4 starts where 2 ends\"); near(d.right, a.right, 1, \"4 ends with 1\");"
+      },
+      {
+       "name": "between 300 and 600 only d1 is left",
+       "code": "eq($$(\"#container div\").map(x => css(x, \"display\") === \"none\"), [false, true, true, true]); near(box(\"#d1\").height, 400, 1, \"height\"); near(box(\"#d1\").width, parseFloat(css(\"#container\", \"width\")), 1, \"width\");",
+       "width": 450
+      },
+      {
+       "name": "at 700px all are visible",
+       "code": "assert($$(\"#container div\").every(x => css(x, \"display\") !== \"none\"), \"a div is hidden\");",
+       "width": 700
+      }
+     ],
+     "rubric": [
+      "5p: the layout",
+      "2p: the media query",
+      "3p: three divs hidden, d1 over the whole container"
+     ],
+     "refs": [
+      "c4 p51",
+      "c4 p57",
+      "c5 p10",
+      "c3 p52"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "JavaScript: events",
+   "points": 30,
+   "parts": [
+    {
+     "id": "2a",
+     "points": 10,
+     "q": "When the value of the range input changes, the divs that contain the number from the range get a solid green border of 2px.",
+     "code": "<!-- HTML -->\n<input type=\"range\" id=\"rng\" min=\"1\" max=\"5\"><br><br>\n<div>1</div>\n<div>1</div>\n<div>2</div>\n<p>2</p>\n<div>3</div>\n<p>4</p>\n<div>5</div>\n\n/* CSS */\ndiv { border: 1px solid green; }\np { border: 1px solid red; }",
+     "answer": "On `change` compare the text of every div with `range.value`. Both are strings, so `===` works without `Number`. The other divs lose the inline border, so the marks of the value before disappear. `querySelectorAll(\"div\")` leaves out the paragraphs, which are there as a trap.",
+     "sol": "<!-- HTML -->\n<input type=\"range\" id=\"rng\" min=\"1\" max=\"5\"><br><br>\n<div>1</div>\n<div>1</div>\n<div>2</div>\n<p>2</p>\n<div>3</div>\n<p>4</p>\n<div>5</div>\n\n/* CSS */\ndiv { border: 1px solid green; }\np { border: 1px solid red; }\n\n// JavaScript\nconst range = document.getElementById(\"rng\");\n\nrange.addEventListener(\"change\", () => {\n  for (const div of document.querySelectorAll(\"div\")) {\n    div.style.border = div.textContent.trim() === range.value ? \"2px solid green\" : \"\";\n  }\n});",
+     "run": {
+      "html": "<input type=\"range\" id=\"rng\" min=\"1\" max=\"5\"><br><br>\n<div>1</div>\n<div>1</div>\n<div>2</div>\n<p>2</p>\n<div>3</div>\n<p>4</p>\n<div>5</div>",
+      "css": "div { border: 1px solid green; }\np { border: 1px solid red; }",
+      "js": "const range = document.getElementById(\"rng\");\n\nrange.addEventListener(\"change\", () => {\n  for (const div of document.querySelectorAll(\"div\")) {\n    div.style.border = div.textContent.trim() === range.value ? \"2px solid green\" : \"\";\n  }\n});"
+     },
+     "tests": [
+      {
+       "name": "the divs with the number, not the paragraphs",
+       "code": "type(\"#rng\", \"1\"); eq($$(\"div\").map(d => css(d, \"border-top-width\")), [\"2px\", \"2px\", \"1px\", \"1px\", \"1px\"]); eq(css(\"div\", \"border-top-color\"), rgb(\"green\")); type(\"#rng\", \"2\"); eq($$(\"div\").map(d => css(d, \"border-top-width\")), [\"1px\", \"1px\", \"2px\", \"1px\", \"1px\"]); eq(css(\"p\", \"border-top-width\"), \"1px\");"
+      }
+     ],
+     "rubric": [
+      "4p: event on the range",
+      "6p: border for the divs with this number"
+     ],
+     "refs": [
+      "c9 p43",
+      "c9 p21",
+      "c7 p37"
+     ]
+    },
+    {
+     "id": "2b",
+     "points": 10,
+     "q": "When the key \"d\" is pressed, the current date is shown in the text input in the form day:month:year, where day is monday, ..., sunday, month is 1, ..., 12 and the year is written with its last 2 digits.",
+     "code": "<!-- HTML -->\n<label>Date: <input type=\"text\" id=\"date\"></label>",
+     "answer": "Three traps of `Date`: `getDay()` gives the day of the week from 0, and 0 is Sunday; `getMonth()` starts from 0, so add 1; `getFullYear()` has four digits, so keep the last two with `slice(-2)`. (`getDate()` would be the day of the month.)",
+     "sol": "<!-- HTML -->\n<label>Date: <input type=\"text\" id=\"date\"></label>\n\n// JavaScript\nconst days = [\"sunday\", \"monday\", \"tuesday\", \"wednesday\", \"thursday\", \"friday\", \"saturday\"];\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key !== \"d\") return;\n  e.preventDefault();                      // no letter d in the input\n  const now = new Date();\n  const year = String(now.getFullYear()).slice(-2);\n  document.getElementById(\"date\").value =\n    days[now.getDay()] + \":\" + (now.getMonth() + 1) + \":\" + year;\n});",
+     "run": {
+      "html": "<label>Date: <input type=\"text\" id=\"date\"></label>",
+      "js": "const days = [\"sunday\", \"monday\", \"tuesday\", \"wednesday\", \"thursday\", \"friday\", \"saturday\"];\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key !== \"d\") return;\n  e.preventDefault();                      // no letter d in the input\n  const now = new Date();\n  const year = String(now.getFullYear()).slice(-2);\n  document.getElementById(\"date\").value =\n    days[now.getDay()] + \":\" + (now.getMonth() + 1) + \":\" + year;\n});"
+     },
+     "tests": [
+      {
+       "name": "the date has the right form",
+       "code": "key(\"d\"); const now = new Date(), day = now.toLocaleDateString(\"en-US\", { weekday: \"long\" }).toLowerCase(); eq($(\"#date\").value, day + \":\" + (now.getMonth() + 1) + \":\" + String(now.getFullYear()).slice(2));"
+      },
+      {
+       "name": "sunday and january",
+       "code": "const D = Date; window.Date = class extends D { constructor() { super(2025, 0, 5); } }; key(\"d\"); eq($(\"#date\").value, \"sunday:1:25\");"
+      },
+      {
+       "name": "other keys do nothing",
+       "code": "key(\"x\"); eq($(\"#date\").value, \"\");"
+      }
+     ],
+     "rubric": [
+      "3p: the key d",
+      "7p: day, month and year in the right form"
+     ],
+     "refs": [
+      "c8 p14",
+      "c6 p49",
+      "c9 p37"
+     ]
+    },
+    {
+     "id": "2c",
+     "points": 10,
+     "q": "When the cursor moves in the page, the divs whose top left corner is to the right of the cursor become blue, and the others red. But when the cursor is over a div, this div must become purple (and go back to the colour from the conditions before when the cursor leaves it).",
+     "code": "<!-- HTML -->\n<div id=\"a\" class=\"d1\"></div>\n<div id=\"b\" class=\"d1\"></div>\n<div id=\"c\" class=\"d1\"></div>\n<div id=\"d\" class=\"d1\"></div>\n<div id=\"e\" class=\"d1\"></div>\n<div id=\"f\" class=\"d1\"></div>\n<div id=\"g\" class=\"d1\"></div>\n\n/* CSS */\n.d1 { position: absolute; width: 100px; border: 1px solid black; background-color: green; }\n#a { top: 150px; left: 440px; height: 100px; }\n#b { top: 230px; left: 5px; height: 40px; }\n#c { top: 140px; left: 305px; height: 50px; }\n#d { top: 300px; left: 245px; height: 170px; }\n#e { top: 0px; left: 50px; height: 40px; }\n#f { top: 30px; left: 215px; height: 37px; }\n#g { top: 20px; left: 400px; height: 55px; }",
+     "answer": "One `mousemove` listener on the document decides all colours at every movement, so nothing must be remembered or put back. `getBoundingClientRect().left` and `e.clientX` are both measured from the left edge of the window, so they can be compared. `e.target` is the element under the cursor.",
+     "sol": "<!-- HTML -->\n<div id=\"a\" class=\"d1\"></div>\n<div id=\"b\" class=\"d1\"></div>\n<div id=\"c\" class=\"d1\"></div>\n<div id=\"d\" class=\"d1\"></div>\n<div id=\"e\" class=\"d1\"></div>\n<div id=\"f\" class=\"d1\"></div>\n<div id=\"g\" class=\"d1\"></div>\n\n/* CSS */\n.d1 { position: absolute; width: 100px; border: 1px solid black; background-color: green; }\n#a { top: 150px; left: 440px; height: 100px; }\n#b { top: 230px; left: 5px; height: 40px; }\n#c { top: 140px; left: 305px; height: 50px; }\n#d { top: 300px; left: 245px; height: 170px; }\n#e { top: 0px; left: 50px; height: 40px; }\n#f { top: 30px; left: 215px; height: 37px; }\n#g { top: 20px; left: 400px; height: 55px; }\n\n// JavaScript\ndocument.addEventListener(\"mousemove\", e => {\n  for (const div of document.querySelectorAll(\".d1\")) {\n    if (div === e.target) div.style.backgroundColor = \"purple\";\n    else if (div.getBoundingClientRect().left > e.clientX) div.style.backgroundColor = \"blue\";\n    else div.style.backgroundColor = \"red\";\n  }\n});",
+     "run": {
+      "html": "<div id=\"a\" class=\"d1\"></div>\n<div id=\"b\" class=\"d1\"></div>\n<div id=\"c\" class=\"d1\"></div>\n<div id=\"d\" class=\"d1\"></div>\n<div id=\"e\" class=\"d1\"></div>\n<div id=\"f\" class=\"d1\"></div>\n<div id=\"g\" class=\"d1\"></div>",
+      "css": ".d1 { position: absolute; width: 100px; border: 1px solid black; background-color: green; }\n#a { top: 150px; left: 440px; height: 100px; }\n#b { top: 230px; left: 5px; height: 40px; }\n#c { top: 140px; left: 305px; height: 50px; }\n#d { top: 300px; left: 245px; height: 170px; }\n#e { top: 0px; left: 50px; height: 40px; }\n#f { top: 30px; left: 215px; height: 37px; }\n#g { top: 20px; left: 400px; height: 55px; }",
+      "js": "document.addEventListener(\"mousemove\", e => {\n  for (const div of document.querySelectorAll(\".d1\")) {\n    if (div === e.target) div.style.backgroundColor = \"purple\";\n    else if (div.getBoundingClientRect().left > e.clientX) div.style.backgroundColor = \"blue\";\n    else div.style.backgroundColor = \"red\";\n  }\n});"
+     },
+     "tests": [
+      {
+       "name": "blue to the right of the cursor, red the others",
+       "code": "fire(document.body, \"mousemove\", { clientX: 230, clientY: 100 }); eq($$(\".d1\").map(d => css(d, \"background-color\")), [\"blue\", \"red\", \"blue\", \"blue\", \"red\", \"red\", \"blue\"].map(rgb));"
+      },
+      {
+       "name": "purple under the cursor, then back",
+       "code": "fire(\"#c\", \"mousemove\", { clientX: 320, clientY: 150 }); eq(css(\"#c\", \"background-color\"), rgb(\"purple\")); eq(css(\"#a\", \"background-color\"), rgb(\"blue\")); fire(document.body, \"mousemove\", { clientX: 290, clientY: 250 }); eq(css(\"#c\", \"background-color\"), rgb(\"blue\"));"
+      }
+     ],
+     "rubric": [
+      "3p: mousemove on the page",
+      "4p: blue and red by the position of the corner",
+      "3p: purple for the div under the cursor, then back"
+     ],
+     "refs": [
+      "c8 p10",
+      "c8 p11",
+      "c8 p8"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "JavaScript: DOM, timers, storage",
+   "points": 40,
+   "parts": [
+    {
+     "id": "3a",
+     "points": 10,
+     "q": "For every paragraph that is immediately after a div, show in reverse order the characters of the `b` elements inside the paragraph (suppose that `b` has no child elements).",
+     "code": "<!-- HTML -->\n<p>abc def <b>ghi xyz</b> abc y www zzz abc w</p>\n<div>def abc def ghi xyz</div>\n<p>a b <b>cdef</b> lalala <b>abcd</b></p>\n<p>abc def zzz a b</p>\n<div>123</div>\n<p>a bb cd ef</p>\n<div>1234567</div>\n<p>abc<b>defgh</b></p>",
+     "answer": "The CSS selector does most of the work: `div + p b` = every `b` in a paragraph that comes directly after a div. A string has no `reverse`, an array has: `split(\"\")` makes an array of characters, `reverse()` turns it, `join(\"\")` makes a string again.",
+     "sol": "<!-- HTML -->\n<p>abc def <b>ghi xyz</b> abc y www zzz abc w</p>\n<div>def abc def ghi xyz</div>\n<p>a b <b>cdef</b> lalala <b>abcd</b></p>\n<p>abc def zzz a b</p>\n<div>123</div>\n<p>a bb cd ef</p>\n<div>1234567</div>\n<p>abc<b>defgh</b></p>\n\n// JavaScript\nfor (const b of document.querySelectorAll(\"div + p b\")) {\n  b.textContent = b.textContent.split(\"\").reverse().join(\"\");\n}",
+     "run": {
+      "html": "<p>abc def <b>ghi xyz</b> abc y www zzz abc w</p>\n<div>def abc def ghi xyz</div>\n<p>a b <b>cdef</b> lalala <b>abcd</b></p>\n<p>abc def zzz a b</p>\n<div>123</div>\n<p>a bb cd ef</p>\n<div>1234567</div>\n<p>abc<b>defgh</b></p>",
+      "js": "for (const b of document.querySelectorAll(\"div + p b\")) {\n  b.textContent = b.textContent.split(\"\").reverse().join(\"\");\n}"
+     },
+     "tests": [
+      {
+       "name": "the right b elements are reversed",
+       "code": "eq($$(\"b\").map(b => b.textContent), [\"ghi xyz\", \"fedc\", \"dcba\", \"hgfed\"]);"
+      },
+      {
+       "name": "the rest of the text stays",
+       "code": "eq(text($$(\"p\")[1]), \"a b fedc lalala dcba\");"
+      }
+     ],
+     "rubric": [
+      "5p: paragraphs directly after a div",
+      "5p: the characters are reversed"
+     ],
+     "refs": [
+      "c3 p31",
+      "c7 p21",
+      "c6 p51"
+     ]
+    },
+    {
+     "id": "3b",
+     "points": 10,
+     "q": "Every half a second, for 10 seconds, a button with the text \"ok\" is generated. When a button is clicked, if none of its neighbours has the text \"pressed\", after one second the button changes its text to \"pressed\".",
+     "code": "<!-- HTML -->\n<!-- the body is empty -->",
+     "answer": "10 seconds in steps of half a second = 20 buttons, then the interval stops itself. The neighbours are `previousElementSibling` and `nextElementSibling`; they are `null` for the first and the last button, so check that before reading their text. The condition is checked at the moment of the click, as the task says, not one second later.",
+     "sol": "// JavaScript\nlet made = 0;\nconst timer = setInterval(() => {\n  addButton();\n  made++;\n  if (made === 20) clearInterval(timer);       // 10 seconds = 20 half seconds\n}, 500);\n\nfunction addButton() {\n  const button = document.createElement(\"button\");\n  button.textContent = \"ok\";\n  button.addEventListener(\"click\", () => {\n    const before = button.previousElementSibling, after = button.nextElementSibling;\n    if (before && before.textContent === \"pressed\") return;\n    if (after && after.textContent === \"pressed\") return;\n    setTimeout(() => { button.textContent = \"pressed\"; }, 1000);\n  });\n  document.body.append(button);\n}",
+     "run": {
+      "js": "let made = 0;\nconst timer = setInterval(() => {\n  addButton();\n  made++;\n  if (made === 20) clearInterval(timer);       // 10 seconds = 20 half seconds\n}, 500);\n\nfunction addButton() {\n  const button = document.createElement(\"button\");\n  button.textContent = \"ok\";\n  button.addEventListener(\"click\", () => {\n    const before = button.previousElementSibling, after = button.nextElementSibling;\n    if (before && before.textContent === \"pressed\") return;\n    if (after && after.textContent === \"pressed\") return;\n    setTimeout(() => { button.textContent = \"pressed\"; }, 1000);\n  });\n  document.body.append(button);\n}"
+     },
+     "tests": [
+      {
+       "name": "a button every half second",
+       "code": "await wait(1150); eq($$(\"button\").length, 2); eq($(\"button\").textContent, \"ok\");"
+      },
+      {
+       "name": "a click changes the text after one second",
+       "code": "const real = window.setTimeout.bind(window), realI = window.setInterval.bind(window), delays = []; window.setTimeout = (f, ms = 0, ...a) => { delays.push(ms); return real(f, ms / 20, ...a); }; window.setInterval = (f, ms = 0, ...a) => { delays.push(ms); return realI(f, ms / 20, ...a); }; const sleep = ms => new Promise(r => real(r, ms));\naddButton(); addButton(); click(\"button\"); eq($(\"button\").textContent, \"ok\"); assert(delays.includes(1000), \"one second\"); await sleep(100); eq($(\"button\").textContent, \"pressed\");"
+      },
+      {
+       "name": "not beside a pressed one, on both sides",
+       "code": "const real = window.setTimeout.bind(window), realI = window.setInterval.bind(window), delays = []; window.setTimeout = (f, ms = 0, ...a) => { delays.push(ms); return real(f, ms / 20, ...a); }; window.setInterval = (f, ms = 0, ...a) => { delays.push(ms); return realI(f, ms / 20, ...a); }; const sleep = ms => new Promise(r => real(r, ms));\nfor (let i = 0; i < 4; i++) addButton(); const b = $$(\"button\"); click(b[1]); await sleep(100); [0, 2, 3].forEach(i => click(b[i])); await sleep(100); eq(b.map(x => x.textContent), [\"ok\", \"pressed\", \"ok\", \"pressed\"]);"
+      }
+     ],
+     "rubric": [
+      "4p: 20 buttons, one every half second",
+      "4p: the neighbours are checked",
+      "2p: the text changes after one second"
+     ],
+     "refs": [
+      "c8 p30",
+      "c8 p29",
+      "c7 p27"
+     ]
+    },
+    {
+     "id": "3c",
+     "points": 10,
+     "q": "All elements that have more than three classes also get the class \"c3\". At a click on the body, for all elements of the document all classes that do not contain the letter z are deleted. For an easy check, the classes are shown at the end of every element.",
+     "code": "<!-- HTML -->\n<p class=\"x y z w bzz\">Text</p>\n<p class=\"aa bb\">Text</p>\n<div class=\"zaz\">Text</div>\n<p class=\"aa bb bzz zzz\">Text</p>\n<div class=\"azz zbb qzz azi\">Text</div>\n<p>Text</p>\n\n/* CSS */\nbody *::after { content: \"(\" attr(class) \")\"; }",
+     "answer": "`classList.length` is the number of classes, `add` and `remove` change them. The trap: `classList` is live. If you delete while you go through it, the next class moves into the free place and is skipped. So loop over a copy, `[...el.classList]`.",
+     "sol": "<!-- HTML -->\n<p class=\"x y z w bzz\">Text</p>\n<p class=\"aa bb\">Text</p>\n<div class=\"zaz\">Text</div>\n<p class=\"aa bb bzz zzz\">Text</p>\n<div class=\"azz zbb qzz azi\">Text</div>\n<p>Text</p>\n\n/* CSS */\nbody *::after { content: \"(\" attr(class) \")\"; }\n\n// JavaScript\nfor (const el of document.querySelectorAll(\"*\")) {\n  if (el.classList.length > 3) el.classList.add(\"c3\");\n}\n\ndocument.body.addEventListener(\"click\", () => {\n  for (const el of document.querySelectorAll(\"*\")) {\n    for (const name of [...el.classList]) {          // a copy: the list changes in the loop\n      if (!name.includes(\"z\")) el.classList.remove(name);\n    }\n  }\n});",
+     "run": {
+      "html": "<p class=\"x y z w bzz\">Text</p>\n<p class=\"aa bb\">Text</p>\n<div class=\"zaz\">Text</div>\n<p class=\"aa bb bzz zzz\">Text</p>\n<div class=\"azz zbb qzz azi\">Text</div>\n<p>Text</p>",
+      "css": "body *::after { content: \"(\" attr(class) \")\"; }",
+      "js": "for (const el of document.querySelectorAll(\"*\")) {\n  if (el.classList.length > 3) el.classList.add(\"c3\");\n}\n\ndocument.body.addEventListener(\"click\", () => {\n  for (const el of document.querySelectorAll(\"*\")) {\n    for (const name of [...el.classList]) {          // a copy: the list changes in the loop\n      if (!name.includes(\"z\")) el.classList.remove(name);\n    }\n  }\n});"
+     },
+     "tests": [
+      {
+       "name": "c3 is added where there are more than three classes",
+       "code": "eq($$(\"body > p, body > div\").map(e => e.classList.contains(\"c3\")), [true, false, false, true, true, false]);"
+      },
+      {
+       "name": "after a click only classes with z are left",
+       "code": "click(document.body); eq($$(\"body > p, body > div\").map(e => e.className), [\"z bzz\", \"\", \"zaz\", \"bzz zzz\", \"azz zbb qzz azi\", \"\"]);"
+      }
+     ],
+     "rubric": [
+      "4p: c3 for elements with more than three classes",
+      "6p: the classes without z are deleted from all elements"
+     ],
+     "refs": [
+      "c7 p39",
+      "c7 p41",
+      "c7 p17"
+     ]
+    },
+    {
+     "id": "3d",
+     "points": 10,
+     "q": "When the page is opened for the first time, a random whole number between 0 and 500 is generated and, under it, the number 0 is shown. At every reload a new random number is generated and under it the sum of the numbers generated until now is shown (without the current number). At a click on the button the page is reset and the sum is zero again.",
+     "code": "<!-- HTML -->\n<button id=\"res\">Reset</button>",
+     "answer": "Show the old sum first, then save the new one: this is why the current number is not in it. 0 to 500 are 501 numbers, so `Math.random() * 501`. `Number(null)` is 0, which is right for the first visit. The button deletes the saved sum and starts again; `location.reload()` after `removeItem` works too.",
+     "sol": "<!-- HTML -->\n<button id=\"res\">Reset</button>\n\n// JavaScript\nconst numberLine = document.createElement(\"p\");\nconst sumLine = document.createElement(\"p\");\ndocument.body.append(numberLine, sumLine);\n\nfunction start() {\n  const number = Math.floor(Math.random() * 501);            // 0 ... 500\n  const sum = Number(localStorage.getItem(\"sum\"));           // 0 the first time\n  numberLine.textContent = number;\n  sumLine.textContent = sum;\n  localStorage.setItem(\"sum\", sum + number);                 // for the next load\n}\n\ndocument.getElementById(\"res\").addEventListener(\"click\", () => {\n  localStorage.removeItem(\"sum\");\n  start();\n});\n\nstart();",
+     "run": {
+      "html": "<button id=\"res\">Reset</button>",
+      "js": "const numberLine = document.createElement(\"p\");\nconst sumLine = document.createElement(\"p\");\ndocument.body.append(numberLine, sumLine);\n\nfunction start() {\n  const number = Math.floor(Math.random() * 501);            // 0 ... 500\n  const sum = Number(localStorage.getItem(\"sum\"));           // 0 the first time\n  numberLine.textContent = number;\n  sumLine.textContent = sum;\n  localStorage.setItem(\"sum\", sum + number);                 // for the next load\n}\n\ndocument.getElementById(\"res\").addEventListener(\"click\", () => {\n  localStorage.removeItem(\"sum\");\n  start();\n});\n\nstart();"
+     },
+     "tests": [
+      {
+       "name": "first visit: number and 0",
+       "code": "const [n, s] = $$(\"p\").map(p => p.textContent); assert(/^\\d+$/.test(n) && +n <= 500, \"number \" + n); eq(s, \"0\"); eq(localStorage.getItem(\"sum\"), n);"
+      },
+      {
+       "name": "next visit: the sum without the current number",
+       "code": "const [n, s] = $$(\"p\").map(p => p.textContent); eq(s, \"700\"); eq(localStorage.getItem(\"sum\"), String(700 + Number(n)));",
+       "local": {
+        "sum": "700"
+       }
+      },
+      {
+       "name": "the button starts again from zero",
+       "code": "click(\"#res\"); const [n, s] = $$(\"p\").map(p => p.textContent); eq(s, \"0\"); eq(localStorage.getItem(\"sum\"), n);",
+       "local": {
+        "sum": "700"
+       }
+      },
+      {
+       "name": "0 and 500 are both possible",
+       "code": "Math.random = () => 0; start(); eq($(\"p\").textContent, \"0\"); Math.random = () => 0.9999; start(); eq($(\"p\").textContent, \"500\");"
+      }
+     ],
+     "rubric": [
+      "3p: random whole number from 0 to 500",
+      "5p: the sum of the numbers before, kept in localStorage",
+      "2p: the button resets the sum"
+     ],
+     "refs": [
+      "c9 p4",
+      "c6 p35"
+     ]
+    }
+   ]
+  }
+ ]
+}

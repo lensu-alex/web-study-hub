@@ -1,0 +1,5 @@
+/* Web Technologies hub colours: plum on the shared paper palette. */
+:root { --accent: #86305f; --accent-soft: #f3e0ea; --accent-ink: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --accent: #eda3c8; --accent-soft: #43203a; --accent-ink: #260f1c; } }
+:root[data-theme="dark"] { --accent: #eda3c8; --accent-soft: #43203a; --accent-ink: #260f1c; }
+.brand-mark { background: #86305f; color: #fff; font-size: 13px; }

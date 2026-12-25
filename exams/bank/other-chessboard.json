@@ -1,0 +1,191 @@
+{
+ "id": "other-chessboard",
+ "title": "Older exam: series 14, variant B",
+ "kind": "other",
+ "focus": "By other lecturers of the same course: the exam of series 14, variant B, with four problems. Its last problem needs a Node server, which is not part of this year's course, so it is left out. The original gives no marks per task and no time, so ours are a guess.",
+ "minutes": 70,
+ "total": 75,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "P1. Grid by columns, media query",
+   "points": 25,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 14,
+     "q": "Create in HTML a div with the class `box` (write a CSS rule for this class so that the height is half of the height of the window, the width is a third of the width of the page and the border is black, solid, of 2px) that contains 9 more divs. Show the divs (for example with the CSS grid technique) as in the picture. Write CSS rules so that the even divs have a black background and white text, and the odd ones a yellow background and blue text.",
+     "img": "exams/img/other-chessboard-layout.png",
+     "alt": "A 3 by 3 board. First column 1, 2, 3, second column 4, 5, 6, third column 7, 8, 9. Even numbers are white on black, odd ones blue on yellow.",
+     "note": "Our picture is drawn again; the paper was printed in black and white.",
+     "answer": "Look at the numbers: they go down the columns (1, 2, 3 are under each other). By default a grid fills row by row; `grid-auto-flow: column` fills column by column, and then the three rows must be given. Even and odd: `:nth-child(even)`; the normal rule serves the odd ones.",
+     "sol": "<!-- HTML -->\n<div class=\"box\">\n  <div>1</div><div>2</div><div>3</div>\n  <div>4</div><div>5</div><div>6</div>\n  <div>7</div><div>8</div><div>9</div>\n</div>\n\n/* CSS */\n.box {\n  height: 50vh;\n  width: calc(100% / 3);\n  border: 2px solid black;\n  text-align: center;\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  grid-template-rows: repeat(3, 1fr);\n  grid-auto-flow: column;              /* fill the first column, then the next */\n}\n.box div { background: yellow; color: blue; }\n.box div:nth-child(even) { background: black; color: white; }",
+     "run": {
+      "html": "<div class=\"box\">\n  <div>1</div><div>2</div><div>3</div>\n  <div>4</div><div>5</div><div>6</div>\n  <div>7</div><div>8</div><div>9</div>\n</div>",
+      "css": ".box {\n  height: 50vh;\n  width: calc(100% / 3);\n  border: 2px solid black;\n  text-align: center;\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  grid-template-rows: repeat(3, 1fr);\n  grid-auto-flow: column;              /* fill the first column, then the next */\n}\n.box div { background: yellow; color: blue; }\n.box div:nth-child(even) { background: black; color: white; }\n\n@media (min-width: 500px) and (max-width: 800px) {\n  .box { display: block; }\n  .box div:nth-child(even) {\n    border: 3px dotted transparent;    /* the place is kept, only the colour changes */\n    transition: 3s;\n  }\n  .box div:nth-child(even):hover {\n    border-color: red;\n    font-weight: bold;\n  }\n}"
+     },
+     "tests": [
+      {
+       "name": "size and border of the box",
+       "code": "near(parseFloat(css(\".box\", \"height\")), innerHeight / 2, 1, \"height\"); near(box(\".box\").width, document.body.clientWidth / 3, 6, \"width\"); eq(css(\".box\", \"border-top\"), \"2px solid \" + rgb(\"black\"));",
+       "width": 1000
+      },
+      {
+       "name": "the numbers go down the columns",
+       "code": "const b = $$(\".box div\").map(d => box(d)); near(b[1].left, b[0].left, 1, \"2 under 1\"); near(b[1].top, b[0].bottom, 1, \"2 under 1\"); near(b[3].top, b[0].top, 1, \"4 beside 1\"); near(b[3].left, b[0].right, 1, \"4 beside 1\"); near(b[8].left, b[6].left, 1, \"9 under 7\");",
+       "width": 1000
+      },
+      {
+       "name": "the colours",
+       "code": "$$(\".box div\").forEach((d, i) => eq([css(d, \"background-color\"), css(d, \"color\")], (i % 2 ? [\"black\", \"white\"] : [\"yellow\", \"blue\"]).map(rgb)));",
+       "width": 1000
+      }
+     ],
+     "rubric": [
+      "4p: size and border of the box",
+      "6p: 3 x 3 grid filled by columns",
+      "4p: colours of even and odd divs"
+     ],
+     "refs": [
+      "c4 p51",
+      "c5 p14",
+      "c4 p10"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 11,
+     "q": "Write a media query for a window width between 500px and 800px with these effects:\na) the child divs are placed in rows, over the whole width of the parent\nb) when the cursor is over an even div, it gets a red dotted border of 3px and the text inside becomes bold; the change of the properties is gradual (in 3 seconds).",
+     "answer": "a) `display: block`: every div takes a full row. b) A style such as `dotted` cannot change gradually, only numbers and colours can. So the div has a transparent dotted border from the beginning, and only its colour changes in 3 seconds. This also avoids that the text jumps. `font-weight` is a number too, but most fonts have only normal and bold, so you see one jump.",
+     "sol": "/* CSS */\n@media (min-width: 500px) and (max-width: 800px) {\n  .box { display: block; }\n  .box div:nth-child(even) {\n    border: 3px dotted transparent;    /* the place is kept, only the colour changes */\n    transition: 3s;\n  }\n  .box div:nth-child(even):hover {\n    border-color: red;\n    font-weight: bold;\n  }\n}",
+     "run": {
+      "html": "<div class=\"box\">\n  <div>1</div><div>2</div><div>3</div>\n  <div>4</div><div>5</div><div>6</div>\n  <div>7</div><div>8</div><div>9</div>\n</div>",
+      "css": ".box {\n  height: 50vh;\n  width: calc(100% / 3);\n  border: 2px solid black;\n  text-align: center;\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  grid-template-rows: repeat(3, 1fr);\n  grid-auto-flow: column;              /* fill the first column, then the next */\n}\n.box div { background: yellow; color: blue; }\n.box div:nth-child(even) { background: black; color: white; }\n\n@media (min-width: 500px) and (max-width: 800px) {\n  .box { display: block; }\n  .box div:nth-child(even) {\n    border: 3px dotted transparent;    /* the place is kept, only the colour changes */\n    transition: 3s;\n  }\n  .box div:nth-child(even):hover {\n    border-color: red;\n    font-weight: bold;\n  }\n}"
+     },
+     "tests": [
+      {
+       "name": "in rows between 500 and 800",
+       "code": "const b = $$(\".box div\").map(d => box(d)); b.forEach((x, i) => { near(x.width, parseFloat(css(\".box\", \"width\")), 1, \"width\"); if (i) near(x.top, b[i - 1].bottom, 1, \"one under the other\"); });",
+       "width": 700
+      },
+      {
+       "name": "the even divs: hover rule and transition",
+       "code": "const s = $$(\".box div\")[1]; eq(css(s, \"transition-duration\"), \"3s\"); eq(css(s, \"border-top-style\"), \"dotted\"); eq(css(s, \"border-top-width\"), \"3px\"); const m = \"(min-width: 500px)\"; eq(rule(\".box div:nth-child(2n):hover\", \"border-top-color\", m), \"red\"); eq(rule(\".box div:nth-child(2n):hover\", \"font-weight\", m), \"bold\");",
+       "width": 700
+      },
+      {
+       "name": "the grid is back at 900px",
+       "code": "eq(css(\".box\", \"display\"), \"grid\");",
+       "width": 900
+      }
+     ],
+     "rubric": [
+      "3p: the condition of the media query",
+      "3p: divs in rows, full width",
+      "5p: hover on the even divs with a transition of 3 seconds"
+     ],
+     "refs": [
+      "c5 p10",
+      "c5 p34",
+      "c4 p10"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "P2. Counter buttons",
+   "points": 25,
+   "parts": [
+    {
+     "id": "2",
+     "points": 25,
+     "q": "Create an HTML document without content (no other elements in the body). Write JavaScript code: when the page is loaded, N+1 buttons are created dynamically, where N is the last digit of the number of minutes of the time when the page was opened. Every button has a width of 100px, a black border of 2px and a background colour of your choice. At first the text \"0\" is written on every button. At every click on a button, the number in its text grows by 1 (for example at the first click it becomes \"1\"). At a click on the body (outside the buttons), all values in the texts of the buttons go back to 0. The click on a button should not start the click on the body.",
+     "answer": "Last digit: `minutes % 10`. The text of a button is a string, so turn it into a number before adding: `\"0\" + 1` is \"01\". The click on a button bubbles to the body and would reset everything, so `stopPropagation()`.\nThe body is only as high as its content. With `height: 100%` on `html` and `body`, a click in the empty part of the window counts as a click on the body.",
+     "sol": "/* CSS */\nhtml, body { height: 100%; margin: 0; }\nbutton {\n  width: 100px;\n  border: 2px solid black;\n  background: lightgreen;\n}\n\n// JavaScript\nconst N = new Date().getMinutes() % 10;        // the last digit\n\nfor (let i = 0; i < N + 1; i++) {\n  const button = document.createElement(\"button\");\n  button.textContent = \"0\";\n  button.addEventListener(\"click\", e => {\n    e.stopPropagation();\n    button.textContent = Number(button.textContent) + 1;\n  });\n  document.body.append(button);\n}\n\ndocument.body.addEventListener(\"click\", () => {\n  for (const button of document.querySelectorAll(\"button\")) button.textContent = \"0\";\n});",
+     "run": {
+      "css": "html, body { height: 100%; margin: 0; }\nbutton {\n  width: 100px;\n  border: 2px solid black;\n  background: lightgreen;\n}",
+      "js": "const N = new Date().getMinutes() % 10;        // the last digit\n\nfor (let i = 0; i < N + 1; i++) {\n  const button = document.createElement(\"button\");\n  button.textContent = \"0\";\n  button.addEventListener(\"click\", e => {\n    e.stopPropagation();\n    button.textContent = Number(button.textContent) + 1;\n  });\n  document.body.append(button);\n}\n\ndocument.body.addEventListener(\"click\", () => {\n  for (const button of document.querySelectorAll(\"button\")) button.textContent = \"0\";\n});"
+     },
+     "tests": [
+      {
+       "name": "N + 1 buttons with the text 0",
+       "code": "eq($$(\"button\").length, N + 1); assert(N >= 0 && N <= 9, \"N is one digit\"); $$(\"button\").forEach(b => { eq(b.textContent, \"0\"); eq(box(b).width, 100); eq(css(b, \"border-top\"), \"2px solid \" + rgb(\"black\")); });"
+      },
+      {
+       "name": "a click adds 1 to this button only",
+       "code": "click(\"button\"); click(\"button\"); eq($(\"button\").textContent, \"2\"); $$(\"button\").slice(1).forEach(b => eq(b.textContent, \"0\"));"
+      },
+      {
+       "name": "a click on the body resets",
+       "code": "click(\"button\"); click(document.body); eq($(\"button\").textContent, \"0\");"
+      },
+      {
+       "name": "the body fills the window",
+       "code": "near(box(document.body).height, innerHeight, 1, \"height of the body\");"
+      }
+     ],
+     "rubric": [
+      "6p: N from the minutes, N+1 buttons",
+      "4p: width, border, colour and text 0",
+      "6p: a click adds 1",
+      "5p: a click on the body resets all",
+      "4p: stopPropagation"
+     ],
+     "refs": [
+      "c8 p24",
+      "c7 p31",
+      "c6 p49"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "P3. Random colours",
+   "points": 25,
+   "parts": [
+    {
+     "id": "3",
+     "points": 25,
+     "q": "Suppose an HTML document has an input of type \"button\" with the text \"Start\". Write JavaScript code:\n- after the page is loaded, at the first click on the button, every 2 seconds a random colour is generated; its name appears as the text of the button and the body gets this colour\n- at the next click on the button the generating and colouring stop, the last random colour is saved in `localStorage`, and when the page is loaded again the name of the colour is the default text of the button.",
+     "answer": "The text of an `input type=\"button\"` is its `value`, not `textContent`. The names come from an array of colour names. One variable, `timer`, says whether the interval is running: `null` means the click starts it, anything else means the click stops it.",
+     "sol": "<!-- HTML -->\n<input type=\"button\" value=\"Start\">\n\n// JavaScript\nconst button = document.querySelector(\"input\");\nbutton.value = localStorage.getItem(\"colour\") || \"Start\";\n\nconst colours = [\"red\", \"green\", \"blue\", \"yellow\", \"orange\", \"purple\", \"pink\"];\nlet timer = null;\n\nbutton.addEventListener(\"click\", () => {\n  if (timer === null) {\n    timer = setInterval(() => {\n      const colour = colours[Math.floor(Math.random() * colours.length)];\n      button.value = colour;\n      document.body.style.backgroundColor = colour;\n    }, 2000);\n  } else {\n    clearInterval(timer);\n    timer = null;\n    localStorage.setItem(\"colour\", button.value);\n  }\n});",
+     "run": {
+      "html": "<input type=\"button\" value=\"Start\">",
+      "js": "const button = document.querySelector(\"input\");\nbutton.value = localStorage.getItem(\"colour\") || \"Start\";\n\nconst colours = [\"red\", \"green\", \"blue\", \"yellow\", \"orange\", \"purple\", \"pink\"];\nlet timer = null;\n\nbutton.addEventListener(\"click\", () => {\n  if (timer === null) {\n    timer = setInterval(() => {\n      const colour = colours[Math.floor(Math.random() * colours.length)];\n      button.value = colour;\n      document.body.style.backgroundColor = colour;\n    }, 2000);\n  } else {\n    clearInterval(timer);\n    timer = null;\n    localStorage.setItem(\"colour\", button.value);\n  }\n});"
+     },
+     "tests": [
+      {
+       "name": "the first click starts, a new colour every 2 seconds",
+       "code": "const real = window.setTimeout.bind(window), realI = window.setInterval.bind(window), delays = []; window.setTimeout = (f, ms = 0, ...a) => { delays.push(ms); return real(f, ms / 20, ...a); }; window.setInterval = (f, ms = 0, ...a) => { delays.push(ms); return realI(f, ms / 20, ...a); }; const sleep = ms => new Promise(r => real(r, ms));\nclick(\"input\"); eq(delays, [2000]); eq($(\"input\").value, \"Start\"); Math.random = () => 0; await sleep(150); eq($(\"input\").value, \"red\"); eq(css(document.body, \"background-color\"), rgb(\"red\")); Math.random = () => 0.2; await sleep(150); eq($(\"input\").value, \"green\");"
+      },
+      {
+       "name": "the second click stops and saves",
+       "code": "const real = window.setTimeout.bind(window), realI = window.setInterval.bind(window), delays = []; window.setTimeout = (f, ms = 0, ...a) => { delays.push(ms); return real(f, ms / 20, ...a); }; window.setInterval = (f, ms = 0, ...a) => { delays.push(ms); return realI(f, ms / 20, ...a); }; const sleep = ms => new Promise(r => real(r, ms));\nclick(\"input\"); await sleep(150); click(\"input\"); const v = $(\"input\").value; eq(localStorage.getItem(\"colour\"), v); Math.random = () => 0; await sleep(150); eq($(\"input\").value, v); eq(delays.length, 1);"
+      },
+      {
+       "name": "the saved name is the text after a reload",
+       "code": "eq($(\"input\").value, \"blue\");",
+       "local": {
+        "colour": "blue"
+       }
+      }
+     ],
+     "rubric": [
+      "7p: the first click starts an interval of 2 seconds",
+      "6p: random colour as text and as background",
+      "6p: the next click stops it",
+      "6p: saved and used as text after a reload"
+     ],
+     "refs": [
+      "c8 p30",
+      "c6 p50",
+      "c9 p4",
+      "c9 p37"
+     ]
+    }
+   ]
+  }
+ ]
+}

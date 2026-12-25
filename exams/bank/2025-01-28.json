@@ -1,0 +1,402 @@
+{
+ "id": "2025-01-28",
+ "title": "Exam 28 January 2025",
+ "kind": "past",
+ "focus": "This year's lecturer, Claudia Chiriță: the second January 2025 exam, solved on a computer. All tasks were compulsory and 3 of the 6 points were needed to pass; here 1 point = 10 marks. The paper gives marks only per section; the split inside a section is ours.",
+ "date": "2025-01-28",
+ "minutes": 120,
+ "total": 60,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "A. Layout, transitions, media query",
+   "points": 15,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 8,
+     "q": "Write an HTML file `coif.html` that contains a div with the class `container`. Inside it add 7 more divs. Create a file `coif.css` with CSS rules that make the page look like the picture, and:\n- every column is 55px wide\n- the space between rows and columns is 5px\n- the divs have a padding of 25px\n- the text is centred horizontally\n- the divs (except the circles) have the background `Gold` or `DarkGoldenrod` (the div with the symbol O), black text and a dotted border of 8px in `DarkGoldenrod`\n- the divs shaped like circles have no border and have the background `AntiqueWhite`.",
+     "img": "exams/img/2025-01-28-coif.png",
+     "alt": "A golden helmet: a wide box with @, under it a wide box with two white circles, then a narrow box at the left, a darker box with O in the middle and a narrow box at the right, longer than the middle one",
+     "note": "In the picture the div with O is `Goldenrod`, a lighter colour, although the text says `DarkGoldenrod`. With the colour from the text its border has the same colour as the background and cannot be seen. We follow the text; both are fine.",
+     "answer": "Five columns of 55px. The box with @ and the face cover all 5, the side boxes are in columns 1 and 5 and go one row lower, the mouth covers columns 2-4.\nThe trap is the size of the side boxes: padding and border alone are 2 * 25 + 2 * 8 = 66px, more than the 55px of the column. An element cannot be smaller than its padding and border, so these boxes stick out 11px to the right. This is also visible in the picture, where the right box is longer than the top one. In the picture the mouth starts after the left box, which is why it has `margin-left: 11px`; without it the two boxes overlap.\nThe two circles stand side by side with `display: flex` on the face.",
+     "sol": "<!-- HTML -->\n<div class=\"container\">\n  <div class=\"top\">@</div>\n  <div class=\"face\">\n    <div class=\"eye\">o</div>\n    <div class=\"eye\">o</div>\n  </div>\n  <div class=\"left\"></div>\n  <div class=\"right\"></div>\n  <div class=\"mouth\">O</div>\n</div>\n\n/* CSS */\nbody { background: MediumOrchid; }\n\n.container {\n  display: grid;\n  grid-template-columns: repeat(5, 55px);\n  grid-template-rows: auto auto auto 14px;\n  gap: 5px;\n}\n.container div {\n  padding: 25px;\n  border: 8px dotted DarkGoldenrod;\n  background: Gold;\n  color: black;\n  font-size: 20px;\n  text-align: center;\n}\n\n/* row / column / how many rows / how many columns */\n.top   { grid-area: 1 / 1 / span 1 / span 5; }\n.face  { grid-area: 2 / 1 / span 1 / span 5; display: flex; justify-content: center; gap: 30px; }\n.left  { grid-area: 3 / 1 / span 2; }\n.mouth { grid-area: 3 / 2 / span 1 / span 3; margin-left: 11px; }\n.right { grid-area: 3 / 5 / span 2; }\n.container .mouth { background: DarkGoldenrod; }\n\n.container .eye {\n  margin: 28px 0;\n  border: none;\n  border-radius: 50%;\n  background: AntiqueWhite;\n}",
+     "run": {
+      "html": "<div class=\"container\">\n  <div class=\"top\">@</div>\n  <div class=\"face\">\n    <div class=\"eye\">o</div>\n    <div class=\"eye\">o</div>\n  </div>\n  <div class=\"left\"></div>\n  <div class=\"right\"></div>\n  <div class=\"mouth\">O</div>\n</div>",
+      "css": "body { background: MediumOrchid; }\n\n.container {\n  display: grid;\n  grid-template-columns: repeat(5, 55px);\n  grid-template-rows: auto auto auto 14px;\n  gap: 5px;\n}\n.container div {\n  padding: 25px;\n  border: 8px dotted DarkGoldenrod;\n  background: Gold;\n  color: black;\n  font-size: 20px;\n  text-align: center;\n}\n\n/* row / column / how many rows / how many columns */\n.top   { grid-area: 1 / 1 / span 1 / span 5; }\n.face  { grid-area: 2 / 1 / span 1 / span 5; display: flex; justify-content: center; gap: 30px; }\n.left  { grid-area: 3 / 1 / span 2; }\n.mouth { grid-area: 3 / 2 / span 1 / span 3; margin-left: 11px; }\n.right { grid-area: 3 / 5 / span 2; }\n.container .mouth { background: DarkGoldenrod; }\n\n.container .eye {\n  margin: 28px 0;\n  border: none;\n  border-radius: 50%;\n  background: AntiqueWhite;\n}\n\n.container .eye { transition: 0.45s; }\n\n.container .eye:active {\n  background: Red;\n  color: Red;\n  transform: scale(0.333);\n}\n\n@media (min-width: 333px) and (max-width: 622px) {\n  .container { display: block; }\n  .mouth { margin-left: 0; }\n  .container .eye { transform: scaleX(0.5); }\n}"
+     },
+     "tests": [
+      {
+       "name": "7 divs in the container",
+       "code": "eq($$(\".container div\").length, 7);"
+      },
+      {
+       "name": "columns, gaps and places",
+       "code": "near(box(\".top\").width, 5 * 55 + 4 * 5, 1, \"width of the top box\"); near(box(\".face\").top - box(\".top\").bottom, 5, 1, \"gap\"); near(box(\".face\").width, 295, 1, \"width of the face\"); near(box(\".right\").left - box(\".mouth\").right, 5, 1, \"gap before the right box\"); near(box(\".right\").left - box(\".left\").left, 4 * 60, 1, \"the right box is in column 5\"); near(box(\".left\").top, box(\".mouth\").top, 1, \"left box and mouth start together\"); assert(box(\".left\").bottom > box(\".mouth\").bottom + 5, \"the side boxes go lower than the mouth\"); near(box(\".left\").height, box(\".right\").height, 1, \"side boxes are equal\");"
+      },
+      {
+       "name": "the boxes do not overlap",
+       "code": "assert(box(\".mouth\").left > box(\".left\").right, \"mouth and left box overlap\"); assert($$(\".eye\")[1].getBoundingClientRect().left > $$(\".eye\")[0].getBoundingClientRect().right, \"the circles overlap\");"
+      },
+      {
+       "name": "colours, padding, border and circles",
+       "code": "eq(css(\".top\", \"background-color\"), rgb(\"Gold\")); eq(css(\".mouth\", \"background-color\"), rgb(\"DarkGoldenrod\")); eq(css(\".left\", \"border-top\"), \"8px dotted \" + rgb(\"DarkGoldenrod\")); eq(css(\".left\", \"padding-left\"), \"25px\"); $$(\".eye\").forEach(e => { eq(css(e, \"background-color\"), rgb(\"AntiqueWhite\")); eq(css(e, \"border-top-width\"), \"0px\"); eq(css(e, \"border-top-left-radius\"), \"50%\"); });"
+      }
+     ],
+     "rubric": [
+      "2p: container and nested divs in the HTML",
+      "3p: grid with 55px columns and 5px gap, every box in the right place",
+      "2p: padding, dotted border, centred text and the right colours",
+      "1p: the circles (border-radius 50%, no border, AntiqueWhite)"
+     ],
+     "refs": [
+      "c4 p51",
+      "c4 p57",
+      "c3 p27",
+      "c3 p35"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 3,
+     "q": "Add CSS rules so that while the mouse button is held down on a div shaped like a circle:\n- the div has the background (and text) `Red`\n- it shrinks to a third of its initial size, gradually, in a transition of 0.45 seconds.",
+     "img": "exams/img/2025-01-28-coif-active.png",
+     "alt": "The helmet with the right eye as a small red circle",
+     "answer": "Button held down = `:active`. Only the circle under the mouse changes, because the pseudo-class belongs to one element. The `transition` is in the normal rule, so growing back is gradual too. `transform` does not move the other circle; a change of `width` would.",
+     "sol": "/* CSS */\n.container .eye { transition: 0.45s; }\n\n.container .eye:active {\n  background: Red;\n  color: Red;\n  transform: scale(0.333);\n}",
+     "run": {
+      "html": "<div class=\"container\">\n  <div class=\"top\">@</div>\n  <div class=\"face\">\n    <div class=\"eye\">o</div>\n    <div class=\"eye\">o</div>\n  </div>\n  <div class=\"left\"></div>\n  <div class=\"right\"></div>\n  <div class=\"mouth\">O</div>\n</div>",
+      "css": "body { background: MediumOrchid; }\n\n.container {\n  display: grid;\n  grid-template-columns: repeat(5, 55px);\n  grid-template-rows: auto auto auto 14px;\n  gap: 5px;\n}\n.container div {\n  padding: 25px;\n  border: 8px dotted DarkGoldenrod;\n  background: Gold;\n  color: black;\n  font-size: 20px;\n  text-align: center;\n}\n\n/* row / column / how many rows / how many columns */\n.top   { grid-area: 1 / 1 / span 1 / span 5; }\n.face  { grid-area: 2 / 1 / span 1 / span 5; display: flex; justify-content: center; gap: 30px; }\n.left  { grid-area: 3 / 1 / span 2; }\n.mouth { grid-area: 3 / 2 / span 1 / span 3; margin-left: 11px; }\n.right { grid-area: 3 / 5 / span 2; }\n.container .mouth { background: DarkGoldenrod; }\n\n.container .eye {\n  margin: 28px 0;\n  border: none;\n  border-radius: 50%;\n  background: AntiqueWhite;\n}\n\n.container .eye { transition: 0.45s; }\n\n.container .eye:active {\n  background: Red;\n  color: Red;\n  transform: scale(0.333);\n}\n\n@media (min-width: 333px) and (max-width: 622px) {\n  .container { display: block; }\n  .mouth { margin-left: 0; }\n  .container .eye { transform: scaleX(0.5); }\n}"
+     },
+     "tests": [
+      {
+       "name": "the rule for :active is right",
+       "code": "eq(rule(\".container .eye:active\", \"background-color\"), \"red\"); eq(rule(\".container .eye:active\", \"color\"), \"red\"); eq(rule(\".container .eye:active\", \"transform\"), \"scale(0.333)\");"
+      },
+      {
+       "name": "the change takes 0.45 seconds",
+       "code": "$$(\".eye\").forEach(e => eq(css(e, \"transition-duration\"), \"0.45s\"));"
+      }
+     ],
+     "rubric": [
+      "1p: :active with Red background and text",
+      "1p: scale to a third",
+      "1p: transition of 0.45s"
+     ],
+     "refs": [
+      "c4 p4",
+      "c5 p28",
+      "c5 p34"
+     ]
+    },
+    {
+     "id": "1c",
+     "points": 4,
+     "q": "Write a media query for windows with a width between 333px and 622px so that the divs are no longer shown with the layout above but in the default format, one under the other, taking the whole width of the container, as in the picture. Also, the circles are shrunk to half horizontally.",
+     "img": "exams/img/2025-01-28-coif-media.png",
+     "alt": "All boxes stacked one under the other, full width; the circles are narrower",
+     "answer": "`display: block` on the container switches the grid off. The boxes appear in the order of the HTML: in the picture the box with O is the last one, so it is also the last div in the file. The face keeps its own flex, so the two circles stay side by side as in the picture. The margin of the mouth must go back to 0, otherwise this box is 11px narrower than the others. `scaleX(0.5)` halves only the width.",
+     "sol": "/* CSS */\n@media (min-width: 333px) and (max-width: 622px) {\n  .container { display: block; }\n  .mouth { margin-left: 0; }\n  .container .eye { transform: scaleX(0.5); }\n}",
+     "run": {
+      "html": "<div class=\"container\">\n  <div class=\"top\">@</div>\n  <div class=\"face\">\n    <div class=\"eye\">o</div>\n    <div class=\"eye\">o</div>\n  </div>\n  <div class=\"left\"></div>\n  <div class=\"right\"></div>\n  <div class=\"mouth\">O</div>\n</div>",
+      "css": "body { background: MediumOrchid; }\n\n.container {\n  display: grid;\n  grid-template-columns: repeat(5, 55px);\n  grid-template-rows: auto auto auto 14px;\n  gap: 5px;\n}\n.container div {\n  padding: 25px;\n  border: 8px dotted DarkGoldenrod;\n  background: Gold;\n  color: black;\n  font-size: 20px;\n  text-align: center;\n}\n\n/* row / column / how many rows / how many columns */\n.top   { grid-area: 1 / 1 / span 1 / span 5; }\n.face  { grid-area: 2 / 1 / span 1 / span 5; display: flex; justify-content: center; gap: 30px; }\n.left  { grid-area: 3 / 1 / span 2; }\n.mouth { grid-area: 3 / 2 / span 1 / span 3; margin-left: 11px; }\n.right { grid-area: 3 / 5 / span 2; }\n.container .mouth { background: DarkGoldenrod; }\n\n.container .eye {\n  margin: 28px 0;\n  border: none;\n  border-radius: 50%;\n  background: AntiqueWhite;\n}\n\n.container .eye { transition: 0.45s; }\n\n.container .eye:active {\n  background: Red;\n  color: Red;\n  transform: scale(0.333);\n}\n\n@media (min-width: 333px) and (max-width: 622px) {\n  .container { display: block; }\n  .mouth { margin-left: 0; }\n  .container .eye { transform: scaleX(0.5); }\n}"
+     },
+     "tests": [
+      {
+       "name": "stacked and full width inside the range",
+       "code": "const c = box(\".container\"), k = [...$(\".container\").children]; k.forEach((d, i) => { near(box(d).width, c.width, 1, \"width of box \" + (i + 1)); if (i) near(box(d).top, box(k[i - 1]).bottom, 1, \"one under the other\"); }); await wait(600); eq(css(\".eye\", \"transform\"), \"matrix(0.5, 0, 0, 1, 0, 0)\");",
+       "width": 480
+      },
+      {
+       "name": "622 belongs to the range",
+       "code": "eq(css(\".container\", \"display\"), \"block\");",
+       "width": 622
+      },
+      {
+       "name": "623 does not",
+       "code": "eq(css(\".container\", \"display\"), \"grid\");",
+       "width": 623
+      }
+     ],
+     "rubric": [
+      "1p: the condition of the media query",
+      "2p: the grid is switched off, boxes stacked and full width",
+      "1p: circles halved with scaleX"
+     ],
+     "refs": [
+      "c5 p10",
+      "c5 p28",
+      "c3 p52"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "B. Rabbits. Events, DOM, sessionStorage",
+   "points": 25,
+   "parts": [
+    {
+     "id": "2a",
+     "points": 7,
+     "q": "Write an HTML file `rabbits.html` that has as background (over the whole window) the image from the file `rabbits.png` in the folder `resources/images`. Add JavaScript code in the file `rabbits.js` to make a small game with rabbits.\nWhen the key `r` is pressed, an image with a rabbit appears on the screen at a random position: use the file `rabbit-01.png` from the folder `resources/images`.",
+     "note": "The background was a dark green living room, the three pictures were rabbits in clothes. The model solution uses a dark green gradient and emoji instead.",
+     "answer": "Background over the whole window: `background-size: cover` on the body, which must be at least as high as the window (`min-height: 100vh`). Then a `keydown` listener that creates an `img` with `position: absolute` and a random `left` and `top`, at most the window size minus the image size.",
+     "sol": "/* CSS */\nbody {\n  margin: 0;\n  min-height: 100vh;\n  /* In the exam: background: url(\"resources/images/rabbits.png\") center / cover no-repeat; */\n  background: linear-gradient(darkgreen, black) center / cover no-repeat;\n}\n.rabbit { position: absolute; width: 100px; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; color: white; }\n\n// JavaScript\n// In the exam: const pic = n => \"resources/images/rabbit-0\" + n + \".png\";\n// Here there are no image files, so each picture is an emoji.\nconst faces = [\"🐇\", \"🐰\", \"👻\"];\nconst pic = n => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">' +\n  '<text y=\"80\" font-size=\"75\">' + faces[n - 1] + \"</text></svg>\");\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key !== \"r\") return;\n  const rabbit = document.createElement(\"img\");\n  rabbit.src = pic(1);\n  rabbit.className = \"rabbit\";\n  rabbit.style.left = Math.random() * (window.innerWidth - 100) + \"px\";\n  rabbit.style.top = Math.random() * (window.innerHeight - 100) + \"px\";\n  document.body.append(rabbit);\n  change(rabbit);\n  countRabbit();\n});",
+     "run": {
+      "css": "body {\n  margin: 0;\n  min-height: 100vh;\n  /* In the exam: background: url(\"resources/images/rabbits.png\") center / cover no-repeat; */\n  background: linear-gradient(darkgreen, black) center / cover no-repeat;\n}\n.rabbit { position: absolute; width: 100px; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; color: white; }",
+      "js": "// In the exam: const pic = n => \"resources/images/rabbit-0\" + n + \".png\";\n// Here there are no image files, so each picture is an emoji.\nconst faces = [\"🐇\", \"🐰\", \"👻\"];\nconst pic = n => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">' +\n  '<text y=\"80\" font-size=\"75\">' + faces[n - 1] + \"</text></svg>\");\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key !== \"r\") return;\n  const rabbit = document.createElement(\"img\");\n  rabbit.src = pic(1);\n  rabbit.className = \"rabbit\";\n  rabbit.style.left = Math.random() * (window.innerWidth - 100) + \"px\";\n  rabbit.style.top = Math.random() * (window.innerHeight - 100) + \"px\";\n  document.body.append(rabbit);\n  change(rabbit);\n  countRabbit();\n});\n\nfunction change(rabbit) {\n  let n = 1;                               // each rabbit has its own n\n  rabbit.addEventListener(\"click\", () => {\n    n++;\n    if (n <= 3) rabbit.src = pic(n);\n    else rabbit.remove();\n  });\n}\n\nlet moving = null;       // the interval, or null when the rabbits stand still\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"p\" && moving === null) moving = setInterval(moveAll, 50);\n  if (e.key === \"s\") {\n    clearInterval(moving);\n    moving = null;\n  }\n  if (e.key === \"a\") {\n    const audio = document.createElement(\"audio\");\n    audio.src = \"resources/rabbits-ambience.mp3\";\n    audio.play().catch(() => console.log(\"The sound file is not here\"));\n  }\n});\n\nfunction moveAll() {\n  for (const rabbit of document.querySelectorAll(\".rabbit\")) {\n    // a step between -10 and 10 in both directions\n    rabbit.style.left = parseFloat(rabbit.style.left) + Math.random() * 20 - 10 + \"px\";\n    rabbit.style.top = parseFloat(rabbit.style.top) + Math.random() * 20 - 10 + \"px\";\n  }\n}\n\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet total = Number(sessionStorage.getItem(\"rabbits\"));   // null becomes 0\ncounter.textContent = total;\n\nfunction countRabbit() {\n  total++;\n  sessionStorage.setItem(\"rabbits\", total);\n  counter.textContent = total;\n}"
+     },
+     "tests": [
+      {
+       "name": "the background covers the window",
+       "code": "eq(css(document.body, \"background-size\"), \"cover\"); assert(css(document.body, \"background-image\") !== \"none\", \"no background image\"); assert(box(document.body).height >= innerHeight, \"the body is lower than the window\");"
+      },
+      {
+       "name": "r makes a rabbit inside the window",
+       "code": "key(\"r\"); key(\"r\"); eq($$(\".rabbit\").length, 2, \"rabbits\"); const b = box(\".rabbit\"); assert(b.left >= 0 && b.right <= innerWidth && b.top >= 0, \"outside the window\");"
+      },
+      {
+       "name": "the position is random",
+       "code": "Math.random = () => 0; key(\"r\"); Math.random = () => 0.5; key(\"r\"); assert($$(\".rabbit\")[0].style.left !== $$(\".rabbit\")[1].style.left, \"same place\");"
+      }
+     ],
+     "rubric": [
+      "2p: background image over the whole window",
+      "1p: keydown listener and the check for r",
+      "2p: the image is created and added to the page",
+      "2p: random position inside the window"
+     ],
+     "refs": [
+      "c8 p14",
+      "c7 p31",
+      "c5 p19"
+     ]
+    },
+    {
+     "id": "2b",
+     "points": 6,
+     "q": "When a rabbit on the screen is clicked, it changes. The image of the rabbit is replaced in turn, at each click, by the images `rabbit-02.png` and `rabbit-03.png` from the folder `resources/images`, and then it disappears.",
+     "answer": "Here every click makes one step, so no timer. The first click shows picture 2, the second picture 3, the third removes the rabbit. Each rabbit must remember its own step: `n` is a local variable of `change`, so every call has a new one (closure). A single global counter would mix the rabbits.",
+     "sol": "// JavaScript\nfunction change(rabbit) {\n  let n = 1;                               // each rabbit has its own n\n  rabbit.addEventListener(\"click\", () => {\n    n++;\n    if (n <= 3) rabbit.src = pic(n);\n    else rabbit.remove();\n  });\n}",
+     "run": {
+      "css": "body {\n  margin: 0;\n  min-height: 100vh;\n  /* In the exam: background: url(\"resources/images/rabbits.png\") center / cover no-repeat; */\n  background: linear-gradient(darkgreen, black) center / cover no-repeat;\n}\n.rabbit { position: absolute; width: 100px; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; color: white; }",
+      "js": "// In the exam: const pic = n => \"resources/images/rabbit-0\" + n + \".png\";\n// Here there are no image files, so each picture is an emoji.\nconst faces = [\"🐇\", \"🐰\", \"👻\"];\nconst pic = n => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">' +\n  '<text y=\"80\" font-size=\"75\">' + faces[n - 1] + \"</text></svg>\");\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key !== \"r\") return;\n  const rabbit = document.createElement(\"img\");\n  rabbit.src = pic(1);\n  rabbit.className = \"rabbit\";\n  rabbit.style.left = Math.random() * (window.innerWidth - 100) + \"px\";\n  rabbit.style.top = Math.random() * (window.innerHeight - 100) + \"px\";\n  document.body.append(rabbit);\n  change(rabbit);\n  countRabbit();\n});\n\nfunction change(rabbit) {\n  let n = 1;                               // each rabbit has its own n\n  rabbit.addEventListener(\"click\", () => {\n    n++;\n    if (n <= 3) rabbit.src = pic(n);\n    else rabbit.remove();\n  });\n}\n\nlet moving = null;       // the interval, or null when the rabbits stand still\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"p\" && moving === null) moving = setInterval(moveAll, 50);\n  if (e.key === \"s\") {\n    clearInterval(moving);\n    moving = null;\n  }\n  if (e.key === \"a\") {\n    const audio = document.createElement(\"audio\");\n    audio.src = \"resources/rabbits-ambience.mp3\";\n    audio.play().catch(() => console.log(\"The sound file is not here\"));\n  }\n});\n\nfunction moveAll() {\n  for (const rabbit of document.querySelectorAll(\".rabbit\")) {\n    // a step between -10 and 10 in both directions\n    rabbit.style.left = parseFloat(rabbit.style.left) + Math.random() * 20 - 10 + \"px\";\n    rabbit.style.top = parseFloat(rabbit.style.top) + Math.random() * 20 - 10 + \"px\";\n  }\n}\n\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet total = Number(sessionStorage.getItem(\"rabbits\"));   // null becomes 0\ncounter.textContent = total;\n\nfunction countRabbit() {\n  total++;\n  sessionStorage.setItem(\"rabbits\", total);\n  counter.textContent = total;\n}"
+     },
+     "tests": [
+      {
+       "name": "pictures 2 and 3, then gone",
+       "code": "key(\"r\"); const b = $(\".rabbit\"); eq(b.src, pic(1)); click(b); eq(b.src, pic(2)); click(b); eq(b.src, pic(3)); click(b); eq($$(\".rabbit\").length, 0);"
+      },
+      {
+       "name": "every rabbit has its own step",
+       "code": "key(\"r\"); key(\"r\"); const [a, b] = $$(\".rabbit\"); click(a); click(a); click(b); eq(a.src, pic(3)); eq(b.src, pic(2));"
+      }
+     ],
+     "rubric": [
+      "2p: click handler on every rabbit",
+      "3p: images 2 and 3, one step at each click, separately for each rabbit",
+      "1p: removed at the third click"
+     ],
+     "refs": [
+      "c8 p16",
+      "c7 p33",
+      "c7 p31"
+     ]
+    },
+    {
+     "id": "2c",
+     "points": 7,
+     "q": "When the key `p` is pressed, the rabbits start to move: they move randomly on the page (they may leave the screen). Hint: use `setInterval`. When the key `s` is pressed, they stop: no rabbit moves any more. When the key `a` is pressed, the sound from the file `rabbits-ambience.mp3` in the folder `resources` is played.",
+     "answer": "One interval moves all rabbits with a random step between -10 and 10 in both directions. Its id is in a variable outside the handler, so that `s` can stop it. `p` starts an interval only if none is running, otherwise two presses would start two and `s` would stop only one. For the sound: create an `audio` element, set `src`, call `play()`.",
+     "sol": "// JavaScript\nlet moving = null;       // the interval, or null when the rabbits stand still\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"p\" && moving === null) moving = setInterval(moveAll, 50);\n  if (e.key === \"s\") {\n    clearInterval(moving);\n    moving = null;\n  }\n  if (e.key === \"a\") {\n    const audio = document.createElement(\"audio\");\n    audio.src = \"resources/rabbits-ambience.mp3\";\n    audio.play().catch(() => console.log(\"The sound file is not here\"));\n  }\n});\n\nfunction moveAll() {\n  for (const rabbit of document.querySelectorAll(\".rabbit\")) {\n    // a step between -10 and 10 in both directions\n    rabbit.style.left = parseFloat(rabbit.style.left) + Math.random() * 20 - 10 + \"px\";\n    rabbit.style.top = parseFloat(rabbit.style.top) + Math.random() * 20 - 10 + \"px\";\n  }\n}",
+     "run": {
+      "css": "body {\n  margin: 0;\n  min-height: 100vh;\n  /* In the exam: background: url(\"resources/images/rabbits.png\") center / cover no-repeat; */\n  background: linear-gradient(darkgreen, black) center / cover no-repeat;\n}\n.rabbit { position: absolute; width: 100px; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; color: white; }",
+      "js": "// In the exam: const pic = n => \"resources/images/rabbit-0\" + n + \".png\";\n// Here there are no image files, so each picture is an emoji.\nconst faces = [\"🐇\", \"🐰\", \"👻\"];\nconst pic = n => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">' +\n  '<text y=\"80\" font-size=\"75\">' + faces[n - 1] + \"</text></svg>\");\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key !== \"r\") return;\n  const rabbit = document.createElement(\"img\");\n  rabbit.src = pic(1);\n  rabbit.className = \"rabbit\";\n  rabbit.style.left = Math.random() * (window.innerWidth - 100) + \"px\";\n  rabbit.style.top = Math.random() * (window.innerHeight - 100) + \"px\";\n  document.body.append(rabbit);\n  change(rabbit);\n  countRabbit();\n});\n\nfunction change(rabbit) {\n  let n = 1;                               // each rabbit has its own n\n  rabbit.addEventListener(\"click\", () => {\n    n++;\n    if (n <= 3) rabbit.src = pic(n);\n    else rabbit.remove();\n  });\n}\n\nlet moving = null;       // the interval, or null when the rabbits stand still\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"p\" && moving === null) moving = setInterval(moveAll, 50);\n  if (e.key === \"s\") {\n    clearInterval(moving);\n    moving = null;\n  }\n  if (e.key === \"a\") {\n    const audio = document.createElement(\"audio\");\n    audio.src = \"resources/rabbits-ambience.mp3\";\n    audio.play().catch(() => console.log(\"The sound file is not here\"));\n  }\n});\n\nfunction moveAll() {\n  for (const rabbit of document.querySelectorAll(\".rabbit\")) {\n    // a step between -10 and 10 in both directions\n    rabbit.style.left = parseFloat(rabbit.style.left) + Math.random() * 20 - 10 + \"px\";\n    rabbit.style.top = parseFloat(rabbit.style.top) + Math.random() * 20 - 10 + \"px\";\n  }\n}\n\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet total = Number(sessionStorage.getItem(\"rabbits\"));   // null becomes 0\ncounter.textContent = total;\n\nfunction countRabbit() {\n  total++;\n  sessionStorage.setItem(\"rabbits\", total);\n  counter.textContent = total;\n}"
+     },
+     "tests": [
+      {
+       "name": "p moves all rabbits",
+       "code": "key(\"r\"); key(\"r\"); const x = $$(\".rabbit\").map(b => b.style.left); key(\"p\"); await wait(200); $$(\".rabbit\").forEach((b, i) => assert(b.style.left !== x[i], \"a rabbit did not move\"));"
+      },
+      {
+       "name": "s stops them, even after p was pressed twice",
+       "code": "key(\"r\"); key(\"p\"); key(\"p\"); await wait(120); key(\"s\"); const x = $(\".rabbit\").style.left; await wait(200); eq($(\".rabbit\").style.left, x);"
+      },
+      {
+       "name": "a plays the sound",
+       "code": "const played = []; HTMLMediaElement.prototype.play = function () { played.push(this.getAttribute(\"src\")); return Promise.resolve(); };\nkey(\"a\"); eq(played, [\"resources/rabbits-ambience.mp3\"]);"
+      }
+     ],
+     "rubric": [
+      "3p: p starts an interval that moves all rabbits randomly",
+      "2p: s stops it with clearInterval",
+      "2p: a plays the sound"
+     ],
+     "refs": [
+      "c8 p30",
+      "c7 p37",
+      "c6 p35"
+     ]
+    },
+    {
+     "id": "2d",
+     "points": 5,
+     "q": "Save in `sessionStorage` the total number of rabbits created and show it in white in the top right corner of the screen.",
+     "answer": "Read the value at the start with `Number(sessionStorage.getItem(\"rabbits\"))` (0 the first time), add 1 for each new rabbit, save and show it. The total counts created rabbits, so it does not go down when one disappears. `sessionStorage` lives until the tab is closed.",
+     "sol": "// JavaScript\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet total = Number(sessionStorage.getItem(\"rabbits\"));   // null becomes 0\ncounter.textContent = total;\n\nfunction countRabbit() {\n  total++;\n  sessionStorage.setItem(\"rabbits\", total);\n  counter.textContent = total;\n}",
+     "run": {
+      "css": "body {\n  margin: 0;\n  min-height: 100vh;\n  /* In the exam: background: url(\"resources/images/rabbits.png\") center / cover no-repeat; */\n  background: linear-gradient(darkgreen, black) center / cover no-repeat;\n}\n.rabbit { position: absolute; width: 100px; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; color: white; }",
+      "js": "// In the exam: const pic = n => \"resources/images/rabbit-0\" + n + \".png\";\n// Here there are no image files, so each picture is an emoji.\nconst faces = [\"🐇\", \"🐰\", \"👻\"];\nconst pic = n => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">' +\n  '<text y=\"80\" font-size=\"75\">' + faces[n - 1] + \"</text></svg>\");\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key !== \"r\") return;\n  const rabbit = document.createElement(\"img\");\n  rabbit.src = pic(1);\n  rabbit.className = \"rabbit\";\n  rabbit.style.left = Math.random() * (window.innerWidth - 100) + \"px\";\n  rabbit.style.top = Math.random() * (window.innerHeight - 100) + \"px\";\n  document.body.append(rabbit);\n  change(rabbit);\n  countRabbit();\n});\n\nfunction change(rabbit) {\n  let n = 1;                               // each rabbit has its own n\n  rabbit.addEventListener(\"click\", () => {\n    n++;\n    if (n <= 3) rabbit.src = pic(n);\n    else rabbit.remove();\n  });\n}\n\nlet moving = null;       // the interval, or null when the rabbits stand still\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"p\" && moving === null) moving = setInterval(moveAll, 50);\n  if (e.key === \"s\") {\n    clearInterval(moving);\n    moving = null;\n  }\n  if (e.key === \"a\") {\n    const audio = document.createElement(\"audio\");\n    audio.src = \"resources/rabbits-ambience.mp3\";\n    audio.play().catch(() => console.log(\"The sound file is not here\"));\n  }\n});\n\nfunction moveAll() {\n  for (const rabbit of document.querySelectorAll(\".rabbit\")) {\n    // a step between -10 and 10 in both directions\n    rabbit.style.left = parseFloat(rabbit.style.left) + Math.random() * 20 - 10 + \"px\";\n    rabbit.style.top = parseFloat(rabbit.style.top) + Math.random() * 20 - 10 + \"px\";\n  }\n}\n\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet total = Number(sessionStorage.getItem(\"rabbits\"));   // null becomes 0\ncounter.textContent = total;\n\nfunction countRabbit() {\n  total++;\n  sessionStorage.setItem(\"rabbits\", total);\n  counter.textContent = total;\n}"
+     },
+     "tests": [
+      {
+       "name": "created rabbits are counted, saved and shown",
+       "code": "key(\"r\"); key(\"r\"); const b = $(\".rabbit\"); click(b); click(b); click(b); eq(text(\"#counter\"), \"2\"); eq(sessionStorage.getItem(\"rabbits\"), \"2\");"
+      },
+      {
+       "name": "the count goes on after a reload",
+       "code": "eq(text(\"#counter\"), \"9\"); key(\"r\"); eq(sessionStorage.getItem(\"rabbits\"), \"10\");",
+       "session": {
+        "rabbits": "9"
+       }
+      },
+      {
+       "name": "white, in the top right corner",
+       "code": "const b = box(\"#counter\"); assert(b.top < 60 && innerWidth - b.right < 60, \"not in the corner\"); eq(css(\"#counter\", \"color\"), rgb(\"white\"));"
+      }
+     ],
+     "rubric": [
+      "3p: the total in sessionStorage, read back as a number",
+      "2p: shown in white in the top right corner"
+     ],
+     "refs": [
+      "c9 p3",
+      "c9 p4",
+      "c4 p23"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "C. The black lodge. Events, canvas, fetch",
+   "points": 20,
+   "parts": [
+    {
+     "id": "3a",
+     "points": 8,
+     "q": "Write an HTML file `lodge.html` that draws, with the `canvas` element (and JavaScript), with SVG or with CSS, the black lodge like in the picture.\nIf you cannot draw it, you may use the file `resources/images/black-lodge.png` to go on with the rest (with partial marks).",
+     "img": "exams/img/2025-01-28-lodge.png",
+     "alt": "The upper two thirds are red, the lower third is white with thick black zigzag lines",
+     "answer": "First everything red, then the zigzag lines from top to bottom. One line is a path that goes 25px to the right at each step and is once up, once down. An outer loop repeats it lower and lower. The shape is closed far outside the canvas, so `fill` paints everything under the line white and its other sides are not visible.",
+     "sol": "<!-- HTML -->\n<div id=\"scene\"><canvas id=\"lodge\" width=\"500\" height=\"290\"></canvas></div>\n<div id=\"quote\"></div>\n<div id=\"source\"></div>\n\n// JavaScript\nconst lodge = document.getElementById(\"lodge\");\nconst ctx = lodge.getContext(\"2d\");\n\nctx.fillStyle = \"#ec0000\";                 // the curtain\nctx.fillRect(0, 0, 500, 290);\n\nctx.fillStyle = \"white\";                   // the floor\nctx.lineWidth = 9;\nfor (let y = 192; y < 320; y += 25) {      // one zigzag line at each step\n  ctx.beginPath();\n  ctx.moveTo(-25, y);\n  for (let x = 0, up = true; x <= 525; x += 25, up = !up) {\n    ctx.lineTo(x, up ? y - 14 : y);\n  }\n  ctx.lineTo(525, 350);                    // close the shape outside the canvas\n  ctx.lineTo(-25, 350);\n  ctx.fill();                              // white under the line\n  ctx.stroke();\n}",
+     "run": {
+      "html": "<div id=\"scene\"><canvas id=\"lodge\" width=\"500\" height=\"290\"></canvas></div>\n<div id=\"quote\"></div>\n<div id=\"source\"></div>",
+      "css": "#scene { position: relative; width: 500px; }\n#rose {\n  position: absolute;\n  left: 210px;\n  top: 60px;\n  font-size: 70px;\n  line-height: 1;\n  filter: hue-rotate(230deg);              /* a red rose becomes blue */\n  cursor: pointer;\n}\n#quote { width: 300px; margin-top: 20px; }",
+      "js": "const lodge = document.getElementById(\"lodge\");\nconst ctx = lodge.getContext(\"2d\");\n\nctx.fillStyle = \"#ec0000\";                 // the curtain\nctx.fillRect(0, 0, 500, 290);\n\nctx.fillStyle = \"white\";                   // the floor\nctx.lineWidth = 9;\nfor (let y = 192; y < 320; y += 25) {      // one zigzag line at each step\n  ctx.beginPath();\n  ctx.moveTo(-25, y);\n  for (let x = 0, up = true; x <= 525; x += 25, up = !up) {\n    ctx.lineTo(x, up ? y - 14 : y);\n  }\n  ctx.lineTo(525, 350);                    // close the shape outside the canvas\n  ctx.lineTo(-25, 350);\n  ctx.fill();                              // white under the line\n  ctx.stroke();\n}\n\nconst rose = document.createElement(\"div\");\n// In the exam: const rose = new Image(); rose.src = \"resources/images/rose.webp\";\nrose.textContent = \"🌹\";\nrose.id = \"rose\";\ndocument.getElementById(\"scene\").append(rose);\n\nlet quotes = [];\n\nfetch(\"quotes.json\")\n  .then(response => {\n    if (!response.ok) throw new Error(\"HTTP error \" + response.status);\n    return response.json();\n  })\n  .then(data => { quotes = data; })\n  .catch(err => console.log(\"Could not load the list: \" + err.message));\n\nconst line = document.getElementById(\"quote\");\nconst source = document.getElementById(\"source\");\nlet current = null;                        // the quote on the page now\n\nrose.addEventListener(\"click\", () => {\n  if (quotes.length === 0) return;         // not loaded yet\n  current = quotes[Math.floor(Math.random() * quotes.length)];\n  line.textContent = current.character + \": \" + current.quote;\n  source.textContent = \"\";\n});\n\nline.addEventListener(\"mouseover\", () => {\n  if (current) source.textContent = \"Season \" + current.season + \", episode \" + current.episode;\n});\nline.addEventListener(\"mouseout\", () => { source.textContent = \"\"; });",
+      "files": {
+       "quotes.json": "[\n  {\"character\":\"Special Agent Dale Cooper\",\"quote\":\"Secrets are dangerous things.\",\"season\":\"1\",\"episode\":\"Realization Time\"},\n  {\"character\":\"Bobby Briggs\",\"quote\":\"Norma, I'll see you in my dreams.\",\"season\":\"1\",\"episode\":\"Pilot\"},\n  {\"character\":\"Log Lady\",\"quote\":\"There is a depression after an answer is given. It was almost fun not knowing.\",\"season\":\"2\",\"episode\":\"Arbitrary Law\"}\n]"
+      }
+     },
+     "tests": [
+      {
+       "name": "red above, black and white below",
+       "code": "const px = (x, y) => [...$(\"canvas\").getContext(\"2d\").getImageData(x, y, 1, 1).data].slice(0, 3).join();\neq(px(250, 80), \"236,0,0\", \"curtain\"); const col = Array.from({ length: 80 }, (_, i) => px(250, 205 + i)); assert(col.includes(\"0,0,0\"), \"no black lines\"); assert(col.includes(\"255,255,255\"), \"no white between them\");"
+      },
+      {
+       "name": "the lines go up and down",
+       "code": "const px = (x, y) => [...$(\"canvas\").getContext(\"2d\").getImageData(x, y, 1, 1).data].slice(0, 3).join();\nconst top = x => { for (let y = 170; y < 290; y++) if (px(x, y).split(\",\")[1] > 200) return y; }; assert(Math.abs(top(25) - top(50)) >= 10, \"the lines are straight\"); near(top(25), top(75), 1, \"the pattern repeats\");"
+      }
+     ],
+     "rubric": [
+      "2p: canvas (or SVG/CSS) set up",
+      "2p: red and white areas",
+      "4p: the zigzag lines, made with a loop"
+     ],
+     "refs": [
+      "c11 p5",
+      "c11 p9",
+      "c11 p12"
+     ]
+    },
+    {
+     "id": "3b",
+     "points": 8,
+     "q": "Add over this drawing (with JavaScript code) the blue rose from the file `resources/images/rose.webp`, in the middle of the red part.\nWhen the rose is clicked, a quote is chosen from the list in the file `quotes.json`. Use fetch and promises to read the file from a local http server (start one for example with Python: `python3 -m http.server 5000`). At every click on the rose a quote is chosen at random, and under the drawing appear the character and the line from the fields `character` and `quote`.",
+     "code": "// quotes.json, one element of the array\n{ \"character\": \"Special Agent Dale Cooper\", \"quote\": \"Secrets are dangerous things.\",\n  \"season\": \"1\", \"episode\": \"Realization Time\" }",
+     "note": "The model solution uses an emoji for the rose. In our copy of the file only three short quotes are kept.",
+     "answer": "Make the rose its own element placed over the canvas, not a picture drawn in the canvas: then it has its own click event and you do not have to calculate whether the mouse was on it. The parent is `position: relative`, the rose `position: absolute`.\nThe rest is the usual pattern: load the array once with `fetch`, choose a random element at each click, write it with `textContent`.",
+     "sol": "/* CSS */\n#scene { position: relative; width: 500px; }\n#rose {\n  position: absolute;\n  left: 210px;\n  top: 60px;\n  font-size: 70px;\n  line-height: 1;\n  filter: hue-rotate(230deg);              /* a red rose becomes blue */\n  cursor: pointer;\n}\n#quote { width: 300px; margin-top: 20px; }\n\n// JavaScript\nconst rose = document.createElement(\"div\");\n// In the exam: const rose = new Image(); rose.src = \"resources/images/rose.webp\";\nrose.textContent = \"🌹\";\nrose.id = \"rose\";\ndocument.getElementById(\"scene\").append(rose);\n\nlet quotes = [];\n\nfetch(\"quotes.json\")\n  .then(response => {\n    if (!response.ok) throw new Error(\"HTTP error \" + response.status);\n    return response.json();\n  })\n  .then(data => { quotes = data; })\n  .catch(err => console.log(\"Could not load the list: \" + err.message));\n\nconst line = document.getElementById(\"quote\");\nconst source = document.getElementById(\"source\");\nlet current = null;                        // the quote on the page now\n\nrose.addEventListener(\"click\", () => {\n  if (quotes.length === 0) return;         // not loaded yet\n  current = quotes[Math.floor(Math.random() * quotes.length)];\n  line.textContent = current.character + \": \" + current.quote;\n  source.textContent = \"\";\n});",
+     "run": {
+      "html": "<div id=\"scene\"><canvas id=\"lodge\" width=\"500\" height=\"290\"></canvas></div>\n<div id=\"quote\"></div>\n<div id=\"source\"></div>",
+      "css": "#scene { position: relative; width: 500px; }\n#rose {\n  position: absolute;\n  left: 210px;\n  top: 60px;\n  font-size: 70px;\n  line-height: 1;\n  filter: hue-rotate(230deg);              /* a red rose becomes blue */\n  cursor: pointer;\n}\n#quote { width: 300px; margin-top: 20px; }",
+      "js": "const lodge = document.getElementById(\"lodge\");\nconst ctx = lodge.getContext(\"2d\");\n\nctx.fillStyle = \"#ec0000\";                 // the curtain\nctx.fillRect(0, 0, 500, 290);\n\nctx.fillStyle = \"white\";                   // the floor\nctx.lineWidth = 9;\nfor (let y = 192; y < 320; y += 25) {      // one zigzag line at each step\n  ctx.beginPath();\n  ctx.moveTo(-25, y);\n  for (let x = 0, up = true; x <= 525; x += 25, up = !up) {\n    ctx.lineTo(x, up ? y - 14 : y);\n  }\n  ctx.lineTo(525, 350);                    // close the shape outside the canvas\n  ctx.lineTo(-25, 350);\n  ctx.fill();                              // white under the line\n  ctx.stroke();\n}\n\nconst rose = document.createElement(\"div\");\n// In the exam: const rose = new Image(); rose.src = \"resources/images/rose.webp\";\nrose.textContent = \"🌹\";\nrose.id = \"rose\";\ndocument.getElementById(\"scene\").append(rose);\n\nlet quotes = [];\n\nfetch(\"quotes.json\")\n  .then(response => {\n    if (!response.ok) throw new Error(\"HTTP error \" + response.status);\n    return response.json();\n  })\n  .then(data => { quotes = data; })\n  .catch(err => console.log(\"Could not load the list: \" + err.message));\n\nconst line = document.getElementById(\"quote\");\nconst source = document.getElementById(\"source\");\nlet current = null;                        // the quote on the page now\n\nrose.addEventListener(\"click\", () => {\n  if (quotes.length === 0) return;         // not loaded yet\n  current = quotes[Math.floor(Math.random() * quotes.length)];\n  line.textContent = current.character + \": \" + current.quote;\n  source.textContent = \"\";\n});\n\nline.addEventListener(\"mouseover\", () => {\n  if (current) source.textContent = \"Season \" + current.season + \", episode \" + current.episode;\n});\nline.addEventListener(\"mouseout\", () => { source.textContent = \"\"; });",
+      "files": {
+       "quotes.json": "[\n  {\"character\":\"Special Agent Dale Cooper\",\"quote\":\"Secrets are dangerous things.\",\"season\":\"1\",\"episode\":\"Realization Time\"},\n  {\"character\":\"Bobby Briggs\",\"quote\":\"Norma, I'll see you in my dreams.\",\"season\":\"1\",\"episode\":\"Pilot\"},\n  {\"character\":\"Log Lady\",\"quote\":\"There is a depression after an answer is given. It was almost fun not knowing.\",\"season\":\"2\",\"episode\":\"Arbitrary Law\"}\n]"
+      }
+     },
+     "tests": [
+      {
+       "name": "the rose is on the red part",
+       "code": "const r = box(\"#rose\"), c = box(\"#lodge\"); assert(r.left > c.left && r.right < c.right && r.top >= c.top && r.bottom < c.top + 187, \"the rose is not on the red part\");"
+      },
+      {
+       "name": "a click on the rose shows character and quote under the drawing",
+       "code": "await wait(60); Math.random = () => 0; click(\"#rose\"); eq(text(\"#quote\"), \"Special Agent Dale Cooper: Secrets are dangerous things.\"); assert(box(\"#quote\").top >= box(\"#lodge\").bottom, \"not under the drawing\"); Math.random = () => 0.99; click(\"#rose\"); assert(text(\"#quote\").startsWith(\"Log Lady\"), \"the last quote\");"
+      },
+      {
+       "name": "a click on the drawing itself does nothing",
+       "code": "await wait(60); click(\"#lodge\"); eq(text(\"#quote\"), \"\");"
+      }
+     ],
+     "rubric": [
+      "2p: the rose is added over the drawing with JavaScript",
+      "3p: fetch with promises, response turned into an array",
+      "1p: click handler on the rose",
+      "2p: random quote, character and line under the drawing"
+     ],
+     "refs": [
+      "c10 p72",
+      "c10 p74",
+      "c4 p22",
+      "c8 p16"
+     ]
+    },
+    {
+     "id": "3c",
+     "points": 4,
+     "q": "When the mouse is over a quote, the season and the episode of Twin Peaks in which it appeared are shown under it.",
+     "answer": "The variable `current` keeps the quote that is on the page, so the `mouseover` handler knows which season and episode to write. `mouseout` clears the line. Before the first click `current` is `null` and nothing happens.",
+     "sol": "// JavaScript\nline.addEventListener(\"mouseover\", () => {\n  if (current) source.textContent = \"Season \" + current.season + \", episode \" + current.episode;\n});\nline.addEventListener(\"mouseout\", () => { source.textContent = \"\"; });",
+     "run": {
+      "html": "<div id=\"scene\"><canvas id=\"lodge\" width=\"500\" height=\"290\"></canvas></div>\n<div id=\"quote\"></div>\n<div id=\"source\"></div>",
+      "css": "#scene { position: relative; width: 500px; }\n#rose {\n  position: absolute;\n  left: 210px;\n  top: 60px;\n  font-size: 70px;\n  line-height: 1;\n  filter: hue-rotate(230deg);              /* a red rose becomes blue */\n  cursor: pointer;\n}\n#quote { width: 300px; margin-top: 20px; }",
+      "js": "const lodge = document.getElementById(\"lodge\");\nconst ctx = lodge.getContext(\"2d\");\n\nctx.fillStyle = \"#ec0000\";                 // the curtain\nctx.fillRect(0, 0, 500, 290);\n\nctx.fillStyle = \"white\";                   // the floor\nctx.lineWidth = 9;\nfor (let y = 192; y < 320; y += 25) {      // one zigzag line at each step\n  ctx.beginPath();\n  ctx.moveTo(-25, y);\n  for (let x = 0, up = true; x <= 525; x += 25, up = !up) {\n    ctx.lineTo(x, up ? y - 14 : y);\n  }\n  ctx.lineTo(525, 350);                    // close the shape outside the canvas\n  ctx.lineTo(-25, 350);\n  ctx.fill();                              // white under the line\n  ctx.stroke();\n}\n\nconst rose = document.createElement(\"div\");\n// In the exam: const rose = new Image(); rose.src = \"resources/images/rose.webp\";\nrose.textContent = \"🌹\";\nrose.id = \"rose\";\ndocument.getElementById(\"scene\").append(rose);\n\nlet quotes = [];\n\nfetch(\"quotes.json\")\n  .then(response => {\n    if (!response.ok) throw new Error(\"HTTP error \" + response.status);\n    return response.json();\n  })\n  .then(data => { quotes = data; })\n  .catch(err => console.log(\"Could not load the list: \" + err.message));\n\nconst line = document.getElementById(\"quote\");\nconst source = document.getElementById(\"source\");\nlet current = null;                        // the quote on the page now\n\nrose.addEventListener(\"click\", () => {\n  if (quotes.length === 0) return;         // not loaded yet\n  current = quotes[Math.floor(Math.random() * quotes.length)];\n  line.textContent = current.character + \": \" + current.quote;\n  source.textContent = \"\";\n});\n\nline.addEventListener(\"mouseover\", () => {\n  if (current) source.textContent = \"Season \" + current.season + \", episode \" + current.episode;\n});\nline.addEventListener(\"mouseout\", () => { source.textContent = \"\"; });",
+      "files": {
+       "quotes.json": "[\n  {\"character\":\"Special Agent Dale Cooper\",\"quote\":\"Secrets are dangerous things.\",\"season\":\"1\",\"episode\":\"Realization Time\"},\n  {\"character\":\"Bobby Briggs\",\"quote\":\"Norma, I'll see you in my dreams.\",\"season\":\"1\",\"episode\":\"Pilot\"},\n  {\"character\":\"Log Lady\",\"quote\":\"There is a depression after an answer is given. It was almost fun not knowing.\",\"season\":\"2\",\"episode\":\"Arbitrary Law\"}\n]"
+      }
+     },
+     "tests": [
+      {
+       "name": "season and episode appear while the mouse is over the quote",
+       "code": "await wait(60); Math.random = () => 0.99; click(\"#rose\"); eq(text(\"#source\"), \"\"); fire(\"#quote\", \"mouseover\"); const s = text(\"#source\"); assert(s.includes(\"2\") && s.includes(\"Arbitrary Law\"), \"season or episode missing\"); assert(box(\"#source\").top >= box(\"#quote\").bottom - 1, \"not under the quote\"); fire(\"#quote\", \"mouseout\"); eq(text(\"#source\"), \"\");"
+      },
+      {
+       "name": "no error before the first click",
+       "code": "fire(\"#quote\", \"mouseover\"); eq(errors, []); eq(text(\"#source\"), \"\");"
+      }
+     ],
+     "rubric": [
+      "2p: mouse events on the quote",
+      "2p: the right season and episode under it"
+     ],
+     "refs": [
+      "c8 p10",
+      "c7 p21"
+     ]
+    }
+   ]
+  }
+ ]
+}

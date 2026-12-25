@@ -1,0 +1,318 @@
+{
+ "id": "other-2014",
+ "title": "Older tests: May and June 2014",
+ "kind": "other",
+ "focus": "By other lecturers of the same course: two short tests, 3 May 2014 and June 2014, put together. Good for a warm-up, the tasks are small. One June task was about jQuery, a library that is not in this year's course, so it is left out. The original gives no marks per task and no time, so ours are a guess.",
+ "minutes": 60,
+ "total": 85,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "Test of 3 May 2014",
+   "points": 35,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 5,
+     "q": "Write a CSS selector that selects all `article` elements of the class \"important\" that are descendants of the `section` element with id=\"first\".",
+     "answer": "A space between two selectors means \"descendant, at any depth\". `article.important` without a space means an article that has the class; `article .important` with a space would mean something inside an article. `section#first article.important` is right too.",
+     "sol": "#first article.important",
+     "run": {
+      "html": "<section id=\"first\">\n  <article class=\"important\">yes</article>\n  <article>no</article>\n  <div><article class=\"important\">yes</article></div>\n</section>\n<article class=\"important\">no</article>",
+      "css": "#first article.important { background: yellow; }"
+     },
+     "tests": [
+      {
+       "name": "only the important articles in the section",
+       "code": "eq($$(\"article\").map(a => css(a, \"background-color\") === rgb(\"yellow\")), $$(\"article\").map(a => a.textContent === \"yes\"));"
+      },
+      {
+       "name": "the selector finds two elements",
+       "code": "eq($$(\"#first article.important\").length, 2);"
+      }
+     ],
+     "rubric": [
+      "2p: article with the class",
+      "3p: descendant of the section with this id"
+     ],
+     "refs": [
+      "c3 p31",
+      "c3 p24",
+      "c3 p25"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 5,
+     "q": "An HTML file contains two elements. Write a CSS rule so that the background colour of the `aside` element changes when the mouse is over it.",
+     "code": "<section id=\"A\">Section content</section>\n<aside id=\"B\">Aside content</aside>",
+     "note": "In the original the section was closed with `<section>` instead of `</section>`, a typing mistake: the aside would then be inside the section.",
+     "answer": "The pseudo-class `:hover` applies while the mouse is over the element. No JavaScript is needed.",
+     "sol": "/* CSS */\naside:hover { background: lightyellow; }",
+     "run": {
+      "html": "<section id=\"A\">Section content</section>\n<aside id=\"B\">Aside content</aside>",
+      "css": "aside:hover { background: lightyellow; }\n\nbody { display: flex; justify-content: space-between; }\n#A { width: 60%; border: 3px solid orange; }\n#B { width: 30%; border: 3px solid steelblue; }\n#A, #B { box-sizing: border-box; min-height: 200px; }"
+     },
+     "tests": [
+      {
+       "name": "the rule for aside:hover",
+       "code": "const c = rule(\"aside:hover\", \"background-color\"); assert(c, \"no background colour\"); assert(rgb(c) !== css(\"aside\", \"background-color\"), \"the same colour as before\");"
+      },
+      {
+       "name": "aside is not in the section",
+       "code": "assert(!$(\"section\").contains($(\"aside\")), \"wrong HTML\");"
+      }
+     ],
+     "rubric": [
+      "5p: a rule with :hover and a background colour"
+     ],
+     "refs": [
+      "c4 p6"
+     ]
+    },
+    {
+     "id": "1c",
+     "points": 10,
+     "q": "For the same two elements, write CSS rules for this layout: A and B stand side by side, element A takes 60% of the width of the page and element B 30%.",
+     "img": "exams/img/other-2014-layout.png",
+     "alt": "A wide box A with an orange border, then a space, then a narrow box B with a blue border, equally high",
+     "answer": "With `display: flex` on the body the two blocks stand side by side and are equally high. `justify-content: space-between` puts the 10% that are left between them. `box-sizing: border-box` counts the border in the 60% and 30%. In 2014 this was done with `float: left`, which also works.",
+     "sol": "/* CSS */\nbody { display: flex; justify-content: space-between; }\n#A { width: 60%; border: 3px solid orange; }\n#B { width: 30%; border: 3px solid steelblue; }\n#A, #B { box-sizing: border-box; min-height: 200px; }",
+     "run": {
+      "html": "<section id=\"A\">Section content</section>\n<aside id=\"B\">Aside content</aside>",
+      "css": "aside:hover { background: lightyellow; }\n\nbody { display: flex; justify-content: space-between; }\n#A { width: 60%; border: 3px solid orange; }\n#B { width: 30%; border: 3px solid steelblue; }\n#A, #B { box-sizing: border-box; min-height: 200px; }"
+     },
+     "tests": [
+      {
+       "name": "side by side, 60% and 30%",
+       "code": "const a = box(\"#A\"), b = box(\"#B\"), w = document.body.clientWidth; near(a.width, 0.6 * w, 1, \"width of A\"); near(b.width, 0.3 * w, 1, \"width of B\"); near(a.top, b.top, 1, \"same row\"); assert(b.left > a.right, \"B is to the right of A, with a space\");"
+      },
+      {
+       "name": "equally high",
+       "code": "near(box(\"#A\").height, box(\"#B\").height, 1);"
+      }
+     ],
+     "rubric": [
+      "5p: the elements stand side by side",
+      "5p: the widths 60% and 30%"
+     ],
+     "refs": [
+      "c4 p32",
+      "c4 p36",
+      "c4 p26"
+     ]
+    },
+    {
+     "id": "1d",
+     "points": 8,
+     "q": "Write a function `addSpan(p)`, where p is an object of type Element. The function must add as the last child of p a `span` element that contains the text \"Final\".",
+     "answer": "Create the element, give it the text, add it with `append` (or `appendChild`) at the end of p. `p.innerHTML += \"<span>Final</span>\"` seems shorter, but it builds the whole content again and deletes the event listeners of the children.",
+     "sol": "// JavaScript\nfunction addSpan(p) {\n  const span = document.createElement(\"span\");\n  span.textContent = \"Final\";\n  p.append(span);\n}",
+     "run": {
+      "html": "<p id=\"add\">This is a paragraph</p>\n<button id=\"click\">click to add</button>",
+      "js": "function addSpan(p) {\n  const span = document.createElement(\"span\");\n  span.textContent = \"Final\";\n  p.append(span);\n}\n\ndocument.getElementById(\"click\").addEventListener(\"click\", () => {\n  addSpan(document.getElementById(\"add\"));\n});"
+     },
+     "tests": [
+      {
+       "name": "the span is the last child",
+       "code": "const p = $(\"#add\"); addSpan(p); eq(p.lastChild.nodeName, \"SPAN\"); eq(p.lastChild.textContent, \"Final\"); assert(p.textContent.startsWith(\"This is a paragraph\"), \"the text was lost\");"
+      },
+      {
+       "name": "it works for any element",
+       "code": "addSpan(document.body); eq(document.body.lastChild.textContent, \"Final\");"
+      }
+     ],
+     "rubric": [
+      "4p: the span is created with its text",
+      "4p: it is added at the end of p"
+     ],
+     "refs": [
+      "c7 p31"
+     ]
+    },
+    {
+     "id": "1e",
+     "points": 7,
+     "q": "Suppose an HTML file contains the code below. Write JavaScript code that, at a click on the button, adds at the end of the paragraph with id=\"add\" a `span` element that contains the text \"Final\".",
+     "code": "<p id=\"add\">This is a paragraph</p>\n<button id=\"click\">click to add</button>",
+     "answer": "Use the function from the task before. Put it in a listener: `addEventListener(\"click\", () => addSpan(...))`. Writing `addEventListener(\"click\", addSpan(...))` calls the function at once, before any click. The script must run after the elements exist: at the end of the body, with `defer`, or in the `load` event.",
+     "sol": "// JavaScript\ndocument.getElementById(\"click\").addEventListener(\"click\", () => {\n  addSpan(document.getElementById(\"add\"));\n});",
+     "run": {
+      "html": "<p id=\"add\">This is a paragraph</p>\n<button id=\"click\">click to add</button>",
+      "js": "function addSpan(p) {\n  const span = document.createElement(\"span\");\n  span.textContent = \"Final\";\n  p.append(span);\n}\n\ndocument.getElementById(\"click\").addEventListener(\"click\", () => {\n  addSpan(document.getElementById(\"add\"));\n});"
+     },
+     "tests": [
+      {
+       "name": "nothing before the click, one span after each click",
+       "code": "eq($$(\"#add span\").length, 0); click(\"#click\"); eq($$(\"#add span\").length, 1); click(\"#click\"); eq($$(\"#add span\").length, 2); eq($(\"#add\").lastChild.textContent, \"Final\");"
+      }
+     ],
+     "rubric": [
+      "4p: click listener on the button",
+      "3p: the span goes into the right paragraph"
+     ],
+     "refs": [
+      "c8 p16",
+      "c8 p17",
+      "c7 p13"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Test of June 2014",
+   "points": 50,
+   "parts": [
+    {
+     "id": "2a",
+     "points": 10,
+     "q": "Give an example of using the box model to style block elements. Explain how the model can be used to style inline elements.",
+     "answer": "Every element is a box: content, around it the padding, then the border, then the margin. For a block element all of them work, together with `width` and `height`. In the example the visible box is 200 + 2 * 20 + 2 * 5 = 250px wide, and the margin keeps 30px free around it. With `box-sizing: border-box` the 200px would include padding and border.\nFor an inline element `width` and `height` are ignored and vertical margins have no effect. Horizontal padding, border and margin work and push the text beside it. Vertical padding and border are drawn, but they do not make the line higher, so they may cover the lines around. If you need the full box model in a line, use `display: inline-block`.",
+     "sol": "<!-- HTML -->\n<div class=\"card\">A block with a box model.</div>\n<p>Some text with a <span class=\"tag\">tag</span> in the line.</p>\n\n/* CSS */\n.card {\n  width: 200px;\n  padding: 20px;\n  border: 5px solid black;\n  margin: 30px;\n}\n.tag {\n  padding: 0 8px;\n  border: 1px solid black;\n  margin: 0 4px;\n  width: 300px;      /* ignored: inline */\n}",
+     "run": {
+      "html": "<div class=\"card\">A block with a box model.</div>\n<p>Some text with a <span class=\"tag\">tag</span> in the line.</p>",
+      "css": ".card {\n  width: 200px;\n  padding: 20px;\n  border: 5px solid black;\n  margin: 30px;\n}\n.tag {\n  padding: 0 8px;\n  border: 1px solid black;\n  margin: 0 4px;\n  width: 300px;      /* ignored: inline */\n}"
+     },
+     "tests": [
+      {
+       "name": "the block is 250px wide",
+       "code": "near(box(\".card\").width, 250, 0.5);"
+      },
+      {
+       "name": "the width is ignored for the inline element",
+       "code": "assert(box(\".tag\").width < 100, \"the width was used\");"
+      }
+     ],
+     "rubric": [
+      "5p: example with padding, border and margin for a block",
+      "5p: what works for inline elements and what does not"
+     ],
+     "refs": [
+      "c3 p34",
+      "c3 p35",
+      "c3 p53"
+     ]
+    },
+    {
+     "id": "2b",
+     "points": 10,
+     "q": "An HTML file contains a list `<ul>` with id=\"menu\". Write the code that styles the elements of the list and shows them horizontally.",
+     "answer": "`display: flex` on the list puts its items in a row. `list-style: none` removes the bullets, `padding: 0` the empty space at the left that every list has. `#menu li { display: inline-block; }` is right too.",
+     "sol": "<!-- HTML -->\n<ul id=\"menu\">\n  <li>Home</li>\n  <li>News</li>\n  <li>Contact</li>\n</ul>\n\n/* CSS */\n#menu {\n  display: flex;\n  gap: 10px;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n#menu li { padding: 8px 16px; background: steelblue; color: white; }",
+     "run": {
+      "html": "<ul id=\"menu\">\n  <li>Home</li>\n  <li>News</li>\n  <li>Contact</li>\n</ul>",
+      "css": "#menu {\n  display: flex;\n  gap: 10px;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n#menu li { padding: 8px 16px; background: steelblue; color: white; }"
+     },
+     "tests": [
+      {
+       "name": "the items stand in one row",
+       "code": "const b = $$(\"#menu li\").map(x => box(x)); b.forEach((x, i) => { if (i) { near(x.top, b[0].top, 1, \"same row\"); assert(x.left >= b[i - 1].right, \"order\"); } });"
+      },
+      {
+       "name": "without bullets",
+       "code": "eq(css(\"#menu li\", \"list-style-type\"), \"none\");"
+      }
+     ],
+     "rubric": [
+      "6p: the items are shown horizontally",
+      "4p: the items are styled"
+     ],
+     "refs": [
+      "c4 p32",
+      "c3 p54"
+     ]
+    },
+    {
+     "id": "2c",
+     "points": 10,
+     "q": "Write a JavaScript function that shows an alert window with a message every 5 minutes for 3 hours.",
+     "answer": "`setInterval` counts in milliseconds: 5 minutes = 5 * 60 * 1000. In 3 hours there are 180 / 5 = 36 messages, so count them and stop with `clearInterval`. The other way, a `setTimeout` of 3 hours that stops the interval, is risky: the last message and the stop come at the same moment, and `alert` delays the timers.",
+     "sol": "<!-- HTML -->\n<button id=\"go\">Start</button>\n\n// JavaScript\nfunction remind() {\n  let times = 0;\n  const timer = setInterval(() => {\n    alert(\"Time for a break!\");\n    times++;\n    if (times === 36) clearInterval(timer);        // 3 hours = 36 * 5 minutes\n  }, 5 * 60 * 1000);\n}\n\ndocument.getElementById(\"go\").addEventListener(\"click\", remind);",
+     "run": {
+      "html": "<button id=\"go\">Start</button>",
+      "js": "function remind() {\n  let times = 0;\n  const timer = setInterval(() => {\n    alert(\"Time for a break!\");\n    times++;\n    if (times === 36) clearInterval(timer);        // 3 hours = 36 * 5 minutes\n  }, 5 * 60 * 1000);\n}\n\ndocument.getElementById(\"go\").addEventListener(\"click\", remind);"
+     },
+     "tests": [
+      {
+       "name": "every 5 minutes, 36 times, then it stops",
+       "code": "let step, stopped = 0; window.setInterval = (f, ms) => { step = f; eq(ms, 300000, \"milliseconds\"); return 7; }; window.clearInterval = id => { eq(id, 7); stopped++; }; remind(); for (let i = 0; i < 35; i++) step(); eq(stopped, 0, \"stopped too early\"); step(); eq(stopped, 1, \"not stopped\"); eq(alerts.length, 36);"
+      },
+      {
+       "name": "no message at once",
+       "code": "remind(); await wait(50); eq(alerts, []);"
+      }
+     ],
+     "rubric": [
+      "5p: setInterval with 300000 ms and alert",
+      "5p: it stops after 3 hours"
+     ],
+     "refs": [
+      "c8 p30",
+      "c6 p14"
+     ]
+    },
+    {
+     "id": "2d",
+     "points": 10,
+     "q": "Write a JavaScript function so that all anchors of the class \"new\" open in a new tab.",
+     "answer": "A link with `target=\"_blank\"` opens in a new tab. Go through all links of the class and set the property `target`. `querySelectorAll` gives a list, so `document.querySelectorAll(\"a.new\").target = ...` changes nothing: a loop is needed.",
+     "sol": "<!-- HTML -->\n<a class=\"new\" href=\"https://example.com/1\">one</a>\n<a href=\"https://example.com/2\">two</a>\n<a class=\"big new\" href=\"https://example.com/3\">three</a>\n\n// JavaScript\nfunction openInNewTab() {\n  for (const link of document.querySelectorAll(\"a.new\")) link.target = \"_blank\";\n}\nopenInNewTab();",
+     "run": {
+      "html": "<a class=\"new\" href=\"https://example.com/1\">one</a>\n<a href=\"https://example.com/2\">two</a>\n<a class=\"big new\" href=\"https://example.com/3\">three</a>",
+      "js": "function openInNewTab() {\n  for (const link of document.querySelectorAll(\"a.new\")) link.target = \"_blank\";\n}\nopenInNewTab();"
+     },
+     "tests": [
+      {
+       "name": "only the links of the class",
+       "code": "eq($$(\"a\").map(a => a.target), [\"_blank\", \"\", \"_blank\"]);"
+      },
+      {
+       "name": "the addresses are not changed",
+       "code": "eq($$(\"a\").map(a => a.getAttribute(\"href\")), [1, 2, 3].map(n => \"https://example.com/\" + n));"
+      }
+     ],
+     "rubric": [
+      "5p: all anchors of the class are found",
+      "5p: target is set in a loop"
+     ],
+     "refs": [
+      "c7 p34",
+      "c7 p16"
+     ]
+    },
+    {
+     "id": "2e",
+     "points": 10,
+     "q": "A div with id=\"alphabet\" contains the buttons with the ids \"A\" to \"Z\". Write a JavaScript function that, at a click on one of the buttons, shows the id of the button in an alert window.",
+     "note": "The original says 24 buttons, but A to Z are 26 letters.",
+     "answer": "One listener on the div is enough for all buttons (event delegation), because the click bubbles from the button to the div. `e.target` is the clicked button. The check with `matches` ignores clicks on the empty space of the div. A loop that adds a listener to every button is right too; with `var i` in that loop all buttons would show the same letter.",
+     "sol": "<!-- HTML -->\n<div id=\"alphabet\"></div>\n\n// JavaScript\nconst alphabet = document.getElementById(\"alphabet\");\nfor (const letter of \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\") {        // the given buttons\n  const button = document.createElement(\"button\");\n  button.id = button.textContent = letter;\n  alphabet.append(button);\n}\n\nalphabet.addEventListener(\"click\", e => {\n  if (e.target.matches(\"button\")) alert(e.target.id);\n});",
+     "run": {
+      "html": "<div id=\"alphabet\"></div>",
+      "js": "const alphabet = document.getElementById(\"alphabet\");\nfor (const letter of \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\") {        // the given buttons\n  const button = document.createElement(\"button\");\n  button.id = button.textContent = letter;\n  alphabet.append(button);\n}\n\nalphabet.addEventListener(\"click\", e => {\n  if (e.target.matches(\"button\")) alert(e.target.id);\n});"
+     },
+     "tests": [
+      {
+       "name": "a click shows the id",
+       "code": "click(\"#A\"); click(\"#Q\"); click(\"#Z\"); eq(alerts, [\"A\", \"Q\", \"Z\"]);"
+      },
+      {
+       "name": "a click on the div itself shows nothing",
+       "code": "click(\"#alphabet\"); eq(alerts, []);"
+      }
+     ],
+     "rubric": [
+      "5p: the click on every button is handled",
+      "5p: alert with the id of the clicked button"
+     ],
+     "refs": [
+      "c8 p18",
+      "c8 p21",
+      "c8 p33"
+     ]
+    }
+   ]
+  }
+ ]
+}

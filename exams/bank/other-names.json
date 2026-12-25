@@ -1,0 +1,222 @@
+{
+ "id": "other-names",
+ "title": "Older model: columns, names, colours",
+ "kind": "other",
+ "focus": "By other lecturers of the same course: an exam model with four problems. Its last problem needs a Node server, which is not part of this year's course, so it is left out. The original gives no marks per task and no time, so ours are a guess.",
+ "minutes": 70,
+ "total": 75,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "P1. Five columns, media query, animation",
+   "points": 25,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 14,
+     "q": "Create a div with the id `container` that has inside (as direct children) 5 more divs with the class `square`. Write CSS code so that, when the page is wider than 800px, the div with the id `container` is centred horizontally in the page, has the height and width 500px, a green background and a black border of 1px; the divs with the class `square` on even positions have a red border and those on odd positions a blue border; they are placed inside the parent in 5 columns of equal width and are as high as the parent.",
+     "answer": "A grid with `repeat(5, 1fr)` has equal columns, and its items are stretched to the full height of the only row, so no height is needed. `margin: 0 auto` centres the container. Even positions: `:nth-child(even)`; blue is the normal colour.",
+     "sol": "<!-- HTML -->\n<div id=\"container\">\n  <div class=\"square\">1</div>\n  <div class=\"square\">2</div>\n  <div class=\"square\">3</div>\n  <div class=\"square\">4</div>\n  <div class=\"square\">5</div>\n</div>\n\n/* CSS */\n#container {\n  width: 500px;\n  height: 500px;\n  margin: 0 auto;\n  background: green;\n  border: 1px solid black;\n  display: grid;\n  grid-template-columns: repeat(5, 1fr);\n}\n.square { border: 1px solid blue; }\n.square:nth-child(even) { border-color: red; }",
+     "run": {
+      "html": "<div id=\"container\">\n  <div class=\"square\">1</div>\n  <div class=\"square\">2</div>\n  <div class=\"square\">3</div>\n  <div class=\"square\">4</div>\n  <div class=\"square\">5</div>\n</div>",
+      "css": "#container {\n  width: 500px;\n  height: 500px;\n  margin: 0 auto;\n  background: green;\n  border: 1px solid black;\n  display: grid;\n  grid-template-columns: repeat(5, 1fr);\n}\n.square { border: 1px solid blue; }\n.square:nth-child(even) { border-color: red; }\n\n@media (max-width: 800px) {\n  #container { display: block; width: 50%; }\n  body { animation: colours 1s infinite alternate; }\n}\n@keyframes colours {\n  from { background: white; }\n  to   { background: yellow; }\n}"
+     },
+     "tests": [
+      {
+       "name": "the container is centred",
+       "code": "const b = box(\"#container\"); near(b.left, document.documentElement.clientWidth - b.right, 1, \"left and right space\"); eq(css(\"#container\", \"width\"), \"500px\"); eq(css(\"#container\", \"height\"), \"500px\"); eq(css(\"#container\", \"background-color\"), rgb(\"green\")); eq(css(\"#container\", \"border-top\"), \"1px solid \" + rgb(\"black\"));",
+       "width": 1000
+      },
+      {
+       "name": "5 equal columns, as high as the parent",
+       "code": "const s = $$(\"#container > .square\").map(x => box(x)); eq(s.length, 5); s.forEach((b, i) => { near(b.width, 100, 1, \"width\"); near(b.height, 500, 1, \"height\"); if (i) near(b.left, s[i - 1].right, 1, \"side by side\"); });",
+       "width": 1000
+      },
+      {
+       "name": "blue and red borders in turn",
+       "code": "eq($$(\".square\").map(s => css(s, \"border-top-color\")), [\"blue\", \"red\", \"blue\", \"red\", \"blue\"].map(rgb));",
+       "width": 1000
+      }
+     ],
+     "rubric": [
+      "5p: container with size, colours and centred",
+      "5p: 5 equal columns with the height of the parent",
+      "4p: red and blue borders by position"
+     ],
+     "refs": [
+      "c4 p51",
+      "c4 p10",
+      "c5 p20"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 11,
+     "q": "When the page is narrower than 800px, the div with the id `container` is half as wide as the page, and the elements of the class `square` are placed in one column, one under the other, over the whole width of the parent. Also, the background colour of the page changes slowly, in one second, from white to yellow and back, repeating forever.",
+     "answer": "`display: block` puts the squares one under the other. The colour change repeats without any action of the user, so it is an animation with `@keyframes`; `infinite` repeats it and `alternate` makes the way back slow too.",
+     "sol": "/* CSS */\n@media (max-width: 800px) {\n  #container { display: block; width: 50%; }\n  body { animation: colours 1s infinite alternate; }\n}\n@keyframes colours {\n  from { background: white; }\n  to   { background: yellow; }\n}",
+     "run": {
+      "html": "<div id=\"container\">\n  <div class=\"square\">1</div>\n  <div class=\"square\">2</div>\n  <div class=\"square\">3</div>\n  <div class=\"square\">4</div>\n  <div class=\"square\">5</div>\n</div>",
+      "css": "#container {\n  width: 500px;\n  height: 500px;\n  margin: 0 auto;\n  background: green;\n  border: 1px solid black;\n  display: grid;\n  grid-template-columns: repeat(5, 1fr);\n}\n.square { border: 1px solid blue; }\n.square:nth-child(even) { border-color: red; }\n\n@media (max-width: 800px) {\n  #container { display: block; width: 50%; }\n  body { animation: colours 1s infinite alternate; }\n}\n@keyframes colours {\n  from { background: white; }\n  to   { background: yellow; }\n}"
+     },
+     "tests": [
+      {
+       "name": "half width, stacked",
+       "code": "near(parseFloat(css(\"#container\", \"width\")), document.body.clientWidth / 2, 3, \"width\"); const s = $$(\".square\").map(x => box(x)); s.forEach((b, i) => { near(b.width, parseFloat(css(\"#container\", \"width\")), 1, \"width of a square\"); if (i) near(b.top, s[i - 1].bottom, 1, \"one under the other\"); });",
+       "width": 600
+      },
+      {
+       "name": "the endless animation, only on a narrow page",
+       "code": "eq([css(document.body, \"animation-duration\"), css(document.body, \"animation-iteration-count\"), css(document.body, \"animation-direction\")], [\"1s\", \"infinite\", \"alternate\"]);",
+       "width": 600
+      },
+      {
+       "name": "no animation on a wide page",
+       "code": "eq(css(document.body, \"animation-name\"), \"none\");",
+       "width": 1000
+      }
+     ],
+     "rubric": [
+      "5p: media query, half width, squares stacked",
+      "6p: endless animation white, yellow and back"
+     ],
+     "refs": [
+      "c5 p10",
+      "c5 p37",
+      "c5 p38"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "P2. Paragraphs with random classes",
+   "points": 25,
+   "parts": [
+    {
+     "id": "2",
+     "points": 25,
+     "q": "Create an HTML document without content (no other elements inside the body). Write JavaScript code for the following: when the page is loaded, N paragraphs are created, N = maximum(10, K), where K is the number of minutes of the current time (for example for 10:32:29, K = 32). The text of every paragraph is your first name. Every paragraph gets a random class from the set {\"c1\", \"c2\", \"c3\", \"c4\", \"c5\"}. Write CSS code so that each class has a different text colour.\nA click anywhere in the window (outside the paragraphs) shows an alert with the y coordinate of the cursor. A click on any paragraph deletes all paragraphs with the same class as the clicked one, and the alert does not appear.",
+     "answer": "`new Date().getMinutes()` and `Math.max` give N. A random class: \"c\" plus a whole number from 1 to 5.\nThe listener for the alert is on `window`, because the body may be lower than the window. The click on a paragraph bubbles up to the window, so `stopPropagation()` is needed.\n`querySelectorAll` returns a list that does not change while you delete. With `getElementsByClassName` the list is live: it gets shorter during the loop and every second element is skipped.",
+     "sol": "/* CSS */\n.c1 { color: red; }\n.c2 { color: green; }\n.c3 { color: blue; }\n.c4 { color: orange; }\n.c5 { color: purple; }\n\n// JavaScript\nconst N = Math.max(10, new Date().getMinutes());\n\nfor (let i = 0; i < N; i++) {\n  const p = document.createElement(\"p\");\n  p.textContent = \"Alex\";                               // your first name\n  p.className = \"c\" + (Math.floor(Math.random() * 5) + 1);\n  p.addEventListener(\"click\", e => {\n    e.stopPropagation();                                // no alert\n    for (const other of document.querySelectorAll(\".\" + p.className)) other.remove();\n  });\n  document.body.append(p);\n}\n\nwindow.addEventListener(\"click\", e => alert(e.clientY));",
+     "run": {
+      "css": ".c1 { color: red; }\n.c2 { color: green; }\n.c3 { color: blue; }\n.c4 { color: orange; }\n.c5 { color: purple; }",
+      "js": "const N = Math.max(10, new Date().getMinutes());\n\nfor (let i = 0; i < N; i++) {\n  const p = document.createElement(\"p\");\n  p.textContent = \"Alex\";                               // your first name\n  p.className = \"c\" + (Math.floor(Math.random() * 5) + 1);\n  p.addEventListener(\"click\", e => {\n    e.stopPropagation();                                // no alert\n    for (const other of document.querySelectorAll(\".\" + p.className)) other.remove();\n  });\n  document.body.append(p);\n}\n\nwindow.addEventListener(\"click\", e => alert(e.clientY));"
+     },
+     "tests": [
+      {
+       "name": "N paragraphs with classes c1 to c5",
+       "code": "const n = Math.max(10, new Date().getMinutes()); assert($$(\"p\").length === n || $$(\"p\").length === N, \"wrong number of paragraphs\"); assert(N >= 10, \"at least 10\"); $$(\"p\").forEach(p => { assert(/^c[1-5]$/.test(p.className), \"class \" + p.className); assert(p.textContent, \"no text\"); });"
+      },
+      {
+       "name": "five different colours",
+       "code": "const c = [1, 2, 3, 4, 5].map(i => rule(\".c\" + i, \"color\")); assert(c.every(Boolean), \"a class has no colour\"); eq(new Set(c.map(rgb)).size, 5);"
+      },
+      {
+       "name": "a click on a paragraph deletes its class, without alert",
+       "code": "const k = $(\"p\").className, all = $$(\"p\").length, same = $$(\".\" + k).length; click(\"p\"); eq($$(\".\" + k).length, 0); eq($$(\"p\").length, all - same, \"the others stay\"); eq(alerts, []);"
+      },
+      {
+       "name": "a click outside shows y",
+       "code": "click(document.documentElement, { clientY: 123 }); eq(alerts, [\"123\"]);"
+      }
+     ],
+     "rubric": [
+      "7p: N paragraphs, N from the minutes and at least 10",
+      "5p: random class and five colours",
+      "5p: alert with the y coordinate",
+      "5p: all paragraphs of the class are deleted",
+      "3p: stopPropagation"
+     ],
+     "refs": [
+      "c8 p24",
+      "c8 p11",
+      "c7 p16",
+      "c6 p35"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "P3. Date, select, timer",
+   "points": 25,
+   "parts": [
+    {
+     "id": "3a",
+     "points": 15,
+     "q": "Write an HTML document that contains a text input with the id `date` and a select element with the options \"red\", \"green\", \"blue\"; at first the first option is selected. Write JavaScript code: when the page is loaded, the current date is shown in the input, and every 3 seconds one option of the select is selected automatically, starting with the first, and the text of the input (the current date) gets the colour of the selected option. After the last option the selection starts again from the beginning.",
+     "answer": "`select.selectedIndex = i` selects the option number i, and `select.value` is then its text, which is also a valid colour name. `(next + 1) % 3` goes 0, 1, 2, 0 ... An option without the attribute `value` has its text as value. The format of the date is free.",
+     "sol": "<!-- HTML -->\n<input type=\"text\" id=\"date\">\n<select>\n  <option>red</option>\n  <option>green</option>\n  <option>blue</option>\n</select>\n\n// JavaScript\nconst input = document.getElementById(\"date\");\nconst select = document.querySelector(\"select\");\ninput.value = new Date().toLocaleDateString(\"en-GB\");     // for example 28/01/2025\n\nlet next = 0;                                             // the option for the next step\nconst timer = setInterval(step, 3000);\n\nfunction step() {\n  select.selectedIndex = next;\n  input.style.color = select.value;\n  localStorage.setItem(\"colour\", select.value);\n  next = (next + 1) % select.options.length;\n}",
+     "run": {
+      "html": "<input type=\"text\" id=\"date\">\n<select>\n  <option>red</option>\n  <option>green</option>\n  <option>blue</option>\n</select>",
+      "js": "const input = document.getElementById(\"date\");\nconst select = document.querySelector(\"select\");\ninput.value = new Date().toLocaleDateString(\"en-GB\");     // for example 28/01/2025\n\nlet next = 0;                                             // the option for the next step\nconst timer = setInterval(step, 3000);\n\nfunction step() {\n  select.selectedIndex = next;\n  input.style.color = select.value;\n  localStorage.setItem(\"colour\", select.value);\n  next = (next + 1) % select.options.length;\n}\n\ninput.style.color = localStorage.getItem(\"colour\") || \"\";\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"s\") clearInterval(timer);\n});"
+     },
+     "tests": [
+      {
+       "name": "date and first option at the start",
+       "code": "eq($(\"select\").value, \"red\"); assert($(\"#date\").value.includes(String(new Date().getFullYear())), \"no current date in the input\");"
+      },
+      {
+       "name": "the steps go round, with the right colours",
+       "code": "const seen = []; for (let i = 0; i < 4; i++) { step(); seen.push(select.value); eq(css(\"#date\", \"color\"), rgb(select.value)); } eq(seen, [\"red\", \"green\", \"blue\", \"red\"]);"
+      },
+      {
+       "name": "the first step comes after 3 seconds",
+       "code": "eq(input.style.color, \"\"); await wait(3150); eq(input.style.color, \"red\");"
+      }
+     ],
+     "rubric": [
+      "3p: input and select in the HTML",
+      "3p: the current date in the input",
+      "6p: every 3 seconds the next option, starting again after the last",
+      "3p: the text gets the colour"
+     ],
+     "refs": [
+      "c9 p28",
+      "c8 p30",
+      "c6 p49"
+     ]
+    },
+    {
+     "id": "3b",
+     "points": 10,
+     "q": "In the situation above, if the key `s` is pressed, the selection stops, and when the page is loaded again the content of the input appears in the colour of the last option selected before the refresh.",
+     "answer": "Stop the interval with `clearInterval`. The colour is saved at every step, so it is right even if the page is refreshed without pressing `s`. At the start `getItem` returns `null` on the first visit, and `|| \"\"` leaves the normal colour.",
+     "sol": "// JavaScript\ninput.style.color = localStorage.getItem(\"colour\") || \"\";\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"s\") clearInterval(timer);\n});",
+     "run": {
+      "html": "<input type=\"text\" id=\"date\">\n<select>\n  <option>red</option>\n  <option>green</option>\n  <option>blue</option>\n</select>",
+      "js": "const input = document.getElementById(\"date\");\nconst select = document.querySelector(\"select\");\ninput.value = new Date().toLocaleDateString(\"en-GB\");     // for example 28/01/2025\n\nlet next = 0;                                             // the option for the next step\nconst timer = setInterval(step, 3000);\n\nfunction step() {\n  select.selectedIndex = next;\n  input.style.color = select.value;\n  localStorage.setItem(\"colour\", select.value);\n  next = (next + 1) % select.options.length;\n}\n\ninput.style.color = localStorage.getItem(\"colour\") || \"\";\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"s\") clearInterval(timer);\n});"
+     },
+     "tests": [
+      {
+       "name": "the last colour is saved and used after a reload",
+       "code": "step(); step(); eq(localStorage.getItem(\"colour\"), \"green\");"
+      },
+      {
+       "name": "reload",
+       "code": "eq(css(\"#date\", \"color\"), rgb(\"blue\"));",
+       "local": {
+        "colour": "blue"
+       }
+      },
+      {
+       "name": "s stops the selection",
+       "code": "key(\"s\"); await wait(3150); eq(input.style.color, \"\"); eq(select.value, \"red\"); eq(localStorage.getItem(\"colour\"), null);"
+      }
+     ],
+     "rubric": [
+      "4p: s stops the interval",
+      "3p: the colour is saved in localStorage",
+      "3p: the colour is used when the page is loaded"
+     ],
+     "refs": [
+      "c8 p30",
+      "c8 p14",
+      "c9 p4"
+     ]
+    }
+   ]
+  }
+ ]
+}

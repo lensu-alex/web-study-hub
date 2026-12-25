@@ -1,0 +1,295 @@
+{
+ "id": "model-2023",
+ "title": "Official model 2023",
+ "kind": "past",
+ "focus": "This year's lecturer, Claudia Chiriță: the official example of exam tasks published for her course in 2023. The original gives no marks and no time, so both are ours: 15 + 25 + 20 marks, like in the later exams, and 120 minutes.",
+ "date": "2023",
+ "minutes": 120,
+ "total": 60,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "Layout, grid, media query",
+   "points": 15,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 11,
+     "q": "Write an HTML file `grid.html` that contains a div with the id `wrapper`. Inside it add 6 more divs. Create a file `grid.css` with CSS rules that make the page look like the picture, and:\n- every column is 150px wide\n- the space between rows and columns is 10px\n- the divs have a padding of 20px\n- the divs A, B, C, D have a white dashed border of 2px",
+     "img": "exams/img/model-2023-grid.png",
+     "alt": "Black boxes A and B in the first row, C and D in the second row. Inside D there are three pink boxes: E over the whole width, F and G side by side under it",
+     "note": "The statement says 6 divs, but the picture shows 7: A, B, C, D and, inside D, also E, F, G. We follow the picture.",
+     "answer": "Two grids, one inside the other. The wrapper has 4 columns of 150px and each of A, B, C, D covers two of them (so each is 310px wide: 150 + 10 + 150). D is itself a grid with two equal columns (`1fr 1fr`), where E covers both columns and F and G take one each.\nC becomes as high as D without any rule, because the items of a grid row are stretched to the same height.",
+     "sol": "<!-- HTML -->\n<div id=\"wrapper\">\n  <div class=\"box a\">A</div>\n  <div class=\"box b\">B</div>\n  <div class=\"box c\">C</div>\n  <div class=\"box d\">\n    <div class=\"e\">E</div>\n    <div class=\"f\">F</div>\n    <div class=\"g\">G</div>\n  </div>\n</div>\n\n/* CSS */\n#wrapper {\n  display: grid;\n  grid-template-columns: repeat(4, 150px);\n  gap: 10px;\n}\n#wrapper div { padding: 20px; font-size: 24px; }\n\n.box { background: black; color: white; border: 2px dashed white; }\n.a, .c { grid-column: 1 / span 2; }\n.b, .d { grid-column: 3 / span 2; }\n\n/* D is a grid too, with two equal columns */\n.d { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n.e, .f, .g { background: pink; color: black; }\n.e { grid-column: 1 / span 2; }",
+     "run": {
+      "html": "<div id=\"wrapper\">\n  <div class=\"box a\">A</div>\n  <div class=\"box b\">B</div>\n  <div class=\"box c\">C</div>\n  <div class=\"box d\">\n    <div class=\"e\">E</div>\n    <div class=\"f\">F</div>\n    <div class=\"g\">G</div>\n  </div>\n</div>",
+      "css": "#wrapper {\n  display: grid;\n  grid-template-columns: repeat(4, 150px);\n  gap: 10px;\n}\n#wrapper div { padding: 20px; font-size: 24px; }\n\n.box { background: black; color: white; border: 2px dashed white; }\n.a, .c { grid-column: 1 / span 2; }\n.b, .d { grid-column: 3 / span 2; }\n\n/* D is a grid too, with two equal columns */\n.d { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n.e, .f, .g { background: pink; color: black; }\n.e { grid-column: 1 / span 2; }\n\n@media (min-width: 200px) and (max-width: 600px) {\n  #wrapper { display: block; }\n}"
+     },
+     "tests": [
+      {
+       "name": "the outer grid: places, columns and gaps",
+       "code": "near(box(\".a\").width, 310, 1, \"width of A\"); near(box(\".b\").left - box(\".a\").right, 10, 1, \"gap between A and B\"); near(box(\".c\").top - box(\".a\").bottom, 10, 1, \"gap between A and C\"); near(box(\".a\").top, box(\".b\").top, 1, \"A and B in one row\"); near(box(\".c\").height, box(\".d\").height, 1, \"C is as high as D\");"
+      },
+      {
+       "name": "the inner grid in D",
+       "code": "near(box(\".e\").left, box(\".f\").left, 1, \"E starts above F\"); near(box(\".e\").right, box(\".g\").right, 1, \"E ends above G\"); near(box(\".f\").width, box(\".g\").width, 1, \"F and G are equal\"); near(box(\".g\").left - box(\".f\").right, 10, 1, \"gap between F and G\"); assert($(\".d\").contains($(\".e\")), \"E must be inside D\");"
+      },
+      {
+       "name": "colours, padding and border",
+       "code": "for (const c of [\"a\", \"b\", \"c\", \"d\"]) { eq(css(\".\" + c, \"border-top\"), \"2px dashed \" + rgb(\"white\")); eq(css(\".\" + c, \"padding-left\"), \"20px\"); } eq(css(\".e\", \"background-color\"), rgb(\"pink\")); eq(css(\".a\", \"background-color\"), rgb(\"black\")); eq(css(\".e\", \"border-top-width\"), \"0px\");"
+      }
+     ],
+     "rubric": [
+      "2p: wrapper and nested divs in the HTML",
+      "4p: outer grid with 150px columns, 10px gap and the right places",
+      "3p: inner grid for E, F, G",
+      "2p: padding, dashed border and colours"
+     ],
+     "refs": [
+      "c4 p51",
+      "c4 p57",
+      "c3 p27"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 4,
+     "q": "Write a media query for windows with a width between 200px and 600px so that the divs A, B, C, D are no longer shown with the layout above but in the default format, one under the other, taking the whole width of the container.",
+     "answer": "`display: block` on the wrapper switches off only the outer grid. A, B, C, D are then normal blocks: stacked and full width. D keeps its own grid, as the task speaks only about A, B, C and D. A common mistake is `(min-width: 600px)`: that would mean 600px or more.",
+     "sol": "/* CSS */\n@media (min-width: 200px) and (max-width: 600px) {\n  #wrapper { display: block; }\n}",
+     "run": {
+      "html": "<div id=\"wrapper\">\n  <div class=\"box a\">A</div>\n  <div class=\"box b\">B</div>\n  <div class=\"box c\">C</div>\n  <div class=\"box d\">\n    <div class=\"e\">E</div>\n    <div class=\"f\">F</div>\n    <div class=\"g\">G</div>\n  </div>\n</div>",
+      "css": "#wrapper {\n  display: grid;\n  grid-template-columns: repeat(4, 150px);\n  gap: 10px;\n}\n#wrapper div { padding: 20px; font-size: 24px; }\n\n.box { background: black; color: white; border: 2px dashed white; }\n.a, .c { grid-column: 1 / span 2; }\n.b, .d { grid-column: 3 / span 2; }\n\n/* D is a grid too, with two equal columns */\n.d { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n.e, .f, .g { background: pink; color: black; }\n.e { grid-column: 1 / span 2; }\n\n@media (min-width: 200px) and (max-width: 600px) {\n  #wrapper { display: block; }\n}"
+     },
+     "tests": [
+      {
+       "name": "stacked and full width inside the range",
+       "code": "const k = [...$(\"#wrapper\").children]; k.forEach((d, i) => { near(box(d).width, box(\"#wrapper\").width, 1, \"width\"); if (i) near(box(d).top, box(k[i - 1]).bottom, 1, \"one under the other\"); });",
+       "width": 400
+      },
+      {
+       "name": "600 belongs to the range, 601 does not",
+       "code": "eq(css(\"#wrapper\", \"display\"), \"block\");",
+       "width": 600
+      },
+      {
+       "name": "the grid is back at 700px",
+       "code": "eq(css(\"#wrapper\", \"display\"), \"grid\");",
+       "width": 700
+      }
+     ],
+     "rubric": [
+      "2p: the condition of the media query",
+      "2p: the outer grid is switched off"
+     ],
+     "refs": [
+      "c5 p10",
+      "c3 p52",
+      "c5 p11"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Dots: events, forms, localStorage",
+   "points": 25,
+   "parts": [
+    {
+     "id": "2a",
+     "points": 13,
+     "q": "Write an HTML file `dots.html` with an empty body. Add JavaScript code in the file `dots.js` so that when one of the keys r, g, y, b is pressed, a new div is created in the page. Every new div contains a dot in the colour of the key (r: red, g: green, y: yellow, b: blue). The position of the div in the page is random. The size of the dot is given by the value of a range element with the id `size`, with the minimum 20 and the maximum 150.",
+     "answer": "The body is empty, so the range element is made with JavaScript too. An object `{ r: \"red\", ... }` replaces four `if`s: for any other key `colours[e.key]` is `undefined` and nothing happens. A dot is a div with equal width and height and `border-radius: 50%`. `size.value` is a string, so turn it into a number before calculating with it.",
+     "sol": "/* CSS */\n.dot { position: absolute; border-radius: 50%; }\n#counter { position: fixed; top: 10px; left: 10px; font-size: 24px; }\n#size { position: fixed; top: 10px; right: 10px; }\n\n// JavaScript\nconst size = document.createElement(\"input\");\nsize.type = \"range\";\nsize.id = \"size\";\nsize.min = 20;\nsize.max = 150;\ndocument.body.append(size);\n\nconst colours = { r: \"red\", g: \"green\", y: \"yellow\", b: \"blue\" };\n\ndocument.addEventListener(\"keydown\", e => {\n  const colour = colours[e.key];\n  if (colour) addDot(colour, Number(size.value));\n});\n\nfunction addDot(colour, diameter) {\n  const dot = document.createElement(\"div\");\n  dot.className = \"dot\";\n  dot.style.backgroundColor = colour;\n  dot.style.width = dot.style.height = diameter + \"px\";\n  dot.style.left = Math.random() * (window.innerWidth - diameter) + \"px\";\n  dot.style.top = Math.random() * (window.innerHeight - diameter) + \"px\";\n  dot.addEventListener(\"click\", () => addDot(colour, diameter));\n  document.body.append(dot);\n  countDot();\n}",
+     "run": {
+      "css": ".dot { position: absolute; border-radius: 50%; }\n#counter { position: fixed; top: 10px; left: 10px; font-size: 24px; }\n#size { position: fixed; top: 10px; right: 10px; }",
+      "js": "const size = document.createElement(\"input\");\nsize.type = \"range\";\nsize.id = \"size\";\nsize.min = 20;\nsize.max = 150;\ndocument.body.append(size);\n\nconst colours = { r: \"red\", g: \"green\", y: \"yellow\", b: \"blue\" };\n\ndocument.addEventListener(\"keydown\", e => {\n  const colour = colours[e.key];\n  if (colour) addDot(colour, Number(size.value));\n});\n\nfunction addDot(colour, diameter) {\n  const dot = document.createElement(\"div\");\n  dot.className = \"dot\";\n  dot.style.backgroundColor = colour;\n  dot.style.width = dot.style.height = diameter + \"px\";\n  dot.style.left = Math.random() * (window.innerWidth - diameter) + \"px\";\n  dot.style.top = Math.random() * (window.innerHeight - diameter) + \"px\";\n  dot.addEventListener(\"click\", () => addDot(colour, diameter));\n  document.body.append(dot);\n  countDot();\n}\n\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet total = Number(localStorage.getItem(\"dots\"));   // null becomes 0\ncounter.textContent = total;\n\nfunction countDot() {\n  total++;\n  localStorage.setItem(\"dots\", total);\n  counter.textContent = total;\n}"
+     },
+     "tests": [
+      {
+       "name": "the range element is right",
+       "code": "eq($(\"#size\").type, \"range\"); eq([$(\"#size\").min, $(\"#size\").max], [\"20\", \"150\"]);"
+      },
+      {
+       "name": "the four keys make dots of the right colour",
+       "code": "[\"r\", \"g\", \"y\", \"b\"].forEach(k => key(k)); eq($$(\".dot\").map(d => css(d, \"background-color\")), [\"red\", \"green\", \"yellow\", \"blue\"].map(rgb)); key(\"x\"); eq($$(\".dot\").length, 4);"
+      },
+      {
+       "name": "the size comes from the range",
+       "code": "type(\"#size\", \"40\"); key(\"r\"); type(\"#size\", \"120\"); key(\"g\"); eq($$(\".dot\").map(d => box(d).width), [40, 120]); eq(css(\".dot\", \"border-top-left-radius\"), \"50%\");"
+      },
+      {
+       "name": "the position is random and inside the window",
+       "code": "Math.random = () => 0; key(\"r\"); Math.random = () => 0.99; key(\"r\"); const [a, b] = $$(\".dot\").map(d => box(d)); assert(a.left !== b.left && a.top !== b.top, \"same place\"); assert(b.right <= innerWidth && b.bottom <= innerHeight, \"outside the window\");"
+      }
+     ],
+     "rubric": [
+      "3p: the range element with id, min and max",
+      "4p: keydown listener, the right colour for each key",
+      "3p: round div with the size taken from the range",
+      "3p: random position"
+     ],
+     "refs": [
+      "c8 p14",
+      "c9 p21",
+      "c7 p31",
+      "c6 p35"
+     ]
+    },
+    {
+     "id": "2b",
+     "points": 6,
+     "q": "When a dot on the screen is clicked, one more dot of the same colour and size is created.",
+     "answer": "The function `addDot(colour, diameter)` already does the work, so a click only calls it again. The listener is added inside `addDot`, so the new dots react too. It must use the size of this dot, not the present value of the range: the parameters of the function are remembered by the listener (closure).",
+     "sol": "dot.addEventListener(\"click\", () => addDot(colour, diameter));   // inside addDot",
+     "run": {
+      "css": ".dot { position: absolute; border-radius: 50%; }\n#counter { position: fixed; top: 10px; left: 10px; font-size: 24px; }\n#size { position: fixed; top: 10px; right: 10px; }",
+      "js": "const size = document.createElement(\"input\");\nsize.type = \"range\";\nsize.id = \"size\";\nsize.min = 20;\nsize.max = 150;\ndocument.body.append(size);\n\nconst colours = { r: \"red\", g: \"green\", y: \"yellow\", b: \"blue\" };\n\ndocument.addEventListener(\"keydown\", e => {\n  const colour = colours[e.key];\n  if (colour) addDot(colour, Number(size.value));\n});\n\nfunction addDot(colour, diameter) {\n  const dot = document.createElement(\"div\");\n  dot.className = \"dot\";\n  dot.style.backgroundColor = colour;\n  dot.style.width = dot.style.height = diameter + \"px\";\n  dot.style.left = Math.random() * (window.innerWidth - diameter) + \"px\";\n  dot.style.top = Math.random() * (window.innerHeight - diameter) + \"px\";\n  dot.addEventListener(\"click\", () => addDot(colour, diameter));\n  document.body.append(dot);\n  countDot();\n}\n\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet total = Number(localStorage.getItem(\"dots\"));   // null becomes 0\ncounter.textContent = total;\n\nfunction countDot() {\n  total++;\n  localStorage.setItem(\"dots\", total);\n  counter.textContent = total;\n}"
+     },
+     "tests": [
+      {
+       "name": "same colour and size, even if the range was changed",
+       "code": "type(\"#size\", \"50\"); key(\"y\"); type(\"#size\", \"150\"); click(\".dot\"); const [a, b] = $$(\".dot\"); eq(css(b, \"background-color\"), rgb(\"yellow\")); eq(box(b).width, 50);"
+      },
+      {
+       "name": "the new dot can be clicked too",
+       "code": "key(\"b\"); click($$(\".dot\")[0]); click($$(\".dot\")[1]); eq($$(\".dot\").length, 3);"
+      }
+     ],
+     "rubric": [
+      "3p: click handler on every dot, also on the new ones",
+      "3p: same colour and same size"
+     ],
+     "refs": [
+      "c8 p16",
+      "c7 p37"
+     ]
+    },
+    {
+     "id": "2c",
+     "points": 6,
+     "q": "Save in `localStorage` the total number of dots created and show it in the top left corner of the screen.",
+     "answer": "Read the value when the page loads, turn it into a number, add 1 for each dot, save it and show it. `localStorage` holds only strings: `\"9\" + 1` is \"91\". `Number(null)` is 0, so the first visit needs no special case.",
+     "sol": "// JavaScript\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet total = Number(localStorage.getItem(\"dots\"));   // null becomes 0\ncounter.textContent = total;\n\nfunction countDot() {\n  total++;\n  localStorage.setItem(\"dots\", total);\n  counter.textContent = total;\n}",
+     "run": {
+      "css": ".dot { position: absolute; border-radius: 50%; }\n#counter { position: fixed; top: 10px; left: 10px; font-size: 24px; }\n#size { position: fixed; top: 10px; right: 10px; }",
+      "js": "const size = document.createElement(\"input\");\nsize.type = \"range\";\nsize.id = \"size\";\nsize.min = 20;\nsize.max = 150;\ndocument.body.append(size);\n\nconst colours = { r: \"red\", g: \"green\", y: \"yellow\", b: \"blue\" };\n\ndocument.addEventListener(\"keydown\", e => {\n  const colour = colours[e.key];\n  if (colour) addDot(colour, Number(size.value));\n});\n\nfunction addDot(colour, diameter) {\n  const dot = document.createElement(\"div\");\n  dot.className = \"dot\";\n  dot.style.backgroundColor = colour;\n  dot.style.width = dot.style.height = diameter + \"px\";\n  dot.style.left = Math.random() * (window.innerWidth - diameter) + \"px\";\n  dot.style.top = Math.random() * (window.innerHeight - diameter) + \"px\";\n  dot.addEventListener(\"click\", () => addDot(colour, diameter));\n  document.body.append(dot);\n  countDot();\n}\n\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet total = Number(localStorage.getItem(\"dots\"));   // null becomes 0\ncounter.textContent = total;\n\nfunction countDot() {\n  total++;\n  localStorage.setItem(\"dots\", total);\n  counter.textContent = total;\n}"
+     },
+     "tests": [
+      {
+       "name": "dots from keys and from clicks are counted",
+       "code": "key(\"r\"); click(\".dot\"); eq(text(\"#counter\"), \"2\"); eq(localStorage.getItem(\"dots\"), \"2\");"
+      },
+      {
+       "name": "the count goes on after a reload",
+       "code": "eq(text(\"#counter\"), \"9\"); key(\"g\"); eq(localStorage.getItem(\"dots\"), \"10\");",
+       "local": {
+        "dots": "9"
+       }
+      },
+      {
+       "name": "top left corner",
+       "code": "const b = box(\"#counter\"); assert(b.top < 60 && b.left < 60, \"not in the corner\");"
+      }
+     ],
+     "rubric": [
+      "4p: the total in localStorage, read back as a number",
+      "2p: shown and updated in the top left corner"
+     ],
+     "refs": [
+      "c9 p4",
+      "c4 p23"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "2D graphics, events, fetch",
+   "points": 20,
+   "parts": [
+    {
+     "id": "3a",
+     "points": 8,
+     "q": "Write an HTML file `magic.html` that draws, with the `canvas` element (and JavaScript) or with CSS, a magic 8 ball like the one in the picture.\nIf you cannot draw it, you may use the image `resources/images/magic.png` to go on with the rest (with partial marks).",
+     "img": "exams/img/model-2023-magic.png",
+     "alt": "A black disc with a white disc in the middle and a black 8 in it",
+     "answer": "Two discs with the same centre: a black one with radius 100 and a white one with radius 50, then the 8. With `textAlign = \"center\"` and `textBaseline = \"middle\"` the text is placed by its middle, so no trying of numbers. Angles are in radians: a full circle is `2 * Math.PI`, not 360.",
+     "sol": "<!-- HTML -->\n<canvas id=\"ball\" width=\"200\" height=\"200\"></canvas>\n<div id=\"answer\"></div>\n\n// JavaScript\nconst ball = document.getElementById(\"ball\");\nconst ctx = ball.getContext(\"2d\");\n\nfunction disc(radius, colour) {\n  ctx.fillStyle = colour;\n  ctx.beginPath();\n  ctx.arc(100, 100, radius, 0, 2 * Math.PI);\n  ctx.fill();\n}\n\ndisc(100, \"black\");\ndisc(50, \"white\");\nctx.fillStyle = \"black\";\nctx.font = \"70px sans-serif\";\nctx.textAlign = \"center\";\nctx.textBaseline = \"middle\";\nctx.fillText(\"8\", 100, 104);",
+     "run": {
+      "html": "<canvas id=\"ball\" width=\"200\" height=\"200\"></canvas>\n<div id=\"answer\"></div>",
+      "css": "#ball { cursor: pointer; }\n#answer { font-size: 20px; }",
+      "js": "const ball = document.getElementById(\"ball\");\nconst ctx = ball.getContext(\"2d\");\n\nfunction disc(radius, colour) {\n  ctx.fillStyle = colour;\n  ctx.beginPath();\n  ctx.arc(100, 100, radius, 0, 2 * Math.PI);\n  ctx.fill();\n}\n\ndisc(100, \"black\");\ndisc(50, \"white\");\nctx.fillStyle = \"black\";\nctx.font = \"70px sans-serif\";\nctx.textAlign = \"center\";\nctx.textBaseline = \"middle\";\nctx.fillText(\"8\", 100, 104);\n\nlet answers = [];\n\nfetch(\"magic.json\")\n  .then(response => {\n    if (!response.ok) throw new Error(\"HTTP error \" + response.status);\n    return response.json();\n  })\n  .then(data => { answers = data; })\n  .catch(err => console.log(\"Could not load the list: \" + err.message));\n\nconst colourOf = { yes: \"green\", no: \"red\", maybe: \"orange\" };\n\nball.addEventListener(\"click\", () => {\n  if (answers.length === 0) return;        // not loaded yet\n  const chosen = answers[Math.floor(Math.random() * answers.length)];\n  const colour = colourOf[chosen.bool];\n  disc(50, colour);                        // also covers the 8\n  const line = document.getElementById(\"answer\");\n  line.textContent = chosen.text;\n  line.style.color = colour;\n});",
+      "files": {
+       "magic.json": "[\n  {\"text\":\"It is certain.\",\"bool\":\"yes\"},\n  {\"text\":\"It is decidedly so.\",\"bool\":\"yes\"},\n  {\"text\":\"Without a doubt.\",\"bool\":\"yes\"},\n  {\"text\":\"Yes definitely.\",\"bool\":\"yes\"},\n  {\"text\":\"You may rely on it.\",\"bool\":\"yes\"},\n  {\"text\":\"As I see it, yes.\",\"bool\":\"yes\"},\n  {\"text\":\"Most likely.\",\"bool\":\"yes\"},\n  {\"text\":\"Outlook good.\",\"bool\":\"yes\"},\n  {\"text\":\"Yes.\",\"bool\":\"yes\"},\n  {\"text\":\"Signs point to yes.\",\"bool\":\"yes\"},\n  {\"text\":\"Reply hazy, try again.\",\"bool\":\"maybe\"},\n  {\"text\":\"Ask again later.\",\"bool\":\"maybe\"},\n  {\"text\":\"Better not tell you now.\",\"bool\":\"maybe\"},\n  {\"text\":\"Cannot predict now.\",\"bool\":\"maybe\"},\n  {\"text\":\"Concentrate and ask again.\",\"bool\":\"maybe\"},\n  {\"text\":\"Don't count on it.\",\"bool\":\"no\"},\n  {\"text\":\"My reply is no.\",\"bool\":\"no\"},\n  {\"text\":\"My sources say no.\",\"bool\":\"no\"},\n  {\"text\":\"Outlook not so good.\",\"bool\":\"no\"},\n  {\"text\":\"Very doubtful.\",\"bool\":\"no\"}\n]"
+      }
+     },
+     "tests": [
+      {
+       "name": "black ball, white disc, black 8",
+       "code": "const px = (x, y) => [...$(\"canvas\").getContext(\"2d\").getImageData(x, y, 1, 1).data].slice(0, 3).join();\neq(px(100, 20), \"0,0,0\", \"ball\"); eq(px(60, 100), \"255,255,255\", \"disc\"); const d = $(\"canvas\").getContext(\"2d\").getImageData(75, 65, 50, 70).data; let dark = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 100) dark++; assert(dark > 200, \"no 8 in the middle\");"
+      },
+      {
+       "name": "outside the ball nothing is drawn",
+       "code": "eq($(\"canvas\").getContext(\"2d\").getImageData(3, 3, 1, 1).data[3], 0);"
+      }
+     ],
+     "rubric": [
+      "2p: canvas (or CSS) set up",
+      "4p: the two discs",
+      "2p: the 8 in the middle"
+     ],
+     "refs": [
+      "c11 p5",
+      "c11 p14",
+      "c11 p29"
+     ]
+    },
+    {
+     "id": "3b",
+     "points": 12,
+     "q": "You ask, the ball answers: when the ball is clicked, the white disc in the middle becomes red, green or orange.\nWrite a handler for the click event that shows one of the possible answers of the magic 8 ball. The answers are saved in the file `magic.json` on a local http server (start one for example with Python). Use fetch and promises to read the file. At every click on the ball one of the answers is chosen at random. If the answer is positive, the white disc becomes green; if it is negative, red; otherwise orange. Also show the text of the answer under the ball, in the same colour as the disc.",
+     "img": "exams/img/model-2023-magic-maybe.png",
+     "alt": "The ball with an orange disc and under it, in orange, \"Concentrate and ask again.\"",
+     "code": "// magic.json, three of the 20 elements\n{ \"text\": \"It is certain.\", \"bool\": \"yes\" }\n{ \"text\": \"Ask again later.\", \"bool\": \"maybe\" }\n{ \"text\": \"My reply is no.\", \"bool\": \"no\" }",
+     "answer": "Load the list once at the start: `fetch`, check `response.ok`, `response.json()`, keep the array. At a click choose a random index with `Math.floor(Math.random() * answers.length)`. The colour comes from an object with the keys yes, no and maybe. Drawing a new disc of radius 50 over the old one also covers the 8. `textContent` replaces the answer before.",
+     "sol": "// JavaScript\nlet answers = [];\n\nfetch(\"magic.json\")\n  .then(response => {\n    if (!response.ok) throw new Error(\"HTTP error \" + response.status);\n    return response.json();\n  })\n  .then(data => { answers = data; })\n  .catch(err => console.log(\"Could not load the list: \" + err.message));\n\nconst colourOf = { yes: \"green\", no: \"red\", maybe: \"orange\" };\n\nball.addEventListener(\"click\", () => {\n  if (answers.length === 0) return;        // not loaded yet\n  const chosen = answers[Math.floor(Math.random() * answers.length)];\n  const colour = colourOf[chosen.bool];\n  disc(50, colour);                        // also covers the 8\n  const line = document.getElementById(\"answer\");\n  line.textContent = chosen.text;\n  line.style.color = colour;\n});",
+     "run": {
+      "html": "<canvas id=\"ball\" width=\"200\" height=\"200\"></canvas>\n<div id=\"answer\"></div>",
+      "css": "#ball { cursor: pointer; }\n#answer { font-size: 20px; }",
+      "js": "const ball = document.getElementById(\"ball\");\nconst ctx = ball.getContext(\"2d\");\n\nfunction disc(radius, colour) {\n  ctx.fillStyle = colour;\n  ctx.beginPath();\n  ctx.arc(100, 100, radius, 0, 2 * Math.PI);\n  ctx.fill();\n}\n\ndisc(100, \"black\");\ndisc(50, \"white\");\nctx.fillStyle = \"black\";\nctx.font = \"70px sans-serif\";\nctx.textAlign = \"center\";\nctx.textBaseline = \"middle\";\nctx.fillText(\"8\", 100, 104);\n\nlet answers = [];\n\nfetch(\"magic.json\")\n  .then(response => {\n    if (!response.ok) throw new Error(\"HTTP error \" + response.status);\n    return response.json();\n  })\n  .then(data => { answers = data; })\n  .catch(err => console.log(\"Could not load the list: \" + err.message));\n\nconst colourOf = { yes: \"green\", no: \"red\", maybe: \"orange\" };\n\nball.addEventListener(\"click\", () => {\n  if (answers.length === 0) return;        // not loaded yet\n  const chosen = answers[Math.floor(Math.random() * answers.length)];\n  const colour = colourOf[chosen.bool];\n  disc(50, colour);                        // also covers the 8\n  const line = document.getElementById(\"answer\");\n  line.textContent = chosen.text;\n  line.style.color = colour;\n});",
+      "files": {
+       "magic.json": "[\n  {\"text\":\"It is certain.\",\"bool\":\"yes\"},\n  {\"text\":\"It is decidedly so.\",\"bool\":\"yes\"},\n  {\"text\":\"Without a doubt.\",\"bool\":\"yes\"},\n  {\"text\":\"Yes definitely.\",\"bool\":\"yes\"},\n  {\"text\":\"You may rely on it.\",\"bool\":\"yes\"},\n  {\"text\":\"As I see it, yes.\",\"bool\":\"yes\"},\n  {\"text\":\"Most likely.\",\"bool\":\"yes\"},\n  {\"text\":\"Outlook good.\",\"bool\":\"yes\"},\n  {\"text\":\"Yes.\",\"bool\":\"yes\"},\n  {\"text\":\"Signs point to yes.\",\"bool\":\"yes\"},\n  {\"text\":\"Reply hazy, try again.\",\"bool\":\"maybe\"},\n  {\"text\":\"Ask again later.\",\"bool\":\"maybe\"},\n  {\"text\":\"Better not tell you now.\",\"bool\":\"maybe\"},\n  {\"text\":\"Cannot predict now.\",\"bool\":\"maybe\"},\n  {\"text\":\"Concentrate and ask again.\",\"bool\":\"maybe\"},\n  {\"text\":\"Don't count on it.\",\"bool\":\"no\"},\n  {\"text\":\"My reply is no.\",\"bool\":\"no\"},\n  {\"text\":\"My sources say no.\",\"bool\":\"no\"},\n  {\"text\":\"Outlook not so good.\",\"bool\":\"no\"},\n  {\"text\":\"Very doubtful.\",\"bool\":\"no\"}\n]"
+      }
+     },
+     "tests": [
+      {
+       "name": "yes is green, maybe is orange, no is red",
+       "code": "const px = (x, y) => [...$(\"canvas\").getContext(\"2d\").getImageData(x, y, 1, 1).data].slice(0, 3).join();\nawait wait(60); for (const [r, c, rgbText] of [[0, \"green\", \"0,128,0\"], [0.55, \"orange\", \"255,165,0\"], [0.99, \"red\", \"255,0,0\"]]) { Math.random = () => r; click(\"#ball\"); eq(px(100, 100), rgbText, \"disc\"); eq(css(\"#answer\", \"color\"), rgb(c)); eq(text(\"#answer\"), answers[Math.floor(r * 20)].text); }"
+      },
+      {
+       "name": "the ball stays black around the disc",
+       "code": "const px = (x, y) => [...$(\"canvas\").getContext(\"2d\").getImageData(x, y, 1, 1).data].slice(0, 3).join();\nawait wait(60); click(\"#ball\"); eq(px(100, 20), \"0,0,0\");"
+      },
+      {
+       "name": "a click before the file has arrived is no error",
+       "code": "click(\"#ball\"); eq(errors, []); eq(text(\"#answer\"), \"\");"
+      }
+     ],
+     "rubric": [
+      "4p: fetch with promises, response turned into an array",
+      "2p: click handler and a random answer",
+      "3p: the disc gets the colour of the answer",
+      "3p: the text under the ball in the same colour"
+     ],
+     "refs": [
+      "c10 p72",
+      "c10 p74",
+      "c8 p16",
+      "c7 p37"
+     ]
+    }
+   ]
+  }
+ ]
+}

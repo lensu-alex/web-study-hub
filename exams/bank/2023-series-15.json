@@ -1,0 +1,385 @@
+{
+ "id": "2023-series-15",
+ "title": "Exam 2022-2023, series 15",
+ "kind": "past",
+ "focus": "This year's lecturer, Claudia Chiriță: the exam of series 15 in the year 2022-2023, solved on a computer (exact date unknown). All tasks were compulsory and 3 of the 6 points were needed to pass; here 1 point = 10 marks. The text is complete, but its pictures are lost: ours are drawn again from a student's solution. The paper gives marks only per section; the split inside a section is ours.",
+ "date": "2023",
+ "minutes": 120,
+ "total": 60,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "A. Layout, transitions, media query",
+   "points": 15,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 8,
+     "q": "Write an HTML file `layout.html` that contains a div with the class `container`. Inside it add 9 more divs. Create a file `layout.css` with CSS rules that make the page look like the picture, and:\n- every column is 100px wide\n- the space between rows and columns is 5px\n- the divs have a padding of 25px\n- the text is centred horizontally\n- the divs (except the circles) have the background `lightBlue`, white text and a green dotted border of 4px\n- the divs shaped like circles have no border, green text and a white background.",
+     "img": "exams/img/2023-series-15-layout.png",
+     "alt": "A robot made of boxes in 4 columns: a head with two white circles over columns 2 and 3; in the next row 1, 2 (two columns wide) and 3; then 4 over columns 2 and 3; then 5 and 6 under it",
+     "note": "The original picture is lost. This one is drawn again from a student's solution of the paper, so details may differ.",
+     "answer": "Four columns of 100px. The head, box 2 and box 4 cover columns 2-3; boxes 1 and 3 are the arms in columns 1 and 4; 5 and 6 are the legs in columns 2 and 3. All row heights come from the content.\nThe head is a second grid with two equal columns for the circles. `.container .eye` is needed for the white background, because `.container div` is stronger than `.eye` alone. Colour names may be written with any capitals.",
+     "sol": "<!-- HTML -->\n<div class=\"container\">\n  <div class=\"head\">\n    <div class=\"eye\">0</div>\n    <div class=\"eye\">0</div>\n  </div>\n  <div class=\"arm1\">1</div>\n  <div class=\"body\">2</div>\n  <div class=\"arm2\">3</div>\n  <div class=\"belly\">4</div>\n  <div class=\"leg1\">5</div>\n  <div class=\"leg2\">6</div>\n</div>\n\n/* CSS */\n.container {\n  display: grid;\n  grid-template-columns: repeat(4, 100px);\n  gap: 5px;\n}\n.container div {\n  padding: 25px;\n  border: 4px dotted green;\n  background: lightblue;\n  color: white;\n  text-align: center;\n}\n\n/* row / column / how many rows / how many columns */\n.head  { grid-area: 1 / 2 / span 1 / span 2; display: grid; grid-template-columns: 1fr 1fr; }\n.arm1  { grid-area: 2 / 1; }\n.body  { grid-area: 2 / 2 / span 1 / span 2; }\n.arm2  { grid-area: 2 / 4; }\n.belly { grid-area: 3 / 2 / span 1 / span 2; }\n.leg1  { grid-area: 4 / 2; }\n.leg2  { grid-area: 4 / 3; }\n\n.container .eye {\n  border: none;\n  border-radius: 50%;\n  background: white;\n  color: green;\n}",
+     "run": {
+      "html": "<div class=\"container\">\n  <div class=\"head\">\n    <div class=\"eye\">0</div>\n    <div class=\"eye\">0</div>\n  </div>\n  <div class=\"arm1\">1</div>\n  <div class=\"body\">2</div>\n  <div class=\"arm2\">3</div>\n  <div class=\"belly\">4</div>\n  <div class=\"leg1\">5</div>\n  <div class=\"leg2\">6</div>\n</div>",
+      "css": ".container {\n  display: grid;\n  grid-template-columns: repeat(4, 100px);\n  gap: 5px;\n}\n.container div {\n  padding: 25px;\n  border: 4px dotted green;\n  background: lightblue;\n  color: white;\n  text-align: center;\n}\n\n/* row / column / how many rows / how many columns */\n.head  { grid-area: 1 / 2 / span 1 / span 2; display: grid; grid-template-columns: 1fr 1fr; }\n.arm1  { grid-area: 2 / 1; }\n.body  { grid-area: 2 / 2 / span 1 / span 2; }\n.arm2  { grid-area: 2 / 4; }\n.belly { grid-area: 3 / 2 / span 1 / span 2; }\n.leg1  { grid-area: 4 / 2; }\n.leg2  { grid-area: 4 / 3; }\n\n.container .eye {\n  border: none;\n  border-radius: 50%;\n  background: white;\n  color: green;\n}\n\n.container .eye { transition: 0.4s; }\n\n.container .eye:hover {\n  background: yellow;\n  color: green;\n  transform: scale(1.25);\n}\n\n@media (min-width: 200px) and (max-width: 600px) {\n  .container { display: block; }\n}"
+     },
+     "tests": [
+      {
+       "name": "9 divs in the container",
+       "code": "eq($$(\".container div\").length, 9);"
+      },
+      {
+       "name": "columns, gaps and places",
+       "code": "near(box(\".arm1\").width, 100, 1, \"width of box 1\"); near(box(\".body\").width, 205, 1, \"width of box 2\"); near(box(\".body\").left - box(\".arm1\").right, 5, 1, \"gap between columns\"); near(box(\".belly\").top - box(\".body\").bottom, 5, 1, \"gap between rows\"); near(box(\".head\").left, box(\".belly\").left, 1, \"head above 4\"); near(box(\".leg2\").right, box(\".belly\").right, 1, \"6 ends with 4\"); near(box(\".arm1\").top, box(\".arm2\").top, 1, \"1 and 3 in one row\");"
+      },
+      {
+       "name": "colours, padding, border and circles",
+       "code": "eq(css(\".body\", \"background-color\"), rgb(\"lightblue\")); eq(css(\".body\", \"color\"), rgb(\"white\")); eq(css(\".body\", \"border-top\"), \"4px dotted \" + rgb(\"green\")); eq(css(\".body\", \"padding-left\"), \"25px\"); $$(\".eye\").forEach(e => { eq(css(e, \"background-color\"), rgb(\"white\")); eq(css(e, \"color\"), rgb(\"green\")); eq(css(e, \"border-top-width\"), \"0px\"); eq(css(e, \"border-top-left-radius\"), \"50%\"); });"
+      }
+     ],
+     "rubric": [
+      "2p: container and nested divs in the HTML",
+      "3p: grid with 100px columns and 5px gap, every box in the right place",
+      "2p: padding, dotted border, centred text and the right colours",
+      "1p: the circles (border-radius 50%, no border, white)"
+     ],
+     "refs": [
+      "c4 p51",
+      "c4 p57",
+      "c3 p27"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 3,
+     "q": "Add CSS rules so that when the mouse is over the divs shaped like circles:\n- the divs have a yellow background and green text\n- they grow (1.25 * the initial size), gradually, in a transition of 0.4s.",
+     "answer": "`transform: scale(1.25)` and the yellow background in the `:hover` rule, `transition: 0.4s` in the normal rule. The text is already green, so writing it again is optional. With `transform` the head does not grow with the circle.",
+     "sol": "/* CSS */\n.container .eye { transition: 0.4s; }\n\n.container .eye:hover {\n  background: yellow;\n  color: green;\n  transform: scale(1.25);\n}",
+     "run": {
+      "html": "<div class=\"container\">\n  <div class=\"head\">\n    <div class=\"eye\">0</div>\n    <div class=\"eye\">0</div>\n  </div>\n  <div class=\"arm1\">1</div>\n  <div class=\"body\">2</div>\n  <div class=\"arm2\">3</div>\n  <div class=\"belly\">4</div>\n  <div class=\"leg1\">5</div>\n  <div class=\"leg2\">6</div>\n</div>",
+      "css": ".container {\n  display: grid;\n  grid-template-columns: repeat(4, 100px);\n  gap: 5px;\n}\n.container div {\n  padding: 25px;\n  border: 4px dotted green;\n  background: lightblue;\n  color: white;\n  text-align: center;\n}\n\n/* row / column / how many rows / how many columns */\n.head  { grid-area: 1 / 2 / span 1 / span 2; display: grid; grid-template-columns: 1fr 1fr; }\n.arm1  { grid-area: 2 / 1; }\n.body  { grid-area: 2 / 2 / span 1 / span 2; }\n.arm2  { grid-area: 2 / 4; }\n.belly { grid-area: 3 / 2 / span 1 / span 2; }\n.leg1  { grid-area: 4 / 2; }\n.leg2  { grid-area: 4 / 3; }\n\n.container .eye {\n  border: none;\n  border-radius: 50%;\n  background: white;\n  color: green;\n}\n\n.container .eye { transition: 0.4s; }\n\n.container .eye:hover {\n  background: yellow;\n  color: green;\n  transform: scale(1.25);\n}\n\n@media (min-width: 200px) and (max-width: 600px) {\n  .container { display: block; }\n}"
+     },
+     "tests": [
+      {
+       "name": "the rule for :hover is right",
+       "code": "eq(rule(\".container .eye:hover\", \"background-color\"), \"yellow\"); eq(rule(\".container .eye:hover\", \"transform\"), \"scale(1.25)\");"
+      },
+      {
+       "name": "the change takes 0.4 seconds",
+       "code": "$$(\".eye\").forEach(e => eq(css(e, \"transition-duration\"), \"0.4s\"));"
+      }
+     ],
+     "rubric": [
+      "1p: :hover with yellow background and green text",
+      "1p: scale(1.25)",
+      "1p: transition of 0.4s"
+     ],
+     "refs": [
+      "c4 p4",
+      "c5 p28",
+      "c5 p34"
+     ]
+    },
+    {
+     "id": "1c",
+     "points": 4,
+     "q": "Write a media query for windows with a width between 200px and 600px so that the divs are no longer shown with the layout above but in the default format, one under the other, taking the whole width of the container.",
+     "answer": "`@media (min-width: 200px) and (max-width: 600px)`, and inside it `display: block` on the container. The boxes are block elements, so they are stacked and full width again without other rules.",
+     "sol": "/* CSS */\n@media (min-width: 200px) and (max-width: 600px) {\n  .container { display: block; }\n}",
+     "run": {
+      "html": "<div class=\"container\">\n  <div class=\"head\">\n    <div class=\"eye\">0</div>\n    <div class=\"eye\">0</div>\n  </div>\n  <div class=\"arm1\">1</div>\n  <div class=\"body\">2</div>\n  <div class=\"arm2\">3</div>\n  <div class=\"belly\">4</div>\n  <div class=\"leg1\">5</div>\n  <div class=\"leg2\">6</div>\n</div>",
+      "css": ".container {\n  display: grid;\n  grid-template-columns: repeat(4, 100px);\n  gap: 5px;\n}\n.container div {\n  padding: 25px;\n  border: 4px dotted green;\n  background: lightblue;\n  color: white;\n  text-align: center;\n}\n\n/* row / column / how many rows / how many columns */\n.head  { grid-area: 1 / 2 / span 1 / span 2; display: grid; grid-template-columns: 1fr 1fr; }\n.arm1  { grid-area: 2 / 1; }\n.body  { grid-area: 2 / 2 / span 1 / span 2; }\n.arm2  { grid-area: 2 / 4; }\n.belly { grid-area: 3 / 2 / span 1 / span 2; }\n.leg1  { grid-area: 4 / 2; }\n.leg2  { grid-area: 4 / 3; }\n\n.container .eye {\n  border: none;\n  border-radius: 50%;\n  background: white;\n  color: green;\n}\n\n.container .eye { transition: 0.4s; }\n\n.container .eye:hover {\n  background: yellow;\n  color: green;\n  transform: scale(1.25);\n}\n\n@media (min-width: 200px) and (max-width: 600px) {\n  .container { display: block; }\n}"
+     },
+     "tests": [
+      {
+       "name": "stacked and full width inside the range",
+       "code": "const c = box(\".container\"), k = [...$(\".container\").children]; k.forEach((d, i) => { near(box(d).width, c.width, 1, \"width\"); if (i) near(box(d).top, box(k[i - 1]).bottom, 1, \"one under the other\"); });",
+       "width": 400
+      },
+      {
+       "name": "600 belongs to the range",
+       "code": "eq(css(\".container\", \"display\"), \"block\");",
+       "width": 600
+      },
+      {
+       "name": "601 does not",
+       "code": "eq(css(\".container\", \"display\"), \"grid\");",
+       "width": 601
+      }
+     ],
+     "rubric": [
+      "2p: the condition of the media query",
+      "2p: the grid is switched off, boxes stacked and full width"
+     ],
+     "refs": [
+      "c5 p10",
+      "c3 p52"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "B. Burst the bubble. Events, DOM, localStorage",
+   "points": 25,
+   "parts": [
+    {
+     "id": "2a",
+     "points": 6,
+     "q": "Write an HTML file `burst.html` with an empty body that loads the given style file `burst.css`. Add JavaScript code in the file `burst.js` that creates dynamically a table with 6 rows and 10 columns. Every cell of the table contains the image `bubble0.jpg` from the folder `resources/images`, with a width of 60px.",
+     "note": "The pictures were photos of bubble wrap. The model solution draws a simple bubble instead.",
+     "answer": "Two loops, one in the other: rows and cells. `table.insertRow()` adds a `tr` at the end and `row.insertCell()` a `td`; with `createElement` and `append` it works as well. The images must be in a `td`, not directly in the `tr`. Making a row is its own function, because a later task needs new rows again.",
+     "sol": "/* CSS */\nbody { background: #92cdef; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; }\n\n// JavaScript\n// In the exam: \"resources/images/bubble0.jpg\" and \"resources/images/bubble1.jpg\".\n// Here there are no image files, so we draw a round bubble and a burst one.\nconst pic = inside => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 60 60\">' +\n  '<rect width=\"60\" height=\"60\" fill=\"lightblue\"/>' + inside + \"</svg>\");\nconst whole = pic('<circle cx=\"30\" cy=\"30\" r=\"24\" fill=\"white\" stroke=\"steelblue\" stroke-width=\"3\"/>');\nconst broken = pic('<path d=\"M10 20L50 40M15 45L42 12\" stroke=\"steelblue\" stroke-width=\"4\"/>');\n\nconst table = document.createElement(\"table\");\ndocument.body.append(table);\nfor (let i = 0; i < 6; i++) addRow();\n\nfunction addRow() {\n  const row = table.insertRow();           // a new tr at the end\n  for (let j = 0; j < 10; j++) {\n    const img = document.createElement(\"img\");\n    img.src = whole;\n    img.width = 60;\n    img.className = \"whole\";\n    img.addEventListener(\"click\", () => burst(img));\n    row.insertCell().append(img);\n  }\n}",
+     "run": {
+      "css": "body { background: #92cdef; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; }",
+      "js": "// In the exam: \"resources/images/bubble0.jpg\" and \"resources/images/bubble1.jpg\".\n// Here there are no image files, so we draw a round bubble and a burst one.\nconst pic = inside => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 60 60\">' +\n  '<rect width=\"60\" height=\"60\" fill=\"lightblue\"/>' + inside + \"</svg>\");\nconst whole = pic('<circle cx=\"30\" cy=\"30\" r=\"24\" fill=\"white\" stroke=\"steelblue\" stroke-width=\"3\"/>');\nconst broken = pic('<path d=\"M10 20L50 40M15 45L42 12\" stroke=\"steelblue\" stroke-width=\"4\"/>');\n\nconst table = document.createElement(\"table\");\ndocument.body.append(table);\nfor (let i = 0; i < 6; i++) addRow();\n\nfunction addRow() {\n  const row = table.insertRow();           // a new tr at the end\n  for (let j = 0; j < 10; j++) {\n    const img = document.createElement(\"img\");\n    img.src = whole;\n    img.width = 60;\n    img.className = \"whole\";\n    img.addEventListener(\"click\", () => burst(img));\n    row.insertCell().append(img);\n  }\n}\n\nfunction burst(img) {\n  if (!img.classList.contains(\"whole\")) return;     // already burst\n  img.classList.remove(\"whole\");\n  img.src = broken;\n  countBurst();\n\n  const n = Math.floor(Math.random() * 3) + 1;       // 1, 2 or 3\n  const audio = document.createElement(\"audio\");\n  audio.src = \"resources/sounds/bubble\" + n + \".mp3\";\n  audio.play().catch(() => console.log(\"The sound file is not here\"));\n}\n\nlet rolling = null;      // the interval while the rows are being replaced\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"b\") {\n    const left = document.querySelectorAll(\"img.whole\");\n    if (left.length > 0) burst(left[Math.floor(Math.random() * left.length)]);\n  }\n  if (e.key === \"r\" && rolling === null) {\n    let times = 0;\n    rolling = setInterval(() => {\n      reset();\n      times++;\n      if (times === 6) {\n        clearInterval(rolling);\n        rolling = null;\n      }\n    }, 500);\n  }\n});\n\nfunction reset() {\n  table.deleteRow(0);\n  addRow();\n}\n\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet total = Number(localStorage.getItem(\"burst\"));   // null becomes 0\ncounter.textContent = total;\n\nfunction countBurst() {\n  total++;\n  localStorage.setItem(\"burst\", total);\n  counter.textContent = total;\n}"
+     },
+     "tests": [
+      {
+       "name": "6 rows with 10 cells, each with an image",
+       "code": "eq($$(\"tr\").length, 6, \"rows\"); $$(\"tr\").forEach(r => eq(r.querySelectorAll(\"td > img\").length, 10, \"images in a row\"));"
+      },
+      {
+       "name": "the images are the whole bubble, 60px wide",
+       "code": "$$(\"td img\").forEach(i => { eq(i.src, whole); eq(i.getBoundingClientRect().width, 60); });"
+      }
+     ],
+     "rubric": [
+      "1p: the page loads the CSS and JS files correctly",
+      "3p: table with 6 rows and 10 columns made with JavaScript",
+      "2p: the image in every cell, 60px wide"
+     ],
+     "refs": [
+      "c7 p31",
+      "c7 p33"
+     ]
+    },
+    {
+     "id": "2b",
+     "points": 6,
+     "q": "When a bubble on the screen is clicked, it bursts. The image in the cell is replaced by the image `bubble1.jpg` from the folder `resources/images`. Also, a sound is played, chosen at random from the three sounds in the folder `resources/sounds` (`bubble1.mp3`, `bubble2.mp3`, `bubble3.mp3`). Hint: use the HTML element `audio` (loaded dynamically with JavaScript).",
+     "answer": "The handler changes `src` of the clicked image. The class `whole` tells which bubbles are not burst yet: a second click on the same bubble does nothing, and later it is easy to find the ones that are left. The sound: `Math.floor(Math.random() * 3) + 1` gives 1, 2 or 3 for the name of the file.",
+     "sol": "// JavaScript\nfunction burst(img) {\n  if (!img.classList.contains(\"whole\")) return;     // already burst\n  img.classList.remove(\"whole\");\n  img.src = broken;\n  countBurst();\n\n  const n = Math.floor(Math.random() * 3) + 1;       // 1, 2 or 3\n  const audio = document.createElement(\"audio\");\n  audio.src = \"resources/sounds/bubble\" + n + \".mp3\";\n  audio.play().catch(() => console.log(\"The sound file is not here\"));\n}",
+     "run": {
+      "css": "body { background: #92cdef; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; }",
+      "js": "// In the exam: \"resources/images/bubble0.jpg\" and \"resources/images/bubble1.jpg\".\n// Here there are no image files, so we draw a round bubble and a burst one.\nconst pic = inside => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 60 60\">' +\n  '<rect width=\"60\" height=\"60\" fill=\"lightblue\"/>' + inside + \"</svg>\");\nconst whole = pic('<circle cx=\"30\" cy=\"30\" r=\"24\" fill=\"white\" stroke=\"steelblue\" stroke-width=\"3\"/>');\nconst broken = pic('<path d=\"M10 20L50 40M15 45L42 12\" stroke=\"steelblue\" stroke-width=\"4\"/>');\n\nconst table = document.createElement(\"table\");\ndocument.body.append(table);\nfor (let i = 0; i < 6; i++) addRow();\n\nfunction addRow() {\n  const row = table.insertRow();           // a new tr at the end\n  for (let j = 0; j < 10; j++) {\n    const img = document.createElement(\"img\");\n    img.src = whole;\n    img.width = 60;\n    img.className = \"whole\";\n    img.addEventListener(\"click\", () => burst(img));\n    row.insertCell().append(img);\n  }\n}\n\nfunction burst(img) {\n  if (!img.classList.contains(\"whole\")) return;     // already burst\n  img.classList.remove(\"whole\");\n  img.src = broken;\n  countBurst();\n\n  const n = Math.floor(Math.random() * 3) + 1;       // 1, 2 or 3\n  const audio = document.createElement(\"audio\");\n  audio.src = \"resources/sounds/bubble\" + n + \".mp3\";\n  audio.play().catch(() => console.log(\"The sound file is not here\"));\n}\n\nlet rolling = null;      // the interval while the rows are being replaced\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"b\") {\n    const left = document.querySelectorAll(\"img.whole\");\n    if (left.length > 0) burst(left[Math.floor(Math.random() * left.length)]);\n  }\n  if (e.key === \"r\" && rolling === null) {\n    let times = 0;\n    rolling = setInterval(() => {\n      reset();\n      times++;\n      if (times === 6) {\n        clearInterval(rolling);\n        rolling = null;\n      }\n    }, 500);\n  }\n});\n\nfunction reset() {\n  table.deleteRow(0);\n  addRow();\n}\n\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet total = Number(localStorage.getItem(\"burst\"));   // null becomes 0\ncounter.textContent = total;\n\nfunction countBurst() {\n  total++;\n  localStorage.setItem(\"burst\", total);\n  counter.textContent = total;\n}"
+     },
+     "tests": [
+      {
+       "name": "only the clicked bubble changes",
+       "code": "const played = []; HTMLMediaElement.prototype.play = function () { played.push(this.getAttribute(\"src\")); return Promise.resolve(); };\nconst all = $$(\"td img\"); click(all[13]); eq(all[13].src, broken); eq(all.filter(i => i.src === broken).length, 1);"
+      },
+      {
+       "name": "one of the three sounds is played, once per bubble",
+       "code": "const played = []; HTMLMediaElement.prototype.play = function () { played.push(this.getAttribute(\"src\")); return Promise.resolve(); };\nconst all = $$(\"td img\"); [0, 0.5, 0.99].forEach((r, i) => { Math.random = () => r; click(all[i]); click(all[i]); }); eq(played, [1, 2, 3].map(n => \"resources/sounds/bubble\" + n + \".mp3\"));"
+      }
+     ],
+     "rubric": [
+      "3p: click handler, the image in the cell is replaced",
+      "3p: random sound of the three, played with audio"
+     ],
+     "refs": [
+      "c8 p16",
+      "c7 p33",
+      "c6 p35"
+     ]
+    },
+    {
+     "id": "2c",
+     "points": 8,
+     "q": "When the key `b` is pressed, a bubble chosen at random is burst. When the key `r` is pressed, the wrap is rolled on (infinite bubble wrap!), row by row. Every 500 milliseconds a function `reset()` is called that deletes the first row of the table and adds a new row at the end of the table (with cells containing the original image, `bubble0.jpg`). The function `reset()` is called enough times to replace all rows of the table with rows of whole bubbles. Attention: animate the replacement row by row.",
+     "answer": "`b`: choose only among the bubbles that are still whole, otherwise the key sometimes does nothing. When none is left, do nothing.\n`r`: 6 rows, so 6 calls of `reset()`, 500 ms apart. A `for` loop would replace all rows at once; `setInterval` with a counter that stops itself gives the animation. While it runs, another `r` is ignored.\n`table.deleteRow(0)` deletes the first row and `addRow()` is the function from the first task.",
+     "sol": "// JavaScript\nlet rolling = null;      // the interval while the rows are being replaced\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"b\") {\n    const left = document.querySelectorAll(\"img.whole\");\n    if (left.length > 0) burst(left[Math.floor(Math.random() * left.length)]);\n  }\n  if (e.key === \"r\" && rolling === null) {\n    let times = 0;\n    rolling = setInterval(() => {\n      reset();\n      times++;\n      if (times === 6) {\n        clearInterval(rolling);\n        rolling = null;\n      }\n    }, 500);\n  }\n});\n\nfunction reset() {\n  table.deleteRow(0);\n  addRow();\n}",
+     "run": {
+      "css": "body { background: #92cdef; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; }",
+      "js": "// In the exam: \"resources/images/bubble0.jpg\" and \"resources/images/bubble1.jpg\".\n// Here there are no image files, so we draw a round bubble and a burst one.\nconst pic = inside => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 60 60\">' +\n  '<rect width=\"60\" height=\"60\" fill=\"lightblue\"/>' + inside + \"</svg>\");\nconst whole = pic('<circle cx=\"30\" cy=\"30\" r=\"24\" fill=\"white\" stroke=\"steelblue\" stroke-width=\"3\"/>');\nconst broken = pic('<path d=\"M10 20L50 40M15 45L42 12\" stroke=\"steelblue\" stroke-width=\"4\"/>');\n\nconst table = document.createElement(\"table\");\ndocument.body.append(table);\nfor (let i = 0; i < 6; i++) addRow();\n\nfunction addRow() {\n  const row = table.insertRow();           // a new tr at the end\n  for (let j = 0; j < 10; j++) {\n    const img = document.createElement(\"img\");\n    img.src = whole;\n    img.width = 60;\n    img.className = \"whole\";\n    img.addEventListener(\"click\", () => burst(img));\n    row.insertCell().append(img);\n  }\n}\n\nfunction burst(img) {\n  if (!img.classList.contains(\"whole\")) return;     // already burst\n  img.classList.remove(\"whole\");\n  img.src = broken;\n  countBurst();\n\n  const n = Math.floor(Math.random() * 3) + 1;       // 1, 2 or 3\n  const audio = document.createElement(\"audio\");\n  audio.src = \"resources/sounds/bubble\" + n + \".mp3\";\n  audio.play().catch(() => console.log(\"The sound file is not here\"));\n}\n\nlet rolling = null;      // the interval while the rows are being replaced\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"b\") {\n    const left = document.querySelectorAll(\"img.whole\");\n    if (left.length > 0) burst(left[Math.floor(Math.random() * left.length)]);\n  }\n  if (e.key === \"r\" && rolling === null) {\n    let times = 0;\n    rolling = setInterval(() => {\n      reset();\n      times++;\n      if (times === 6) {\n        clearInterval(rolling);\n        rolling = null;\n      }\n    }, 500);\n  }\n});\n\nfunction reset() {\n  table.deleteRow(0);\n  addRow();\n}\n\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet total = Number(localStorage.getItem(\"burst\"));   // null becomes 0\ncounter.textContent = total;\n\nfunction countBurst() {\n  total++;\n  localStorage.setItem(\"burst\", total);\n  counter.textContent = total;\n}"
+     },
+     "tests": [
+      {
+       "name": "b bursts one whole bubble each time",
+       "code": "const played = []; HTMLMediaElement.prototype.play = function () { played.push(this.getAttribute(\"src\")); return Promise.resolve(); };\nfor (let i = 0; i < 60; i++) { key(\"b\"); eq($$(\"img.whole\").length, 59 - i, \"whole bubbles left\"); } key(\"b\"); eq(errors, []);"
+      },
+      {
+       "name": "reset replaces the first row and adds one at the end",
+       "code": "const played = []; HTMLMediaElement.prototype.play = function () { played.push(this.getAttribute(\"src\")); return Promise.resolve(); };\nconst second = $$(\"tr\")[1]; click($$(\"tr\")[0].querySelector(\"img\")); reset(); eq($$(\"tr\").length, 6); assert($$(\"tr\")[0] === second, \"the first row is not deleted\"); eq($$(\"img.whole\").length, 60);"
+      },
+      {
+       "name": "r replaces all six rows, one every 500 ms",
+       "code": "const real = window.setTimeout.bind(window), realI = window.setInterval.bind(window), delays = []; window.setTimeout = (f, ms = 0, ...a) => { delays.push(ms); return real(f, ms / 20, ...a); }; window.setInterval = (f, ms = 0, ...a) => { delays.push(ms); return realI(f, ms / 20, ...a); }; const sleep = ms => new Promise(r => real(r, ms));\nconst played = []; HTMLMediaElement.prototype.play = function () { played.push(this.getAttribute(\"src\")); return Promise.resolve(); };\nconst old = $$(\"tr\"); $$(\"td img\").forEach(i => click(i)); key(\"r\"); key(\"r\"); eq(delays, [500]); eq($$(\"img.whole\").length, 0, \"not all at once\"); await sleep(500); assert(old.every(r => !r.isConnected), \"an old row is still there\"); eq($$(\"tr\").length, 6); const last = $$(\"tr\")[5]; await sleep(100); assert($$(\"tr\")[5] === last, \"it never stops\");"
+      }
+     ],
+     "rubric": [
+      "3p: b bursts a random whole bubble",
+      "3p: reset() deletes the first row and adds a new one",
+      "2p: r calls it every 500 ms, 6 times, then stops"
+     ],
+     "refs": [
+      "c8 p14",
+      "c8 p30",
+      "c7 p31"
+     ]
+    },
+    {
+     "id": "2d",
+     "points": 5,
+     "q": "Save in `localStorage` the total number of bubbles that were burst and show it in the top right corner of the screen.",
+     "answer": "Read the value at the start as a number, add 1 in the function that bursts a bubble (used by the click and by the key b), save it and show it. The total goes on after a reload and does not change when new rows come.",
+     "sol": "// JavaScript\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet total = Number(localStorage.getItem(\"burst\"));   // null becomes 0\ncounter.textContent = total;\n\nfunction countBurst() {\n  total++;\n  localStorage.setItem(\"burst\", total);\n  counter.textContent = total;\n}",
+     "run": {
+      "css": "body { background: #92cdef; }\n#counter { position: fixed; top: 10px; right: 10px; font-size: 30px; }",
+      "js": "// In the exam: \"resources/images/bubble0.jpg\" and \"resources/images/bubble1.jpg\".\n// Here there are no image files, so we draw a round bubble and a burst one.\nconst pic = inside => \"data:image/svg+xml,\" + encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 60 60\">' +\n  '<rect width=\"60\" height=\"60\" fill=\"lightblue\"/>' + inside + \"</svg>\");\nconst whole = pic('<circle cx=\"30\" cy=\"30\" r=\"24\" fill=\"white\" stroke=\"steelblue\" stroke-width=\"3\"/>');\nconst broken = pic('<path d=\"M10 20L50 40M15 45L42 12\" stroke=\"steelblue\" stroke-width=\"4\"/>');\n\nconst table = document.createElement(\"table\");\ndocument.body.append(table);\nfor (let i = 0; i < 6; i++) addRow();\n\nfunction addRow() {\n  const row = table.insertRow();           // a new tr at the end\n  for (let j = 0; j < 10; j++) {\n    const img = document.createElement(\"img\");\n    img.src = whole;\n    img.width = 60;\n    img.className = \"whole\";\n    img.addEventListener(\"click\", () => burst(img));\n    row.insertCell().append(img);\n  }\n}\n\nfunction burst(img) {\n  if (!img.classList.contains(\"whole\")) return;     // already burst\n  img.classList.remove(\"whole\");\n  img.src = broken;\n  countBurst();\n\n  const n = Math.floor(Math.random() * 3) + 1;       // 1, 2 or 3\n  const audio = document.createElement(\"audio\");\n  audio.src = \"resources/sounds/bubble\" + n + \".mp3\";\n  audio.play().catch(() => console.log(\"The sound file is not here\"));\n}\n\nlet rolling = null;      // the interval while the rows are being replaced\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"b\") {\n    const left = document.querySelectorAll(\"img.whole\");\n    if (left.length > 0) burst(left[Math.floor(Math.random() * left.length)]);\n  }\n  if (e.key === \"r\" && rolling === null) {\n    let times = 0;\n    rolling = setInterval(() => {\n      reset();\n      times++;\n      if (times === 6) {\n        clearInterval(rolling);\n        rolling = null;\n      }\n    }, 500);\n  }\n});\n\nfunction reset() {\n  table.deleteRow(0);\n  addRow();\n}\n\nconst counter = document.createElement(\"div\");\ncounter.id = \"counter\";\ndocument.body.append(counter);\n\nlet total = Number(localStorage.getItem(\"burst\"));   // null becomes 0\ncounter.textContent = total;\n\nfunction countBurst() {\n  total++;\n  localStorage.setItem(\"burst\", total);\n  counter.textContent = total;\n}"
+     },
+     "tests": [
+      {
+       "name": "clicks and the key b are counted",
+       "code": "const played = []; HTMLMediaElement.prototype.play = function () { played.push(this.getAttribute(\"src\")); return Promise.resolve(); };\nclick(\"td img\"); click(\"td img\"); key(\"b\"); eq(text(\"#counter\"), \"2\"); eq(localStorage.getItem(\"burst\"), \"2\");"
+      },
+      {
+       "name": "the count goes on after a reload",
+       "code": "const played = []; HTMLMediaElement.prototype.play = function () { played.push(this.getAttribute(\"src\")); return Promise.resolve(); };\neq(text(\"#counter\"), \"9\"); key(\"b\"); eq(localStorage.getItem(\"burst\"), \"10\");",
+       "local": {
+        "burst": "9"
+       }
+      },
+      {
+       "name": "top right corner",
+       "code": "const b = box(\"#counter\"); assert(b.top < 60 && innerWidth - b.right < 60, \"not in the corner\");"
+      }
+     ],
+     "rubric": [
+      "3p: the total in localStorage, read back as a number",
+      "2p: shown and updated in the top right corner"
+     ],
+     "refs": [
+      "c9 p4",
+      "c4 p23"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "C. Gotta catch them all: events, canvas, fetch",
+   "points": 20,
+   "parts": [
+    {
+     "id": "3a",
+     "points": 8,
+     "q": "Write an HTML file `poke.html` that draws, with the `canvas` element (and JavaScript) or with CSS, a pokeball like the one in the picture (hint: the big circle has a radius of 100px, the small one 35px, the line is 10px thick).\nIf you cannot draw the ball, you may use the image `resources/images/poke.png` to go on with the rest (with partial marks).",
+     "img": "exams/img/2023-series-15-pokeball.png",
+     "alt": "A ball with a thick black outline: the upper half red, the lower half white, a thick black line in the middle and a white button with a black outline",
+     "note": "The original picture is lost; this one is drawn again.",
+     "answer": "A stroke is drawn half inside and half outside its path. With a line of 10px, a path radius of 95 gives a ball with the outer radius 100, and a path radius of 30 gives a button with the outer radius 35.\nThe upper half is the arc from `Math.PI` to `2 * Math.PI`: angles start at the right and go clockwise, because y grows downwards. Order: white disc, red half, outline, line, button.",
+     "sol": "<!-- HTML -->\n<canvas id=\"ball\" width=\"210\" height=\"210\"></canvas>\n<div id=\"info\"></div>\n\n// JavaScript\nconst ball = document.getElementById(\"ball\");\nconst ctx = ball.getContext(\"2d\");\nctx.lineWidth = 10;\n\nctx.fillStyle = \"white\";                   // the whole ball\nctx.beginPath();\nctx.arc(105, 105, 95, 0, 2 * Math.PI);\nctx.fill();\n\nctx.fillStyle = \"red\";                     // the upper half\nctx.beginPath();\nctx.arc(105, 105, 95, Math.PI, 2 * Math.PI);\nctx.fill();\n\nctx.beginPath();                           // the outline\nctx.arc(105, 105, 95, 0, 2 * Math.PI);\nctx.stroke();\n\nctx.beginPath();                           // the line in the middle\nctx.moveTo(10, 105);\nctx.lineTo(200, 105);\nctx.stroke();\n\nctx.fillStyle = \"white\";                   // the button\nctx.beginPath();\nctx.arc(105, 105, 30, 0, 2 * Math.PI);\nctx.fill();\nctx.stroke();",
+     "run": {
+      "html": "<canvas id=\"ball\" width=\"210\" height=\"210\"></canvas>\n<div id=\"info\"></div>",
+      "css": "#ball { cursor: pointer; }",
+      "js": "const ball = document.getElementById(\"ball\");\nconst ctx = ball.getContext(\"2d\");\nctx.lineWidth = 10;\n\nctx.fillStyle = \"white\";                   // the whole ball\nctx.beginPath();\nctx.arc(105, 105, 95, 0, 2 * Math.PI);\nctx.fill();\n\nctx.fillStyle = \"red\";                     // the upper half\nctx.beginPath();\nctx.arc(105, 105, 95, Math.PI, 2 * Math.PI);\nctx.fill();\n\nctx.beginPath();                           // the outline\nctx.arc(105, 105, 95, 0, 2 * Math.PI);\nctx.stroke();\n\nctx.beginPath();                           // the line in the middle\nctx.moveTo(10, 105);\nctx.lineTo(200, 105);\nctx.stroke();\n\nctx.fillStyle = \"white\";                   // the button\nctx.beginPath();\nctx.arc(105, 105, 30, 0, 2 * Math.PI);\nctx.fill();\nctx.stroke();\n\nlet pokemons = [];\n\nfetch(\"poke.json\")\n  .then(response => {\n    if (!response.ok) throw new Error(\"HTTP error \" + response.status);\n    return response.json();\n  })\n  .then(data => { pokemons = data; })\n  .catch(err => console.log(\"Could not load the list: \" + err.message));\n\nconst info = document.getElementById(\"info\");\n\nball.addEventListener(\"click\", () => {\n  if (pokemons.length === 0) return;       // not loaded yet\n  const p = pokemons[Math.floor(Math.random() * pokemons.length)];\n  const times = Number(sessionStorage.getItem(p.name)) + 1;\n  sessionStorage.setItem(p.name, times);\n\n  const message = document.createElement(\"p\");\n  message.textContent = p.name + \", I choose you! (\" + times + \")\";\n  const img = document.createElement(\"img\");\n  img.src = p.image;\n  img.alt = p.name;\n  img.width = 100;\n  info.replaceChildren(message, img);\n  addList(img, p);\n});\n\nfunction addList(img, p) {\n  const list = document.createElement(\"ul\");\n  img.addEventListener(\"mouseover\", () => {\n    list.innerHTML = \"<li>Level: \" + p.level + \"</li><li>Abilities: \" + p.ability + \"</li>\";\n    img.after(list);\n  });\n  img.addEventListener(\"mouseout\", () => list.remove());\n}",
+      "files": {
+       "poke.json": "[\n  {\"name\":\"Pikachu\",\"ability\":\"Static, Lightning Rod\",\"level\":\"54\",\"image\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'%3E%3Ccircle cx='50' cy='50' r='48' fill='gold'/%3E%3Ctext x='20' y='70' font-size='60'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E\"},\n  {\"name\":\"Squirtle\",\"ability\":\"Torrent\",\"level\":\"30\",\"image\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'%3E%3Ccircle cx='50' cy='50' r='48' fill='lightblue'/%3E%3Ctext x='20' y='70' font-size='60'%3E%F0%9F%92%A7%3C/text%3E%3C/svg%3E\"},\n  {\"name\":\"Bulbasaur\",\"ability\":\"Overgrow\",\"level\":\"42\",\"image\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'%3E%3Ccircle cx='50' cy='50' r='48' fill='palegreen'/%3E%3Ctext x='20' y='70' font-size='60'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E\"},\n  {\"name\":\"Charmander\",\"ability\":\"Blaze\",\"level\":\"16\",\"image\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'%3E%3Ccircle cx='50' cy='50' r='48' fill='orange'/%3E%3Ctext x='20' y='70' font-size='60'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E\"}\n]"
+      }
+     },
+     "tests": [
+      {
+       "name": "red above, white below, black line and outline",
+       "code": "const px = (x, y) => [...$(\"canvas\").getContext(\"2d\").getImageData(x, y, 1, 1).data].slice(0, 3).join();\neq(px(105, 40), \"255,0,0\", \"upper half\"); eq(px(105, 170), \"255,255,255\", \"lower half\"); eq(px(40, 105), \"0,0,0\", \"line\"); eq(px(105, 10), \"0,0,0\", \"outline\"); eq(px(105, 200), \"0,0,0\", \"outline\");"
+      },
+      {
+       "name": "the white button with its outline",
+       "code": "const px = (x, y) => [...$(\"canvas\").getContext(\"2d\").getImageData(x, y, 1, 1).data].slice(0, 3).join();\neq(px(105, 105), \"255,255,255\", \"button\"); eq(px(105, 75), \"0,0,0\", \"outline of the button\");"
+      }
+     ],
+     "rubric": [
+      "2p: canvas (or CSS) set up",
+      "4p: red and white halves with the thick outline",
+      "2p: the line and the button in the middle"
+     ],
+     "refs": [
+      "c11 p5",
+      "c11 p14",
+      "c11 p21"
+     ]
+    },
+    {
+     "id": "3b",
+     "points": 8,
+     "q": "When the ball is clicked, a pokemon is chosen from the list in the file `poke.json`. Use fetch and promises to read the file from a local http server (start one for example with Python). At every click on the ball one of the pokemons is chosen at random, and under the ball appear a message of the form \"Pokemon-name, I choose you! (number selections)\" and the image of the pokemon. The name is taken from the .json file, and the number of selections (how many times the current pokemon was chosen) is counted with `sessionStorage`.",
+     "code": "// poke.json, one element of the array\n{ \"name\": \"Pikachu\", \"ability\": \"Static, Lightning Rod\", \"level\": \"54\", \"image\": \"https://...\" }",
+     "note": "In our copy of the file the images are simple coloured signs and only four pokemons are kept.",
+     "answer": "Every pokemon needs its own count, so use its name as the key in `sessionStorage`. `Number(sessionStorage.getItem(p.name)) + 1` is 1 the first time, because `Number(null)` is 0. Without `Number`, `null + 1` is 1 but later `\"1\" + 1` is \"11\".\n`replaceChildren` takes away the pokemon before.",
+     "sol": "// JavaScript\nlet pokemons = [];\n\nfetch(\"poke.json\")\n  .then(response => {\n    if (!response.ok) throw new Error(\"HTTP error \" + response.status);\n    return response.json();\n  })\n  .then(data => { pokemons = data; })\n  .catch(err => console.log(\"Could not load the list: \" + err.message));\n\nconst info = document.getElementById(\"info\");\n\nball.addEventListener(\"click\", () => {\n  if (pokemons.length === 0) return;       // not loaded yet\n  const p = pokemons[Math.floor(Math.random() * pokemons.length)];\n  const times = Number(sessionStorage.getItem(p.name)) + 1;\n  sessionStorage.setItem(p.name, times);\n\n  const message = document.createElement(\"p\");\n  message.textContent = p.name + \", I choose you! (\" + times + \")\";\n  const img = document.createElement(\"img\");\n  img.src = p.image;\n  img.alt = p.name;\n  img.width = 100;\n  info.replaceChildren(message, img);\n  addList(img, p);\n});",
+     "run": {
+      "html": "<canvas id=\"ball\" width=\"210\" height=\"210\"></canvas>\n<div id=\"info\"></div>",
+      "css": "#ball { cursor: pointer; }",
+      "js": "const ball = document.getElementById(\"ball\");\nconst ctx = ball.getContext(\"2d\");\nctx.lineWidth = 10;\n\nctx.fillStyle = \"white\";                   // the whole ball\nctx.beginPath();\nctx.arc(105, 105, 95, 0, 2 * Math.PI);\nctx.fill();\n\nctx.fillStyle = \"red\";                     // the upper half\nctx.beginPath();\nctx.arc(105, 105, 95, Math.PI, 2 * Math.PI);\nctx.fill();\n\nctx.beginPath();                           // the outline\nctx.arc(105, 105, 95, 0, 2 * Math.PI);\nctx.stroke();\n\nctx.beginPath();                           // the line in the middle\nctx.moveTo(10, 105);\nctx.lineTo(200, 105);\nctx.stroke();\n\nctx.fillStyle = \"white\";                   // the button\nctx.beginPath();\nctx.arc(105, 105, 30, 0, 2 * Math.PI);\nctx.fill();\nctx.stroke();\n\nlet pokemons = [];\n\nfetch(\"poke.json\")\n  .then(response => {\n    if (!response.ok) throw new Error(\"HTTP error \" + response.status);\n    return response.json();\n  })\n  .then(data => { pokemons = data; })\n  .catch(err => console.log(\"Could not load the list: \" + err.message));\n\nconst info = document.getElementById(\"info\");\n\nball.addEventListener(\"click\", () => {\n  if (pokemons.length === 0) return;       // not loaded yet\n  const p = pokemons[Math.floor(Math.random() * pokemons.length)];\n  const times = Number(sessionStorage.getItem(p.name)) + 1;\n  sessionStorage.setItem(p.name, times);\n\n  const message = document.createElement(\"p\");\n  message.textContent = p.name + \", I choose you! (\" + times + \")\";\n  const img = document.createElement(\"img\");\n  img.src = p.image;\n  img.alt = p.name;\n  img.width = 100;\n  info.replaceChildren(message, img);\n  addList(img, p);\n});\n\nfunction addList(img, p) {\n  const list = document.createElement(\"ul\");\n  img.addEventListener(\"mouseover\", () => {\n    list.innerHTML = \"<li>Level: \" + p.level + \"</li><li>Abilities: \" + p.ability + \"</li>\";\n    img.after(list);\n  });\n  img.addEventListener(\"mouseout\", () => list.remove());\n}",
+      "files": {
+       "poke.json": "[\n  {\"name\":\"Pikachu\",\"ability\":\"Static, Lightning Rod\",\"level\":\"54\",\"image\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'%3E%3Ccircle cx='50' cy='50' r='48' fill='gold'/%3E%3Ctext x='20' y='70' font-size='60'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E\"},\n  {\"name\":\"Squirtle\",\"ability\":\"Torrent\",\"level\":\"30\",\"image\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'%3E%3Ccircle cx='50' cy='50' r='48' fill='lightblue'/%3E%3Ctext x='20' y='70' font-size='60'%3E%F0%9F%92%A7%3C/text%3E%3C/svg%3E\"},\n  {\"name\":\"Bulbasaur\",\"ability\":\"Overgrow\",\"level\":\"42\",\"image\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'%3E%3Ccircle cx='50' cy='50' r='48' fill='palegreen'/%3E%3Ctext x='20' y='70' font-size='60'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E\"},\n  {\"name\":\"Charmander\",\"ability\":\"Blaze\",\"level\":\"16\",\"image\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'%3E%3Ccircle cx='50' cy='50' r='48' fill='orange'/%3E%3Ctext x='20' y='70' font-size='60'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E\"}\n]"
+      }
+     },
+     "tests": [
+      {
+       "name": "message and image under the ball",
+       "code": "await wait(60); Math.random = () => 0; click(\"#ball\"); eq(text(\"#info p\"), \"Pikachu, I choose you! (1)\"); eq($(\"#info img\").src, pokemons[0].image); assert(box(\"#info\").top >= box(\"#ball\").bottom, \"not under the ball\");"
+      },
+      {
+       "name": "every pokemon has its own count",
+       "code": "await wait(60); const pick = r => { Math.random = () => r; click(\"#ball\"); return text(\"#info p\"); }; pick(0); pick(0.99); eq(pick(0), \"Pikachu, I choose you! (2)\"); eq(sessionStorage.getItem(\"Charmander\"), \"1\"); eq($$(\"#info img\").length, 1);"
+      },
+      {
+       "name": "the count goes on after a reload",
+       "code": "await wait(60); Math.random = () => 0; click(\"#ball\"); eq(text(\"#info p\"), \"Pikachu, I choose you! (10)\");",
+       "session": {
+        "Pikachu": "9"
+       }
+      }
+     ],
+     "rubric": [
+      "3p: fetch with promises, response turned into an array",
+      "2p: click on the ball, random pokemon with message and image",
+      "3p: a separate count for each pokemon in sessionStorage"
+     ],
+     "refs": [
+      "c10 p72",
+      "c10 p74",
+      "c9 p3"
+     ]
+    },
+    {
+     "id": "3c",
+     "points": 4,
+     "q": "When the mouse is over the image of the chosen pokemon, an unordered list with the level and the abilities of the pokemon, taken from the .json file, appears under the image.",
+     "answer": "`mouseover` on the image adds a `ul` with two `li` after the image, `mouseout` removes it. The listeners are added when the image is created, so they know their pokemon `p`.",
+     "sol": "// JavaScript\nfunction addList(img, p) {\n  const list = document.createElement(\"ul\");\n  img.addEventListener(\"mouseover\", () => {\n    list.innerHTML = \"<li>Level: \" + p.level + \"</li><li>Abilities: \" + p.ability + \"</li>\";\n    img.after(list);\n  });\n  img.addEventListener(\"mouseout\", () => list.remove());\n}",
+     "run": {
+      "html": "<canvas id=\"ball\" width=\"210\" height=\"210\"></canvas>\n<div id=\"info\"></div>",
+      "css": "#ball { cursor: pointer; }",
+      "js": "const ball = document.getElementById(\"ball\");\nconst ctx = ball.getContext(\"2d\");\nctx.lineWidth = 10;\n\nctx.fillStyle = \"white\";                   // the whole ball\nctx.beginPath();\nctx.arc(105, 105, 95, 0, 2 * Math.PI);\nctx.fill();\n\nctx.fillStyle = \"red\";                     // the upper half\nctx.beginPath();\nctx.arc(105, 105, 95, Math.PI, 2 * Math.PI);\nctx.fill();\n\nctx.beginPath();                           // the outline\nctx.arc(105, 105, 95, 0, 2 * Math.PI);\nctx.stroke();\n\nctx.beginPath();                           // the line in the middle\nctx.moveTo(10, 105);\nctx.lineTo(200, 105);\nctx.stroke();\n\nctx.fillStyle = \"white\";                   // the button\nctx.beginPath();\nctx.arc(105, 105, 30, 0, 2 * Math.PI);\nctx.fill();\nctx.stroke();\n\nlet pokemons = [];\n\nfetch(\"poke.json\")\n  .then(response => {\n    if (!response.ok) throw new Error(\"HTTP error \" + response.status);\n    return response.json();\n  })\n  .then(data => { pokemons = data; })\n  .catch(err => console.log(\"Could not load the list: \" + err.message));\n\nconst info = document.getElementById(\"info\");\n\nball.addEventListener(\"click\", () => {\n  if (pokemons.length === 0) return;       // not loaded yet\n  const p = pokemons[Math.floor(Math.random() * pokemons.length)];\n  const times = Number(sessionStorage.getItem(p.name)) + 1;\n  sessionStorage.setItem(p.name, times);\n\n  const message = document.createElement(\"p\");\n  message.textContent = p.name + \", I choose you! (\" + times + \")\";\n  const img = document.createElement(\"img\");\n  img.src = p.image;\n  img.alt = p.name;\n  img.width = 100;\n  info.replaceChildren(message, img);\n  addList(img, p);\n});\n\nfunction addList(img, p) {\n  const list = document.createElement(\"ul\");\n  img.addEventListener(\"mouseover\", () => {\n    list.innerHTML = \"<li>Level: \" + p.level + \"</li><li>Abilities: \" + p.ability + \"</li>\";\n    img.after(list);\n  });\n  img.addEventListener(\"mouseout\", () => list.remove());\n}",
+      "files": {
+       "poke.json": "[\n  {\"name\":\"Pikachu\",\"ability\":\"Static, Lightning Rod\",\"level\":\"54\",\"image\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'%3E%3Ccircle cx='50' cy='50' r='48' fill='gold'/%3E%3Ctext x='20' y='70' font-size='60'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E\"},\n  {\"name\":\"Squirtle\",\"ability\":\"Torrent\",\"level\":\"30\",\"image\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'%3E%3Ccircle cx='50' cy='50' r='48' fill='lightblue'/%3E%3Ctext x='20' y='70' font-size='60'%3E%F0%9F%92%A7%3C/text%3E%3C/svg%3E\"},\n  {\"name\":\"Bulbasaur\",\"ability\":\"Overgrow\",\"level\":\"42\",\"image\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'%3E%3Ccircle cx='50' cy='50' r='48' fill='palegreen'/%3E%3Ctext x='20' y='70' font-size='60'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E\"},\n  {\"name\":\"Charmander\",\"ability\":\"Blaze\",\"level\":\"16\",\"image\":\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'%3E%3Ccircle cx='50' cy='50' r='48' fill='orange'/%3E%3Ctext x='20' y='70' font-size='60'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E\"}\n]"
+      }
+     },
+     "tests": [
+      {
+       "name": "the list appears while the mouse is over the image",
+       "code": "await wait(60); Math.random = () => 0; click(\"#ball\"); eq($$(\"#info ul\").length, 0); fire(\"#info img\", \"mouseover\"); eq($$(\"#info ul li\").length, 2); const s = text(\"#info ul\"); assert(s.includes(\"54\") && s.includes(\"Lightning Rod\"), \"level or abilities missing\"); assert(box(\"#info ul\").top >= box(\"#info img\").bottom - 1, \"not under the image\"); fire(\"#info img\", \"mouseout\"); eq($$(\"#info ul\").length, 0);"
+      },
+      {
+       "name": "the list belongs to the new pokemon after another click",
+       "code": "await wait(60); Math.random = () => 0; click(\"#ball\"); Math.random = () => 0.99; click(\"#ball\"); fire(\"#info img\", \"mouseover\"); assert(text(\"#info ul\").includes(\"Blaze\"), \"wrong pokemon\");"
+      }
+     ],
+     "rubric": [
+      "2p: mouse events on the image",
+      "2p: unordered list with level and abilities"
+     ],
+     "refs": [
+      "c8 p10",
+      "c7 p31"
+     ]
+    }
+   ]
+  }
+ ]
+}

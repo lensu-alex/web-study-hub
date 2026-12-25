@@ -1,0 +1,223 @@
+{
+ "id": "other-digits",
+ "title": "Older exam: variant B, digits and lists",
+ "kind": "other",
+ "focus": "By other lecturers of the same course: variant B of an exam with four problems. Its last problem needs a Node server, which is not part of this year's course, so it is left out. The original gives no marks per task and no time, so ours are a guess.",
+ "minutes": 70,
+ "total": 75,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "P1. Grid, reverse order, media query",
+   "points": 25,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 14,
+     "q": "Create a div with the id `container` (write a CSS rule for this id so that the height is half of the height of the window, the width is a third of the width of the page and the border is black, solid, of 2px) that contains 5 more divs. Show the divs (for example with the CSS grid technique) as in the picture. Write a CSS rule so that the divs inside the element with the id `container` have a blue solid border of 3px and the font size 10px.",
+     "img": "exams/img/other-digits-layout.png",
+     "alt": "First row: Div1 over two columns and Div2 at the right. Second row: Div3 and Div4, beside them Div2 goes on. Third row: Div5 over all three columns.",
+     "note": "Our picture is drawn again from the printed one.",
+     "answer": "A 3 x 3 grid. Div1 covers two columns, Div2 two rows, Div5 three columns. Div3 and Div4 need no rule: the grid puts them in the first free places, which are the right ones. `50vh` is half of the window; the width is a third of the page, `calc(100% / 3)` or `33.33%`.",
+     "sol": "<!-- HTML -->\n<div id=\"container\">\n  <div>Div1</div>\n  <div>Div2</div>\n  <div>Div3</div>\n  <div>Div4</div>\n  <div>Div5</div>\n</div>\n\n/* CSS */\n#container {\n  height: 50vh;\n  width: calc(100% / 3);\n  border: 2px solid black;\n  text-align: center;\n  display: grid;\n  gap: 8px;\n  grid-template-columns: repeat(3, 1fr);\n  grid-template-rows: repeat(3, 1fr);\n}\n#container div { border: 3px solid blue; font-size: 10px; }\n\n/* row / column / how many rows / how many columns */\n#container div:nth-child(1) { grid-area: 1 / 1 / span 1 / span 2; }\n#container div:nth-child(2) { grid-area: 1 / 3 / span 2; }\n#container div:nth-child(5) { grid-area: 3 / 1 / span 1 / span 3; }\n/* 3 and 4 fill the two places that are left */",
+     "run": {
+      "html": "<div id=\"container\">\n  <div>Div1</div>\n  <div>Div2</div>\n  <div>Div3</div>\n  <div>Div4</div>\n  <div>Div5</div>\n</div>",
+      "css": "#container {\n  height: 50vh;\n  width: calc(100% / 3);\n  border: 2px solid black;\n  text-align: center;\n  display: grid;\n  gap: 8px;\n  grid-template-columns: repeat(3, 1fr);\n  grid-template-rows: repeat(3, 1fr);\n}\n#container div { border: 3px solid blue; font-size: 10px; }\n\n/* row / column / how many rows / how many columns */\n#container div:nth-child(1) { grid-area: 1 / 1 / span 1 / span 2; }\n#container div:nth-child(2) { grid-area: 1 / 3 / span 2; }\n#container div:nth-child(5) { grid-area: 3 / 1 / span 1 / span 3; }\n/* 3 and 4 fill the two places that are left */\n\n@media (max-width: 599px) and (max-height: 499px) {\n  #container { display: flex; flex-direction: column-reverse; }\n  #container div { transition: 3s; }\n  #container div:nth-child(odd):hover { border-color: red; font-weight: bold; }\n}"
+     },
+     "tests": [
+      {
+       "name": "size and border of the container",
+       "code": "near(parseFloat(css(\"#container\", \"height\")), innerHeight / 2, 1, \"height\"); near(box(\"#container\").width, document.body.clientWidth / 3, 6, \"width\"); eq(css(\"#container\", \"border-top\"), \"2px solid \" + rgb(\"black\"));",
+       "width": 1000
+      },
+      {
+       "name": "the places of the divs",
+       "code": "const [a, b, c, d, e] = $$(\"#container div\").map(x => box(x)); near(a.left, c.left, 1, \"1 starts above 3\"); near(a.right, d.right, 1, \"1 ends above 4\"); near(b.top, a.top, 1, \"2 starts with 1\"); near(b.bottom, c.bottom, 1, \"2 ends with 3\"); near(c.top, d.top, 1, \"3 and 4 in one row\"); assert(d.left > c.right && b.left > d.right, \"order 3, 4, 2\"); near(e.left, a.left, 1, \"5 starts at the left\"); near(e.right, b.right, 1, \"5 ends at the right\"); assert(e.top > c.bottom, \"5 is under 3\");",
+       "width": 1000
+      },
+      {
+       "name": "border and font",
+       "code": "$$(\"#container div\").forEach(d => { eq(css(d, \"border-top\"), \"3px solid \" + rgb(\"blue\")); eq(css(d, \"font-size\"), \"10px\"); });",
+       "width": 1000
+      }
+     ],
+     "rubric": [
+      "4p: size and border of the container",
+      "7p: the grid with every div in its place",
+      "3p: border and font size of the divs"
+     ],
+     "refs": [
+      "c4 p51",
+      "c4 p57",
+      "c5 p14"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 11,
+     "q": "Write a media query for a window narrower than 600px and lower than 500px with these effects:\na) the child divs are shown in rows, in reverse order (compared with the order in the HTML), over the whole width of the container\nb) when the cursor is over the divs on odd positions, their border colour changes to red and the text inside becomes bold; the change of the properties is gradual (in 3 seconds).",
+     "answer": "Flexbox can reverse the order without touching the HTML: `flex-direction: column-reverse`. The items are stretched to the full width by default. With `column-reverse` the start is at the bottom, so the rows stand at the bottom of the container; that is fine here.\n\"Odd positions\" means positions in the HTML: `:nth-child(odd)` does not care about the visual order.",
+     "sol": "/* CSS */\n@media (max-width: 599px) and (max-height: 499px) {\n  #container { display: flex; flex-direction: column-reverse; }\n  #container div { transition: 3s; }\n  #container div:nth-child(odd):hover { border-color: red; font-weight: bold; }\n}",
+     "run": {
+      "html": "<div id=\"container\">\n  <div>Div1</div>\n  <div>Div2</div>\n  <div>Div3</div>\n  <div>Div4</div>\n  <div>Div5</div>\n</div>",
+      "css": "#container {\n  height: 50vh;\n  width: calc(100% / 3);\n  border: 2px solid black;\n  text-align: center;\n  display: grid;\n  gap: 8px;\n  grid-template-columns: repeat(3, 1fr);\n  grid-template-rows: repeat(3, 1fr);\n}\n#container div { border: 3px solid blue; font-size: 10px; }\n\n/* row / column / how many rows / how many columns */\n#container div:nth-child(1) { grid-area: 1 / 1 / span 1 / span 2; }\n#container div:nth-child(2) { grid-area: 1 / 3 / span 2; }\n#container div:nth-child(5) { grid-area: 3 / 1 / span 1 / span 3; }\n/* 3 and 4 fill the two places that are left */\n\n@media (max-width: 599px) and (max-height: 499px) {\n  #container { display: flex; flex-direction: column-reverse; }\n  #container div { transition: 3s; }\n  #container div:nth-child(odd):hover { border-color: red; font-weight: bold; }\n}"
+     },
+     "tests": [
+      {
+       "name": "reverse rows, full width",
+       "code": "const b = $$(\"#container div\").map(d => box(d)); b.forEach((x, i) => { near(x.width, parseFloat(css(\"#container\", \"width\")), 1, \"width\"); if (i) assert(x.bottom < b[i - 1].top + 1, \"Div\" + (i + 1) + \" must be above Div\" + i); });",
+       "width": 550,
+       "height": 450
+      },
+      {
+       "name": "hover rule for the odd ones, 3 seconds",
+       "code": "eq(css(\"#container div\", \"transition-duration\"), \"3s\"); const m = \"(max-width: 599px)\"; eq(rule(\"#container div:nth-child(2n+1):hover\", \"border-top-color\", m), \"red\"); eq(rule(\"#container div:nth-child(2n+1):hover\", \"font-weight\", m), \"bold\");",
+       "width": 550,
+       "height": 450
+      },
+      {
+       "name": "both conditions are needed",
+       "code": "eq(css(\"#container\", \"display\"), \"grid\");",
+       "width": 550,
+       "height": 600
+      }
+     ],
+     "rubric": [
+      "3p: media query with both conditions",
+      "4p: rows in reverse order, full width",
+      "4p: hover on odd positions with a transition of 3 seconds"
+     ],
+     "refs": [
+      "c5 p10",
+      "c4 p33",
+      "c4 p10",
+      "c5 p34"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "P2. Digit keys",
+   "points": 25,
+   "parts": [
+    {
+     "id": "2",
+     "points": 25,
+     "q": "Create an HTML document without content (no other elements in the body). Write JavaScript code: after the page is loaded, every press of a digit key (0-9) creates a square div of 50px with a background colour chosen at random from an array of at least 5 colours, which contains the name of the pressed key. All div elements are placed in the same row.\nWhen a div is clicked, this div and all divs with the same content get the CSS class `click`, which gives them a green double border of 2px. At a click on the body (outside the divs), all divs that have the class `click` are deleted.",
+     "answer": "`/^[0-9]$/` accepts only one digit; a test like `e.key >= \"0\"` would also accept letters. `white-space: nowrap` keeps the inline-block divs in one row even when there are many.\nOne listener on the body is enough: `e.target` tells whether the click was on a div or outside, so `stopPropagation` is not needed. The body must be as high as the window (`min-height: 100vh`), otherwise there is little place to click outside.\nA double border needs at least 3px to show two lines; with the 2px from the task it looks like a solid one.",
+     "sol": "/* CSS */\nbody { margin: 0; min-height: 100vh; white-space: nowrap; }\n.digit { display: inline-block; vertical-align: top; width: 50px; height: 50px; box-sizing: border-box; }\n.click { border: 2px double green; }\n\n// JavaScript\nconst colours = [\"pink\", \"yellow\", \"lightblue\", \"orange\", \"lightgreen\"];\n\ndocument.addEventListener(\"keydown\", e => {\n  if (!/^[0-9]$/.test(e.key)) return;\n  const div = document.createElement(\"div\");\n  div.className = \"digit\";\n  div.textContent = e.key;\n  div.style.backgroundColor = colours[Math.floor(Math.random() * colours.length)];\n  document.body.append(div);\n});\n\ndocument.body.addEventListener(\"click\", e => {\n  if (e.target.matches(\".digit\")) {\n    for (const div of document.querySelectorAll(\".digit\")) {\n      if (div.textContent === e.target.textContent) div.classList.add(\"click\");\n    }\n  } else {\n    for (const div of document.querySelectorAll(\".click\")) div.remove();\n  }\n});",
+     "run": {
+      "css": "body { margin: 0; min-height: 100vh; white-space: nowrap; }\n.digit { display: inline-block; vertical-align: top; width: 50px; height: 50px; box-sizing: border-box; }\n.click { border: 2px double green; }",
+      "js": "const colours = [\"pink\", \"yellow\", \"lightblue\", \"orange\", \"lightgreen\"];\n\ndocument.addEventListener(\"keydown\", e => {\n  if (!/^[0-9]$/.test(e.key)) return;\n  const div = document.createElement(\"div\");\n  div.className = \"digit\";\n  div.textContent = e.key;\n  div.style.backgroundColor = colours[Math.floor(Math.random() * colours.length)];\n  document.body.append(div);\n});\n\ndocument.body.addEventListener(\"click\", e => {\n  if (e.target.matches(\".digit\")) {\n    for (const div of document.querySelectorAll(\".digit\")) {\n      if (div.textContent === e.target.textContent) div.classList.add(\"click\");\n    }\n  } else {\n    for (const div of document.querySelectorAll(\".click\")) div.remove();\n  }\n});"
+     },
+     "tests": [
+      {
+       "name": "only digits make a square with the digit",
+       "code": "[\"7\", \"a\", \"Enter\", \"0\", \"7\"].forEach(k => key(k)); eq($$(\".digit\").map(d => d.textContent), [\"7\", \"0\", \"7\"]); const b = box(\".digit\"); eq([b.width, b.height], [50, 50]); assert(colours.length >= 5, \"at least 5 colours\"); assert(colours.map(rgb).includes(css(\".digit\", \"background-color\")), \"colour not from the array\");"
+      },
+      {
+       "name": "30 squares stay in one row",
+       "code": "for (let i = 0; i < 30; i++) key(\"1\"); const b = $$(\".digit\").map(d => box(d).top); assert(b.every(y => Math.abs(y - b[0]) < 1), \"more than one row\");"
+      },
+      {
+       "name": "a click marks all with the same digit",
+       "code": "[\"7\", \"0\", \"7\"].forEach(k => key(k)); click(\".digit\"); eq($$(\".digit\").map(d => d.classList.contains(\"click\")), [true, false, true]); eq(css(\".click\", \"border-top\"), \"2px double \" + rgb(\"green\"));"
+      },
+      {
+       "name": "a click outside deletes the marked ones",
+       "code": "[\"7\", \"0\", \"7\"].forEach(k => key(k)); click(\".digit\"); click(document.body); eq($$(\".digit\").map(d => d.textContent), [\"0\"]);"
+      }
+     ],
+     "rubric": [
+      "6p: only digit keys create a div with the digit",
+      "5p: 50px square, random colour from an array",
+      "3p: all in the same row",
+      "6p: the class goes to all divs with the same content",
+      "5p: a click outside deletes the marked ones"
+     ],
+     "refs": [
+      "c8 p14",
+      "c8 p18",
+      "c7 p41",
+      "c3 p54"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "P3. A list that turns",
+   "points": 25,
+   "parts": [
+    {
+     "id": "3a",
+     "points": 15,
+     "q": "Suppose an HTML document has a checkbox with the label \"stop\", which is not checked, and an unordered list with 10 elements (with the texts \"element1\", ..., \"element10\"). Write JavaScript code: after the page is loaded, every 3 seconds the first element of the list is moved to the end of the list and becomes the last one. When the checkbox is checked, the moving stops.",
+     "answer": "`append` with an element that is already in the page moves it, it does not copy it. So one line is enough: `list.append(list.firstElementChild)`. Not `firstChild`: that may be the text (spaces and line breaks) between the tags.",
+     "sol": "<!-- HTML -->\n<label><input type=\"checkbox\" id=\"stop\"> stop</label>\n<ul>\n  <li>element1</li> <li>element2</li> <li>element3</li> <li>element4</li> <li>element5</li>\n  <li>element6</li> <li>element7</li> <li>element8</li> <li>element9</li> <li>element10</li>\n</ul>\n\n// JavaScript\nconst list = document.querySelector(\"ul\");\nconst stop = document.getElementById(\"stop\");\n\n// a) move the first element to the end\nconst timer = setInterval(move, 3000);\n\nfunction move() {\n  list.append(list.firstElementChild);\n}\n\nstop.addEventListener(\"change\", () => {\n  if (!stop.checked) return;\n  clearInterval(timer);\n  const order = [...list.children].map(li => li.textContent);\n  localStorage.setItem(\"order\", JSON.stringify(order));\n});",
+     "run": {
+      "html": "<label><input type=\"checkbox\" id=\"stop\"> stop</label>\n<ul>\n  <li>element1</li> <li>element2</li> <li>element3</li> <li>element4</li> <li>element5</li>\n  <li>element6</li> <li>element7</li> <li>element8</li> <li>element9</li> <li>element10</li>\n</ul>",
+      "js": "const list = document.querySelector(\"ul\");\nconst stop = document.getElementById(\"stop\");\n\n// b) put the saved order back\nconst saved = JSON.parse(localStorage.getItem(\"order\"));       // null at the first visit\nif (saved) {\n  [...list.children].forEach((li, i) => { li.textContent = saved[i]; });\n}\n\n// a) move the first element to the end\nconst timer = setInterval(move, 3000);\n\nfunction move() {\n  list.append(list.firstElementChild);\n}\n\nstop.addEventListener(\"change\", () => {\n  if (!stop.checked) return;\n  clearInterval(timer);\n  const order = [...list.children].map(li => li.textContent);\n  localStorage.setItem(\"order\", JSON.stringify(order));\n});"
+     },
+     "tests": [
+      {
+       "name": "a step moves the first element to the end",
+       "code": "move(); move(); const l = $$(\"li\").map(x => x.textContent); eq(l.length, 10); eq([l[0], l[8], l[9]], [\"element3\", \"element1\", \"element2\"]);"
+      },
+      {
+       "name": "it happens every 3 seconds",
+       "code": "eq($(\"li\").textContent, \"element1\"); await wait(3150); eq($(\"li\").textContent, \"element2\");"
+      },
+      {
+       "name": "the checkbox stops it",
+       "code": "check(\"#stop\"); await wait(3150); eq($(\"li\").textContent, \"element1\");"
+      }
+     ],
+     "rubric": [
+      "4p: an interval of 3 seconds",
+      "6p: the first element becomes the last",
+      "5p: the checkbox stops it"
+     ],
+     "refs": [
+      "c8 p30",
+      "c7 p27",
+      "c9 p24"
+     ]
+    },
+    {
+     "id": "3b",
+     "points": 10,
+     "q": "After the checkbox was checked, when the page is loaded again the elements of the list are in the order they had before the reload.",
+     "answer": "Save the texts as an array when the checkbox is checked. `localStorage` holds only strings, so `JSON.stringify` when saving and `JSON.parse` when reading. `JSON.parse(null)` is `null`, so the first visit gives no error.",
+     "sol": "// JavaScript, at the start of the file\nconst list = document.querySelector(\"ul\");\nconst stop = document.getElementById(\"stop\");\n\n// b) put the saved order back\nconst saved = JSON.parse(localStorage.getItem(\"order\"));       // null at the first visit\nif (saved) {\n  [...list.children].forEach((li, i) => { li.textContent = saved[i]; });\n}\n\n// and when the checkbox is checked\nconst order = [...list.children].map(li => li.textContent);\nlocalStorage.setItem(\"order\", JSON.stringify(order));",
+     "run": {
+      "html": "<label><input type=\"checkbox\" id=\"stop\"> stop</label>\n<ul>\n  <li>element1</li> <li>element2</li> <li>element3</li> <li>element4</li> <li>element5</li>\n  <li>element6</li> <li>element7</li> <li>element8</li> <li>element9</li> <li>element10</li>\n</ul>",
+      "js": "const list = document.querySelector(\"ul\");\nconst stop = document.getElementById(\"stop\");\n\n// b) put the saved order back\nconst saved = JSON.parse(localStorage.getItem(\"order\"));       // null at the first visit\nif (saved) {\n  [...list.children].forEach((li, i) => { li.textContent = saved[i]; });\n}\n\n// a) move the first element to the end\nconst timer = setInterval(move, 3000);\n\nfunction move() {\n  list.append(list.firstElementChild);\n}\n\nstop.addEventListener(\"change\", () => {\n  if (!stop.checked) return;\n  clearInterval(timer);\n  const order = [...list.children].map(li => li.textContent);\n  localStorage.setItem(\"order\", JSON.stringify(order));\n});"
+     },
+     "tests": [
+      {
+       "name": "the order is saved when the checkbox is checked",
+       "code": "move(); check(\"#stop\"); const o = JSON.parse(localStorage.getItem(\"order\")); eq(o.length, 10); eq([o[0], o[9]], [\"element2\", \"element1\"]);"
+      },
+      {
+       "name": "after a reload the order is the same",
+       "code": "eq($$(\"li\").map(x => x.textContent), [4, 5, 6, 7, 8, 9, 10, 1, 2, 3].map(n => \"element\" + n));",
+       "local": {
+        "order": "[\"element4\",\"element5\",\"element6\",\"element7\",\"element8\",\"element9\",\"element10\",\"element1\",\"element2\",\"element3\"]"
+       }
+      }
+     ],
+     "rubric": [
+      "5p: the order is saved (as JSON) in localStorage",
+      "5p: the order is put back when the page is loaded"
+     ],
+     "refs": [
+      "c9 p4",
+      "c10 p39"
+     ]
+    }
+   ]
+  }
+ ]
+}

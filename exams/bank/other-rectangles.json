@@ -1,0 +1,190 @@
+{
+ "id": "other-rectangles",
+ "title": "Older model: grid, rectangles, words",
+ "kind": "other",
+ "focus": "By other lecturers of the same course: an exam model with four problems. Its last problem needs a Node server, which is not part of this year's course, so it is left out. The original gives no marks per task and no time, so ours are a guess.",
+ "minutes": 70,
+ "total": 75,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "P1. HTML/CSS: styling, layout, media query",
+   "points": 25,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 15,
+     "q": "Create a div with the class `container` (write a CSS rule for this class so that the height is half of the height of the screen, the width is 250px and the border is blue and dotted) that contains 5 more divs. With the CSS grid technique, show the divs as in the picture. Write a CSS rule so that the divs inside an element with the class `container` have a black double border of 8px and the font size 15px.",
+     "img": "exams/img/other-rectangles-layout.png",
+     "alt": "Three columns. Box 2 is at the top of the middle column, box 3 in its middle, box 4 at its bottom. Box 1 is left of box 3. Box 5 fills the whole right column.",
+     "note": "The original picture is lost. This one is drawn again from two students' solutions that agree with each other.",
+     "answer": "Half of the height of the window is `50vh`; `50%` would be half of the parent, whose height is not known. The picture has 3 columns and 3 rows. Box 5 covers all three rows of the last column, two places in the first column stay empty. The width of the border is not given, so any width is fine.",
+     "sol": "<!-- HTML -->\n<div class=\"container\">\n  <div>1</div>\n  <div>2</div>\n  <div>3</div>\n  <div>4</div>\n  <div>5</div>\n</div>\n\n/* CSS */\n.container {\n  width: 250px;\n  height: 50vh;\n  border: 3px dotted blue;\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  grid-template-rows: repeat(3, 1fr);\n}\n.container div {\n  border: 8px double black;\n  font-size: 15px;\n}\n/* row / column / how many rows */\n.container div:nth-child(1) { grid-area: 2 / 1; }\n.container div:nth-child(2) { grid-area: 1 / 2; }\n.container div:nth-child(3) { grid-area: 2 / 2; }\n.container div:nth-child(4) { grid-area: 3 / 2; }\n.container div:nth-child(5) { grid-area: 1 / 3 / span 3; }",
+     "run": {
+      "html": "<div class=\"container\">\n  <div>1</div>\n  <div>2</div>\n  <div>3</div>\n  <div>4</div>\n  <div>5</div>\n</div>",
+      "css": ".container {\n  width: 250px;\n  height: 50vh;\n  border: 3px dotted blue;\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  grid-template-rows: repeat(3, 1fr);\n}\n.container div {\n  border: 8px double black;\n  font-size: 15px;\n}\n/* row / column / how many rows */\n.container div:nth-child(1) { grid-area: 2 / 1; }\n.container div:nth-child(2) { grid-area: 1 / 2; }\n.container div:nth-child(3) { grid-area: 2 / 2; }\n.container div:nth-child(4) { grid-area: 3 / 2; }\n.container div:nth-child(5) { grid-area: 1 / 3 / span 3; }\n\n@media (max-width: 599px) and (max-height: 499px) {\n  .container { display: block; }\n  .container div { transition: font-size 3s; }\n  .container div:hover { font-size: 30px; }\n}"
+     },
+     "tests": [
+      {
+       "name": "the container",
+       "code": "near(parseFloat(css(\".container\", \"height\")), innerHeight / 2, 1, \"height\"); eq(css(\".container\", \"width\"), \"250px\"); eq(css(\".container\", \"border-top-style\"), \"dotted\"); eq(css(\".container\", \"border-top-color\"), rgb(\"blue\"));"
+      },
+      {
+       "name": "the places of the boxes",
+       "code": "const [a, b, c, d, e] = $$(\".container div\").map(x => box(x)); near(b.left, c.left, 1, \"2 above 3\"); near(d.left, c.left, 1, \"4 under 3\"); assert(b.bottom <= c.top + 1 && c.bottom <= d.top + 1, \"order 2, 3, 4\"); near(a.top, c.top, 1, \"1 and 3 in one row\"); near(a.right, c.left, 1, \"1 left of 3\"); near(e.top, b.top, 1, \"5 starts with 2\"); near(e.bottom, d.bottom, 1, \"5 ends with 4\"); near(e.left, c.right, 1, \"5 is right of 3\");"
+      },
+      {
+       "name": "border and font",
+       "code": "$$(\".container div\").forEach(d => { eq(css(d, \"border-top\"), \"8px double \" + rgb(\"black\")); eq(css(d, \"font-size\"), \"15px\"); });"
+      }
+     ],
+     "rubric": [
+      "4p: size and border of the container",
+      "8p: the grid with every box in its place",
+      "3p: double border and font size"
+     ],
+     "refs": [
+      "c4 p51",
+      "c4 p57",
+      "c5 p14",
+      "c3 p37"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 10,
+     "q": "Write a media query for a window narrower than 600px and lower than 500px with these effects:\n1. the divs are no longer shown in the grid but in the default format, one under the other, over the whole width of the container\n2. when the cursor is over any of them, its font size grows gradually (in 3 seconds) to 30px.",
+     "answer": "Two conditions that must both hold are joined with `and`. `max-width: 600px` includes 600 itself; \"narrower than 600px\" is strictly 599px, but both are normally accepted. The transition is on the div, the new size on `:hover`.",
+     "sol": "/* CSS */\n@media (max-width: 599px) and (max-height: 499px) {\n  .container { display: block; }\n  .container div { transition: font-size 3s; }\n  .container div:hover { font-size: 30px; }\n}",
+     "run": {
+      "html": "<div class=\"container\">\n  <div>1</div>\n  <div>2</div>\n  <div>3</div>\n  <div>4</div>\n  <div>5</div>\n</div>",
+      "css": ".container {\n  width: 250px;\n  height: 50vh;\n  border: 3px dotted blue;\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  grid-template-rows: repeat(3, 1fr);\n}\n.container div {\n  border: 8px double black;\n  font-size: 15px;\n}\n/* row / column / how many rows */\n.container div:nth-child(1) { grid-area: 2 / 1; }\n.container div:nth-child(2) { grid-area: 1 / 2; }\n.container div:nth-child(3) { grid-area: 2 / 2; }\n.container div:nth-child(4) { grid-area: 3 / 2; }\n.container div:nth-child(5) { grid-area: 1 / 3 / span 3; }\n\n@media (max-width: 599px) and (max-height: 499px) {\n  .container { display: block; }\n  .container div { transition: font-size 3s; }\n  .container div:hover { font-size: 30px; }\n}"
+     },
+     "tests": [
+      {
+       "name": "stacked in a small window",
+       "code": "eq(css(\".container\", \"display\"), \"block\"); const b = $$(\".container div\").map(d => box(d)); b.forEach((x, i) => { near(x.width, 250, 1, \"width\"); if (i) near(x.top, b[i - 1].bottom, 1, \"one under the other\"); }); eq(css(\".container div\", \"transition-duration\"), \"3s\");",
+       "width": 500,
+       "height": 400
+      },
+      {
+       "name": "the hover rule is only in the media query",
+       "code": "eq(rule(\".container div:hover\", \"font-size\", \"(max-width: 599px)\"), \"30px\"); eq(rule(\".container div:hover\", \"font-size\"), null);"
+      },
+      {
+       "name": "both conditions are needed",
+       "code": "eq(css(\".container\", \"display\"), \"grid\");",
+       "width": 500,
+       "height": 600
+      }
+     ],
+     "rubric": [
+      "4p: media query with both conditions",
+      "3p: the grid is switched off",
+      "3p: hover with font-size 30px in 3 seconds"
+     ],
+     "refs": [
+      "c5 p10",
+      "c5 p11",
+      "c5 p34"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "P2. A dynamic collection and stopPropagation",
+   "points": 25,
+   "parts": [
+    {
+     "id": "2",
+     "points": 25,
+     "q": "When the page is loaded, 10 divs are created that get the style of a CSS class `rectangle`. The class `rectangle` gives the divs a border, a width and a height, a background colour, and places them in the same row with a distance of 10px between them.\nAt every click on any div with the class `rectangle`, it grows in height (downwards) by 10px. If the click is in the window outside the divs, all divs go back to the initial size. The click on a div must not start the action of the click outside the divs.",
+     "answer": "`inline-block` puts the divs in one row. They stand on the text line, so they would grow upwards: `vertical-align: top` makes them grow downwards. Adding them with JavaScript puts no spaces between them, so the distance is exactly the margin.\nA click on a div bubbles up to the document, which would reset the height at once: `stopPropagation()` prevents this. `clientHeight` is a number without the border; `style.height` is empty at the beginning because the height comes from CSS. Setting it to `\"\"` gives back the size from CSS.",
+     "sol": "/* CSS */\nbody { height: 100vh; margin: 0; }\n.rectangle {\n  display: inline-block;\n  vertical-align: top;                 /* grow downwards, not upwards */\n  width: 50px;\n  height: 80px;\n  margin-right: 10px;\n  border: 1px solid black;\n  background: lightblue;\n}\n\n// JavaScript\nfor (let i = 0; i < 10; i++) {\n  const div = document.createElement(\"div\");\n  div.className = \"rectangle\";\n  document.body.append(div);\n}\nconst rectangles = document.querySelectorAll(\".rectangle\");\n\nfor (const div of rectangles) {\n  div.addEventListener(\"click\", e => {\n    e.stopPropagation();\n    div.style.height = div.clientHeight + 10 + \"px\";\n  });\n}\ndocument.addEventListener(\"click\", () => {\n  for (const div of rectangles) div.style.height = \"\";      // the height from CSS\n});",
+     "run": {
+      "css": "body { height: 100vh; margin: 0; }\n.rectangle {\n  display: inline-block;\n  vertical-align: top;                 /* grow downwards, not upwards */\n  width: 50px;\n  height: 80px;\n  margin-right: 10px;\n  border: 1px solid black;\n  background: lightblue;\n}",
+      "js": "for (let i = 0; i < 10; i++) {\n  const div = document.createElement(\"div\");\n  div.className = \"rectangle\";\n  document.body.append(div);\n}\nconst rectangles = document.querySelectorAll(\".rectangle\");\n\nfor (const div of rectangles) {\n  div.addEventListener(\"click\", e => {\n    e.stopPropagation();\n    div.style.height = div.clientHeight + 10 + \"px\";\n  });\n}\ndocument.addEventListener(\"click\", () => {\n  for (const div of rectangles) div.style.height = \"\";      // the height from CSS\n});"
+     },
+     "tests": [
+      {
+       "name": "10 divs in one row, 10px apart",
+       "code": "const b = $$(\".rectangle\").map(d => box(d)); eq(b.length, 10); b.forEach((x, i) => { if (i) { near(x.top, b[0].top, 1, \"same row\"); near(x.left - b[i - 1].right, 10, 1, \"distance\"); } });"
+      },
+      {
+       "name": "a click makes only this div 10px higher, downwards",
+       "code": "const [a, c] = $$(\".rectangle\"), h = box(a).height, y = box(a).top; click(a); near(box(a).height, h + 10, 0.5, \"height after one click\"); click(a); near(box(a).height, h + 20, 0.5, \"height after two clicks\"); near(box(a).top, y, 0.5, \"it must grow downwards\"); near(box(c).height, h, 0.5, \"the neighbour\");"
+      },
+      {
+       "name": "a click outside resets all",
+       "code": "const [a, c] = $$(\".rectangle\"), h = box(a).height; click(a); click(c); click(document.body); near(box(a).height, h, 0.5, \"first\"); near(box(c).height, h, 0.5, \"second\");"
+      }
+     ],
+     "rubric": [
+      "7p: 10 divs created with the class, in one row with 10px between them",
+      "8p: a click makes the div 10px higher, downwards",
+      "5p: a click outside resets all",
+      "5p: stopPropagation"
+     ],
+     "refs": [
+      "c8 p24",
+      "c7 p31",
+      "c3 p54",
+      "c7 p37"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "P3. Inputs, localStorage, timers, keyboard",
+   "points": 25,
+   "parts": [
+    {
+     "id": "3",
+     "points": 25,
+     "q": "Suppose the HTML document has a text input with the id `number` and 10 paragraphs whose contents are words separated by spaces (for example `<p>exam in web technologies</p>`). An integer is written in the text input (no validation, suppose it is correct). At the first press of the key `s`, the number is taken from the text input and, second by second, one paragraph that has strictly more words than the number in the input is deleted.\nAfter all paragraphs that satisfy the condition are deleted, the number of deleted paragraphs is saved in `localStorage`, and at the next load of the page it is the default value of the text input.",
+     "answer": "Words: `trim().split(/\\s+/).length`. First choose the paragraphs with `filter`, then delete the first of them at each step of an interval; `shift()` takes it out of the array. When the array is empty: stop the interval and save the total, which was remembered before.\nIf the user is still in the input when pressing `s`, the letter would be written there; `preventDefault()` avoids it. `?? \"\"` gives an empty input at the first visit instead of the text \"null\".",
+     "sol": "<!-- HTML -->\n<input type=\"text\" id=\"number\">\n<p>exam in web technologies</p>\n<p>one</p>\n<p>two words</p>\n<p>here are three</p>\n<p>this one has five words</p>\n<p>short</p>\n<p>a paragraph with exactly six words</p>\n<p>the end is near</p>\n<p>almost done</p>\n<p>last paragraph of the page</p>\n\n// JavaScript\nconst input = document.getElementById(\"number\");\ninput.value = localStorage.getItem(\"deleted\") ?? \"\";\nlet started = false;\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key !== \"s\" || started) return;\n  started = true;\n  e.preventDefault();                          // no letter s in the input\n  const limit = Number(input.value);\n  const long = [...document.querySelectorAll(\"p\")]\n    .filter(p => p.textContent.trim().split(/\\s+/).length > limit);\n  const total = long.length;\n\n  const timer = setInterval(() => {\n    if (long.length > 0) long.shift().remove();\n    if (long.length === 0) {\n      clearInterval(timer);\n      localStorage.setItem(\"deleted\", total);\n    }\n  }, 1000);\n});",
+     "run": {
+      "html": "<input type=\"text\" id=\"number\">\n<p>exam in web technologies</p>\n<p>one</p>\n<p>two words</p>\n<p>here are three</p>\n<p>this one has five words</p>\n<p>short</p>\n<p>a paragraph with exactly six words</p>\n<p>the end is near</p>\n<p>almost done</p>\n<p>last paragraph of the page</p>",
+      "js": "const input = document.getElementById(\"number\");\ninput.value = localStorage.getItem(\"deleted\") ?? \"\";\nlet started = false;\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key !== \"s\" || started) return;\n  started = true;\n  e.preventDefault();                          // no letter s in the input\n  const limit = Number(input.value);\n  const long = [...document.querySelectorAll(\"p\")]\n    .filter(p => p.textContent.trim().split(/\\s+/).length > limit);\n  const total = long.length;\n\n  const timer = setInterval(() => {\n    if (long.length > 0) long.shift().remove();\n    if (long.length === 0) {\n      clearInterval(timer);\n      localStorage.setItem(\"deleted\", total);\n    }\n  }, 1000);\n});"
+     },
+     "tests": [
+      {
+       "name": "one long paragraph disappears every second",
+       "code": "const real = window.setTimeout.bind(window), realI = window.setInterval.bind(window), delays = []; window.setTimeout = (f, ms = 0, ...a) => { delays.push(ms); return real(f, ms / 20, ...a); }; window.setInterval = (f, ms = 0, ...a) => { delays.push(ms); return realI(f, ms / 20, ...a); }; const sleep = ms => new Promise(r => real(r, ms));\ntype(\"#number\", \"4\"); key(\"s\"); eq(delays, [1000]); eq($$(\"p\").length, 10); await sleep(75); eq($$(\"p\").length, 9); await sleep(300); eq($$(\"p\").length, 7); assert($$(\"p\").every(p => p.textContent.trim().split(/\\s+/).length <= 4), \"a long one is left\"); eq(localStorage.getItem(\"deleted\"), \"3\");"
+      },
+      {
+       "name": "only the first s counts",
+       "code": "const real = window.setTimeout.bind(window), realI = window.setInterval.bind(window), delays = []; window.setTimeout = (f, ms = 0, ...a) => { delays.push(ms); return real(f, ms / 20, ...a); }; window.setInterval = (f, ms = 0, ...a) => { delays.push(ms); return realI(f, ms / 20, ...a); }; const sleep = ms => new Promise(r => real(r, ms));\ntype(\"#number\", \"0\"); key(\"s\"); key(\"s\"); eq(delays.length, 1);"
+      },
+      {
+       "name": "nothing to delete: 0 is saved",
+       "code": "const real = window.setTimeout.bind(window), realI = window.setInterval.bind(window), delays = []; window.setTimeout = (f, ms = 0, ...a) => { delays.push(ms); return real(f, ms / 20, ...a); }; window.setInterval = (f, ms = 0, ...a) => { delays.push(ms); return realI(f, ms / 20, ...a); }; const sleep = ms => new Promise(r => real(r, ms));\ntype(\"#number\", \"9\"); key(\"s\"); await sleep(120); eq($$(\"p\").length, 10); eq(localStorage.getItem(\"deleted\"), \"0\");"
+      },
+      {
+       "name": "the saved number is the default value",
+       "code": "eq($(\"#number\").value, \"3\");",
+       "local": {
+        "deleted": "3"
+       }
+      }
+     ],
+     "rubric": [
+      "5p: the first press of s takes the number from the input",
+      "7p: the words are counted and the long paragraphs found",
+      "7p: one is deleted every second, then the timer stops",
+      "6p: the number is saved and is the default value after a reload"
+     ],
+     "refs": [
+      "c8 p30",
+      "c6 p51",
+      "c6 p61",
+      "c9 p4"
+     ]
+    }
+   ]
+  }
+ ]
+}

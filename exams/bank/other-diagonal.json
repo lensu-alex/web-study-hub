@@ -1,0 +1,236 @@
+{
+ "id": "other-diagonal",
+ "title": "Older exam: squares on the diagonal",
+ "kind": "other",
+ "focus": "By other lecturers of the same course, variant 2 of the same older paper as \"N x N cells\" (about 2019-2020). The page is empty at the start. The original gives no marks per task and no time, so ours are a guess.",
+ "minutes": 90,
+ "total": 80,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "CSS",
+   "points": 25,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 12,
+     "q": "Consider an HTML document without content. Write CSS code so that, when the page is wider than 800px:\n- the div with the id `parent` is centred horizontally in the page, has the height and width 600px, a green background and a black border of 2px\n- the class `square` has in turn a yellow and an orange background (the first element yellow, the next orange, and so on) and a blue border of 1px\n- the class `selected` has a red outline of 3px.",
+     "answer": "Horizontal centring of a block with a known width: `margin: 0 auto`. In turn: `:nth-child(even)`. An outline is drawn outside the border and takes no space, so nothing moves when the class is added.\nThe position of the squares (task 2b) is written here with two custom properties, `--n` and `--i`, that JavaScript sets.",
+     "sol": "/* CSS */\n#parent {\n  position: relative;\n  width: 600px;\n  height: 600px;\n  margin: 0 auto;\n  background: green;\n  border: 2px solid black;\n}\n.square {\n  position: absolute;\n  box-sizing: border-box;\n  width: calc(600px / var(--n));\n  height: calc(600px / var(--n));\n  left: calc(600px / var(--n) * var(--i));\n  top: calc(600px / var(--n) * var(--i));\n  background: yellow;\n  border: 1px solid blue;\n}\n.square:nth-child(even) { background: orange; }\n.selected { outline: 3px solid red; }",
+     "run": {
+      "css": "#parent {\n  position: relative;\n  width: 600px;\n  height: 600px;\n  margin: 0 auto;\n  background: green;\n  border: 2px solid black;\n}\n.square {\n  position: absolute;\n  box-sizing: border-box;\n  width: calc(600px / var(--n));\n  height: calc(600px / var(--n));\n  left: calc(600px / var(--n) * var(--i));\n  top: calc(600px / var(--n) * var(--i));\n  background: yellow;\n  border: 1px solid blue;\n}\n.square:nth-child(even) { background: orange; }\n.selected { outline: 3px solid red; }\n\n@media (max-width: 800px) {\n  #parent { width: 50%; height: auto; }\n  .square { position: static; width: auto; height: auto; }\n  body { animation: colours 1s infinite alternate; }\n}\n@keyframes colours {\n  from { background: white; }\n  to   { background: pink; }\n}",
+      "js": "const select = document.createElement(\"select\");\nfor (let i = 4; i <= 10; i += 2) {\n  const option = document.createElement(\"option\");\n  option.value = i;\n  option.textContent = i;\n  select.append(option);\n}\nselect.value = localStorage.getItem(\"N\") || 10;\ndocument.body.append(select);\n\nselect.addEventListener(\"change\", () => {\n  const N = Number(select.value);\n  localStorage.setItem(\"N\", N);\n  select.remove();\n\n  const parent = document.createElement(\"div\");\n  parent.id = \"parent\";\n  document.body.append(parent);\n  setTimeout(() => makeSquares(parent, N), 1500);\n});\n\nfunction makeSquares(parent, N) {\n  parent.style.setProperty(\"--n\", N);\n  for (let i = 0; i < N; i++) {\n    const square = document.createElement(\"div\");\n    square.className = \"square\";\n    square.textContent = i;\n    square.style.setProperty(\"--i\", i);\n    addHover(square);\n    parent.append(square);\n  }\n}\n\nfunction addHover(square) {\n  square.addEventListener(\"mouseenter\", () => {\n    const n = () => Math.floor(Math.random() * 256);\n    square.style.backgroundColor = \"rgb(\" + n() + \", \" + n() + \", \" + n() + \")\";\n    square.classList.add(\"selected\");\n  });\n  square.addEventListener(\"mouseleave\", () => {\n    square.style.backgroundColor = \"\";         // the colour from CSS is back\n    square.classList.remove(\"selected\");\n  });\n}\n\nconst letters = [];\nlet stopped = false;\n\ndocument.addEventListener(\"keydown\", e => {\n  if (stopped) return;\n  if (/^[a-z]$/i.test(e.key)) {\n    const span = document.createElement(\"span\");\n    span.textContent = e.key;\n    document.body.append(span);\n    letters.push(span);\n  } else if (/^[0-9]$/.test(e.key)) {\n    stopped = true;\n    const timer = setInterval(() => {\n      if (letters.length > 0) letters.shift().remove();\n      if (letters.length === 0) clearInterval(timer);\n    }, 1000);\n  }\n});"
+     },
+     "tests": [
+      {
+       "name": "the parent is centred",
+       "code": "type(\"select\", \"4\"); const b = box(\"#parent\"); near(b.left, document.documentElement.clientWidth - b.right, 1, \"left and right space\"); eq(css(\"#parent\", \"width\"), \"600px\"); eq(css(\"#parent\", \"height\"), \"600px\"); eq(css(\"#parent\", \"background-color\"), rgb(\"green\")); eq(css(\"#parent\", \"border-top\"), \"2px solid \" + rgb(\"black\"));",
+       "width": 1000
+      },
+      {
+       "name": "squares and selected",
+       "code": "type(\"select\", \"4\"); makeSquares($(\"#parent\"), 4); const s = $$(\".square\"); eq(s.map(x => css(x, \"background-color\")), [\"yellow\", \"orange\", \"yellow\", \"orange\"].map(rgb)); eq(css(s[0], \"border-top\"), \"1px solid \" + rgb(\"blue\")); s[0].classList.add(\"selected\"); eq([css(s[0], \"outline-width\"), css(s[0], \"outline-style\"), css(s[0], \"outline-color\")], [\"3px\", \"solid\", rgb(\"red\")]);",
+       "width": 1000
+      }
+     ],
+     "rubric": [
+      "5p: parent with size, colours and centred",
+      "5p: yellow and orange in turn, blue border",
+      "2p: outline for selected"
+     ],
+     "refs": [
+      "c5 p20",
+      "c4 p10",
+      "c4 p16"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 13,
+     "q": "When the page is narrower than 800px:\n- the div with the id `parent` is half as wide as the page and the elements of the class `square` are placed in one column, one under the other, over the whole width of the parent\n- the background colour of the page changes slowly, in one second, from white to pink and back, repeating forever.",
+     "answer": "`position: static` brings the squares back into the normal flow, where blocks are stacked and full width. A change that repeats by itself is an animation, not a transition. `alternate` plays it once forward and once backward, so the way back is slow too; without it the colour would jump from pink to white.",
+     "sol": "/* CSS */\n@media (max-width: 800px) {\n  #parent { width: 50%; height: auto; }\n  .square { position: static; width: auto; height: auto; }\n  body { animation: colours 1s infinite alternate; }\n}\n@keyframes colours {\n  from { background: white; }\n  to   { background: pink; }\n}",
+     "run": {
+      "css": "#parent {\n  position: relative;\n  width: 600px;\n  height: 600px;\n  margin: 0 auto;\n  background: green;\n  border: 2px solid black;\n}\n.square {\n  position: absolute;\n  box-sizing: border-box;\n  width: calc(600px / var(--n));\n  height: calc(600px / var(--n));\n  left: calc(600px / var(--n) * var(--i));\n  top: calc(600px / var(--n) * var(--i));\n  background: yellow;\n  border: 1px solid blue;\n}\n.square:nth-child(even) { background: orange; }\n.selected { outline: 3px solid red; }\n\n@media (max-width: 800px) {\n  #parent { width: 50%; height: auto; }\n  .square { position: static; width: auto; height: auto; }\n  body { animation: colours 1s infinite alternate; }\n}\n@keyframes colours {\n  from { background: white; }\n  to   { background: pink; }\n}",
+      "js": "const select = document.createElement(\"select\");\nfor (let i = 4; i <= 10; i += 2) {\n  const option = document.createElement(\"option\");\n  option.value = i;\n  option.textContent = i;\n  select.append(option);\n}\nselect.value = localStorage.getItem(\"N\") || 10;\ndocument.body.append(select);\n\nselect.addEventListener(\"change\", () => {\n  const N = Number(select.value);\n  localStorage.setItem(\"N\", N);\n  select.remove();\n\n  const parent = document.createElement(\"div\");\n  parent.id = \"parent\";\n  document.body.append(parent);\n  setTimeout(() => makeSquares(parent, N), 1500);\n});\n\nfunction makeSquares(parent, N) {\n  parent.style.setProperty(\"--n\", N);\n  for (let i = 0; i < N; i++) {\n    const square = document.createElement(\"div\");\n    square.className = \"square\";\n    square.textContent = i;\n    square.style.setProperty(\"--i\", i);\n    addHover(square);\n    parent.append(square);\n  }\n}\n\nfunction addHover(square) {\n  square.addEventListener(\"mouseenter\", () => {\n    const n = () => Math.floor(Math.random() * 256);\n    square.style.backgroundColor = \"rgb(\" + n() + \", \" + n() + \", \" + n() + \")\";\n    square.classList.add(\"selected\");\n  });\n  square.addEventListener(\"mouseleave\", () => {\n    square.style.backgroundColor = \"\";         // the colour from CSS is back\n    square.classList.remove(\"selected\");\n  });\n}\n\nconst letters = [];\nlet stopped = false;\n\ndocument.addEventListener(\"keydown\", e => {\n  if (stopped) return;\n  if (/^[a-z]$/i.test(e.key)) {\n    const span = document.createElement(\"span\");\n    span.textContent = e.key;\n    document.body.append(span);\n    letters.push(span);\n  } else if (/^[0-9]$/.test(e.key)) {\n    stopped = true;\n    const timer = setInterval(() => {\n      if (letters.length > 0) letters.shift().remove();\n      if (letters.length === 0) clearInterval(timer);\n    }, 1000);\n  }\n});"
+     },
+     "tests": [
+      {
+       "name": "half width, squares stacked",
+       "code": "type(\"select\", \"4\"); makeSquares($(\"#parent\"), 4); near(parseFloat(css(\"#parent\", \"width\")), document.body.clientWidth / 2, 3, \"width of the parent\"); const s = $$(\".square\").map(x => box(x)); s.forEach((b, i) => { near(b.width, parseFloat(css(\"#parent\", \"width\")), 1, \"width of a square\"); if (i) near(b.top, s[i - 1].bottom, 1, \"one under the other\"); });",
+       "width": 600
+      },
+      {
+       "name": "the endless animation",
+       "code": "eq(css(document.body, \"animation-duration\"), \"1s\"); eq(css(document.body, \"animation-iteration-count\"), \"infinite\"); eq(css(document.body, \"animation-direction\"), \"alternate\");",
+       "width": 600
+      },
+      {
+       "name": "no animation on a wide page",
+       "code": "eq(css(document.body, \"animation-name\"), \"none\");",
+       "width": 1000
+      }
+     ],
+     "rubric": [
+      "2p: media query for the narrow page",
+      "5p: half width, squares stacked and full width",
+      "6p: endless animation white, pink and back"
+     ],
+     "refs": [
+      "c5 p10",
+      "c5 p37",
+      "c5 p38",
+      "c4 p20"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "JavaScript",
+   "points": 55,
+   "parts": [
+    {
+     "id": "2a",
+     "points": 15,
+     "q": "When the page is loaded, a select element is created dynamically with the even numbers from 4 to 10 as options; at first the last value is selected. When an option N is selected, a div with the id `parent` is created dynamically at the end of the document and the select element is deleted from the DOM tree. The value of N is kept in `localStorage`, and when the page is loaded again it is the value selected by default in the select.",
+     "answer": "A loop with step 2 makes the options. `select.value = ...` selects the option with this value: the saved one, or 10. The event is `change`. It does not fire when the user picks the option that is already selected; the task does not speak about this case.",
+     "sol": "// JavaScript\nconst select = document.createElement(\"select\");\nfor (let i = 4; i <= 10; i += 2) {\n  const option = document.createElement(\"option\");\n  option.value = i;\n  option.textContent = i;\n  select.append(option);\n}\nselect.value = localStorage.getItem(\"N\") || 10;\ndocument.body.append(select);\n\nselect.addEventListener(\"change\", () => {\n  const N = Number(select.value);\n  localStorage.setItem(\"N\", N);\n  select.remove();\n\n  const parent = document.createElement(\"div\");\n  parent.id = \"parent\";\n  document.body.append(parent);\n  setTimeout(() => makeSquares(parent, N), 1500);\n});",
+     "run": {
+      "css": "#parent {\n  position: relative;\n  width: 600px;\n  height: 600px;\n  margin: 0 auto;\n  background: green;\n  border: 2px solid black;\n}\n.square {\n  position: absolute;\n  box-sizing: border-box;\n  width: calc(600px / var(--n));\n  height: calc(600px / var(--n));\n  left: calc(600px / var(--n) * var(--i));\n  top: calc(600px / var(--n) * var(--i));\n  background: yellow;\n  border: 1px solid blue;\n}\n.square:nth-child(even) { background: orange; }\n.selected { outline: 3px solid red; }\n\n@media (max-width: 800px) {\n  #parent { width: 50%; height: auto; }\n  .square { position: static; width: auto; height: auto; }\n  body { animation: colours 1s infinite alternate; }\n}\n@keyframes colours {\n  from { background: white; }\n  to   { background: pink; }\n}",
+      "js": "const select = document.createElement(\"select\");\nfor (let i = 4; i <= 10; i += 2) {\n  const option = document.createElement(\"option\");\n  option.value = i;\n  option.textContent = i;\n  select.append(option);\n}\nselect.value = localStorage.getItem(\"N\") || 10;\ndocument.body.append(select);\n\nselect.addEventListener(\"change\", () => {\n  const N = Number(select.value);\n  localStorage.setItem(\"N\", N);\n  select.remove();\n\n  const parent = document.createElement(\"div\");\n  parent.id = \"parent\";\n  document.body.append(parent);\n  setTimeout(() => makeSquares(parent, N), 1500);\n});\n\nfunction makeSquares(parent, N) {\n  parent.style.setProperty(\"--n\", N);\n  for (let i = 0; i < N; i++) {\n    const square = document.createElement(\"div\");\n    square.className = \"square\";\n    square.textContent = i;\n    square.style.setProperty(\"--i\", i);\n    addHover(square);\n    parent.append(square);\n  }\n}\n\nfunction addHover(square) {\n  square.addEventListener(\"mouseenter\", () => {\n    const n = () => Math.floor(Math.random() * 256);\n    square.style.backgroundColor = \"rgb(\" + n() + \", \" + n() + \", \" + n() + \")\";\n    square.classList.add(\"selected\");\n  });\n  square.addEventListener(\"mouseleave\", () => {\n    square.style.backgroundColor = \"\";         // the colour from CSS is back\n    square.classList.remove(\"selected\");\n  });\n}\n\nconst letters = [];\nlet stopped = false;\n\ndocument.addEventListener(\"keydown\", e => {\n  if (stopped) return;\n  if (/^[a-z]$/i.test(e.key)) {\n    const span = document.createElement(\"span\");\n    span.textContent = e.key;\n    document.body.append(span);\n    letters.push(span);\n  } else if (/^[0-9]$/.test(e.key)) {\n    stopped = true;\n    const timer = setInterval(() => {\n      if (letters.length > 0) letters.shift().remove();\n      if (letters.length === 0) clearInterval(timer);\n    }, 1000);\n  }\n});"
+     },
+     "tests": [
+      {
+       "name": "the options, the last one selected",
+       "code": "eq($$(\"option\").map(o => o.value), [\"4\", \"6\", \"8\", \"10\"]); eq($(\"select\").value, \"10\");"
+      },
+      {
+       "name": "a choice makes the parent and removes the select",
+       "code": "eq($$(\"#parent\").length, 0); type(\"select\", \"6\"); eq($$(\"select\").length, 0); eq(document.body.lastElementChild.id, \"parent\"); eq(localStorage.getItem(\"N\"), \"6\");"
+      },
+      {
+       "name": "after a reload N is selected",
+       "code": "eq($(\"select\").value, \"8\");",
+       "local": {
+        "N": "8"
+       }
+      }
+     ],
+     "rubric": [
+      "5p: select with the options 4, 6, 8, 10, the last one selected",
+      "5p: change creates the parent and removes the select",
+      "5p: N saved and used at the next load"
+     ],
+     "refs": [
+      "c9 p28",
+      "c9 p43",
+      "c9 p4",
+      "c7 p31"
+     ]
+    },
+    {
+     "id": "2b",
+     "points": 15,
+     "q": "1.5 seconds after the div is created, N identical child divs with the class `square` are made inside it, each with the width equal to the height. Every child div contains a number from 0 to N-1, its index, and the child divs must be placed on the diagonal, from the top left corner of the div `parent` to the bottom right corner (their corners touch).",
+     "answer": "The side is 600 / N, and square i starts at i times the side, both from the left and from the top. For this the squares are `position: absolute` and the parent `position: relative`; without it the squares would be placed relative to the page.",
+     "sol": "// JavaScript\nfunction makeSquares(parent, N) {\n  parent.style.setProperty(\"--n\", N);\n  for (let i = 0; i < N; i++) {\n    const square = document.createElement(\"div\");\n    square.className = \"square\";\n    square.textContent = i;\n    square.style.setProperty(\"--i\", i);\n    addHover(square);\n    parent.append(square);\n  }\n}\n\n/* the part of .square that uses --n and --i */\n.square {\n  position: absolute;\n  width: calc(600px / var(--n));\n  height: calc(600px / var(--n));\n  left: calc(600px / var(--n) * var(--i));\n  top: calc(600px / var(--n) * var(--i));\n}",
+     "run": {
+      "css": "#parent {\n  position: relative;\n  width: 600px;\n  height: 600px;\n  margin: 0 auto;\n  background: green;\n  border: 2px solid black;\n}\n.square {\n  position: absolute;\n  box-sizing: border-box;\n  width: calc(600px / var(--n));\n  height: calc(600px / var(--n));\n  left: calc(600px / var(--n) * var(--i));\n  top: calc(600px / var(--n) * var(--i));\n  background: yellow;\n  border: 1px solid blue;\n}\n.square:nth-child(even) { background: orange; }\n.selected { outline: 3px solid red; }\n\n@media (max-width: 800px) {\n  #parent { width: 50%; height: auto; }\n  .square { position: static; width: auto; height: auto; }\n  body { animation: colours 1s infinite alternate; }\n}\n@keyframes colours {\n  from { background: white; }\n  to   { background: pink; }\n}",
+      "js": "const select = document.createElement(\"select\");\nfor (let i = 4; i <= 10; i += 2) {\n  const option = document.createElement(\"option\");\n  option.value = i;\n  option.textContent = i;\n  select.append(option);\n}\nselect.value = localStorage.getItem(\"N\") || 10;\ndocument.body.append(select);\n\nselect.addEventListener(\"change\", () => {\n  const N = Number(select.value);\n  localStorage.setItem(\"N\", N);\n  select.remove();\n\n  const parent = document.createElement(\"div\");\n  parent.id = \"parent\";\n  document.body.append(parent);\n  setTimeout(() => makeSquares(parent, N), 1500);\n});\n\nfunction makeSquares(parent, N) {\n  parent.style.setProperty(\"--n\", N);\n  for (let i = 0; i < N; i++) {\n    const square = document.createElement(\"div\");\n    square.className = \"square\";\n    square.textContent = i;\n    square.style.setProperty(\"--i\", i);\n    addHover(square);\n    parent.append(square);\n  }\n}\n\nfunction addHover(square) {\n  square.addEventListener(\"mouseenter\", () => {\n    const n = () => Math.floor(Math.random() * 256);\n    square.style.backgroundColor = \"rgb(\" + n() + \", \" + n() + \", \" + n() + \")\";\n    square.classList.add(\"selected\");\n  });\n  square.addEventListener(\"mouseleave\", () => {\n    square.style.backgroundColor = \"\";         // the colour from CSS is back\n    square.classList.remove(\"selected\");\n  });\n}\n\nconst letters = [];\nlet stopped = false;\n\ndocument.addEventListener(\"keydown\", e => {\n  if (stopped) return;\n  if (/^[a-z]$/i.test(e.key)) {\n    const span = document.createElement(\"span\");\n    span.textContent = e.key;\n    document.body.append(span);\n    letters.push(span);\n  } else if (/^[0-9]$/.test(e.key)) {\n    stopped = true;\n    const timer = setInterval(() => {\n      if (letters.length > 0) letters.shift().remove();\n      if (letters.length === 0) clearInterval(timer);\n    }, 1000);\n  }\n});"
+     },
+     "tests": [
+      {
+       "name": "N squares after 1.5 seconds",
+       "code": "const real = window.setTimeout.bind(window), realI = window.setInterval.bind(window), delays = []; window.setTimeout = (f, ms = 0, ...a) => { delays.push(ms); return real(f, ms / 20, ...a); }; window.setInterval = (f, ms = 0, ...a) => { delays.push(ms); return realI(f, ms / 20, ...a); }; const sleep = ms => new Promise(r => real(r, ms));\ntype(\"select\", \"4\"); assert(delays.includes(1500), \"the delay is not 1500 ms\"); eq($$(\".square\").length, 0); await sleep(150); eq($$(\"#parent > .square\").map(s => s.textContent), [\"0\", \"1\", \"2\", \"3\"]);",
+       "width": 1000
+      },
+      {
+       "name": "on the diagonal, corners touching",
+       "code": "type(\"select\", \"6\"); makeSquares($(\"#parent\"), 6); const s = $$(\".square\").map(x => box(x)), p = box(\"#parent\"); s.forEach((b, i) => { near(b.width, 100, 0.5, \"width\"); near(b.height, 100, 0.5, \"height\"); if (i) { near(b.left, s[i - 1].right, 0.5, \"corner x\"); near(b.top, s[i - 1].bottom, 0.5, \"corner y\"); } }); near(s[0].left, p.left + 2, 0.5, \"first corner\"); near(s[5].right, p.right - 2, 0.5, \"last corner\"); near(s[5].bottom, p.bottom - 2, 0.5, \"last corner\");",
+       "width": 1000
+      }
+     ],
+     "rubric": [
+      "3p: made 1.5 seconds after the parent",
+      "4p: N squares with class and index",
+      "8p: equal size, placed on the diagonal"
+     ],
+     "refs": [
+      "c8 p29",
+      "c4 p22",
+      "c4 p16"
+     ]
+    },
+    {
+     "id": "2c",
+     "points": 12,
+     "q": "When the mouse enters a child div, its background changes to a random colour and it also gets the class `selected`. When the mouse leaves the child div, the background goes back to the initial colour (set in CSS) and the class `selected` is removed.",
+     "answer": "`mouseenter` and `mouseleave`. The inline style covers the colour from CSS; setting it to `\"\"` removes it and the CSS colour is visible again. You do not have to know whether it was yellow or orange. `classList.add` keeps the class `square`; `className = \"selected\"` would delete it.",
+     "sol": "// JavaScript\nfunction addHover(square) {\n  square.addEventListener(\"mouseenter\", () => {\n    const n = () => Math.floor(Math.random() * 256);\n    square.style.backgroundColor = \"rgb(\" + n() + \", \" + n() + \", \" + n() + \")\";\n    square.classList.add(\"selected\");\n  });\n  square.addEventListener(\"mouseleave\", () => {\n    square.style.backgroundColor = \"\";         // the colour from CSS is back\n    square.classList.remove(\"selected\");\n  });\n}",
+     "run": {
+      "css": "#parent {\n  position: relative;\n  width: 600px;\n  height: 600px;\n  margin: 0 auto;\n  background: green;\n  border: 2px solid black;\n}\n.square {\n  position: absolute;\n  box-sizing: border-box;\n  width: calc(600px / var(--n));\n  height: calc(600px / var(--n));\n  left: calc(600px / var(--n) * var(--i));\n  top: calc(600px / var(--n) * var(--i));\n  background: yellow;\n  border: 1px solid blue;\n}\n.square:nth-child(even) { background: orange; }\n.selected { outline: 3px solid red; }\n\n@media (max-width: 800px) {\n  #parent { width: 50%; height: auto; }\n  .square { position: static; width: auto; height: auto; }\n  body { animation: colours 1s infinite alternate; }\n}\n@keyframes colours {\n  from { background: white; }\n  to   { background: pink; }\n}",
+      "js": "const select = document.createElement(\"select\");\nfor (let i = 4; i <= 10; i += 2) {\n  const option = document.createElement(\"option\");\n  option.value = i;\n  option.textContent = i;\n  select.append(option);\n}\nselect.value = localStorage.getItem(\"N\") || 10;\ndocument.body.append(select);\n\nselect.addEventListener(\"change\", () => {\n  const N = Number(select.value);\n  localStorage.setItem(\"N\", N);\n  select.remove();\n\n  const parent = document.createElement(\"div\");\n  parent.id = \"parent\";\n  document.body.append(parent);\n  setTimeout(() => makeSquares(parent, N), 1500);\n});\n\nfunction makeSquares(parent, N) {\n  parent.style.setProperty(\"--n\", N);\n  for (let i = 0; i < N; i++) {\n    const square = document.createElement(\"div\");\n    square.className = \"square\";\n    square.textContent = i;\n    square.style.setProperty(\"--i\", i);\n    addHover(square);\n    parent.append(square);\n  }\n}\n\nfunction addHover(square) {\n  square.addEventListener(\"mouseenter\", () => {\n    const n = () => Math.floor(Math.random() * 256);\n    square.style.backgroundColor = \"rgb(\" + n() + \", \" + n() + \", \" + n() + \")\";\n    square.classList.add(\"selected\");\n  });\n  square.addEventListener(\"mouseleave\", () => {\n    square.style.backgroundColor = \"\";         // the colour from CSS is back\n    square.classList.remove(\"selected\");\n  });\n}\n\nconst letters = [];\nlet stopped = false;\n\ndocument.addEventListener(\"keydown\", e => {\n  if (stopped) return;\n  if (/^[a-z]$/i.test(e.key)) {\n    const span = document.createElement(\"span\");\n    span.textContent = e.key;\n    document.body.append(span);\n    letters.push(span);\n  } else if (/^[0-9]$/.test(e.key)) {\n    stopped = true;\n    const timer = setInterval(() => {\n      if (letters.length > 0) letters.shift().remove();\n      if (letters.length === 0) clearInterval(timer);\n    }, 1000);\n  }\n});"
+     },
+     "tests": [
+      {
+       "name": "enter: random colour and the class",
+       "code": "type(\"select\", \"4\"); makeSquares($(\"#parent\"), 4); const s = $$(\".square\")[1]; Math.random = () => 0.5; fire(s, \"mouseenter\"); eq(css(s, \"background-color\"), \"rgb(128, 128, 128)\"); assert(s.classList.contains(\"selected\") && s.classList.contains(\"square\"), \"classes\");",
+       "width": 1000
+      },
+      {
+       "name": "leave: everything as before",
+       "code": "type(\"select\", \"4\"); makeSquares($(\"#parent\"), 4); const s = $$(\".square\")[1]; fire(s, \"mouseenter\"); fire(s, \"mouseleave\"); eq(css(s, \"background-color\"), rgb(\"orange\")); eq(s.className, \"square\");",
+       "width": 1000
+      }
+     ],
+     "rubric": [
+      "5p: random colour when the mouse enters",
+      "3p: the CSS colour is back when it leaves",
+      "4p: the class is added and removed with classList"
+     ],
+     "refs": [
+      "c8 p10",
+      "c7 p41",
+      "c7 p37"
+     ]
+    },
+    {
+     "id": "2d",
+     "points": 13,
+     "q": "At every press of a letter key, the letter is added at the end of the page. When a digit key is pressed, every second the first of the letters added at the end is deleted, until all letters are deleted. After a digit was pressed, pressing any key (letter or digit) has no effect any more.",
+     "answer": "`e.key` is also \"Shift\", \"Enter\" or \"ArrowUp\", so test that it is exactly one letter: `/^[a-z]$/i`. Every letter is its own `span`, kept in an array; `shift()` takes the first one out. When the array is empty the interval stops itself. The variable `stopped` ignores all later keys.",
+     "sol": "// JavaScript\nconst letters = [];\nlet stopped = false;\n\ndocument.addEventListener(\"keydown\", e => {\n  if (stopped) return;\n  if (/^[a-z]$/i.test(e.key)) {\n    const span = document.createElement(\"span\");\n    span.textContent = e.key;\n    document.body.append(span);\n    letters.push(span);\n  } else if (/^[0-9]$/.test(e.key)) {\n    stopped = true;\n    const timer = setInterval(() => {\n      if (letters.length > 0) letters.shift().remove();\n      if (letters.length === 0) clearInterval(timer);\n    }, 1000);\n  }\n});",
+     "run": {
+      "css": "#parent {\n  position: relative;\n  width: 600px;\n  height: 600px;\n  margin: 0 auto;\n  background: green;\n  border: 2px solid black;\n}\n.square {\n  position: absolute;\n  box-sizing: border-box;\n  width: calc(600px / var(--n));\n  height: calc(600px / var(--n));\n  left: calc(600px / var(--n) * var(--i));\n  top: calc(600px / var(--n) * var(--i));\n  background: yellow;\n  border: 1px solid blue;\n}\n.square:nth-child(even) { background: orange; }\n.selected { outline: 3px solid red; }\n\n@media (max-width: 800px) {\n  #parent { width: 50%; height: auto; }\n  .square { position: static; width: auto; height: auto; }\n  body { animation: colours 1s infinite alternate; }\n}\n@keyframes colours {\n  from { background: white; }\n  to   { background: pink; }\n}",
+      "js": "const select = document.createElement(\"select\");\nfor (let i = 4; i <= 10; i += 2) {\n  const option = document.createElement(\"option\");\n  option.value = i;\n  option.textContent = i;\n  select.append(option);\n}\nselect.value = localStorage.getItem(\"N\") || 10;\ndocument.body.append(select);\n\nselect.addEventListener(\"change\", () => {\n  const N = Number(select.value);\n  localStorage.setItem(\"N\", N);\n  select.remove();\n\n  const parent = document.createElement(\"div\");\n  parent.id = \"parent\";\n  document.body.append(parent);\n  setTimeout(() => makeSquares(parent, N), 1500);\n});\n\nfunction makeSquares(parent, N) {\n  parent.style.setProperty(\"--n\", N);\n  for (let i = 0; i < N; i++) {\n    const square = document.createElement(\"div\");\n    square.className = \"square\";\n    square.textContent = i;\n    square.style.setProperty(\"--i\", i);\n    addHover(square);\n    parent.append(square);\n  }\n}\n\nfunction addHover(square) {\n  square.addEventListener(\"mouseenter\", () => {\n    const n = () => Math.floor(Math.random() * 256);\n    square.style.backgroundColor = \"rgb(\" + n() + \", \" + n() + \", \" + n() + \")\";\n    square.classList.add(\"selected\");\n  });\n  square.addEventListener(\"mouseleave\", () => {\n    square.style.backgroundColor = \"\";         // the colour from CSS is back\n    square.classList.remove(\"selected\");\n  });\n}\n\nconst letters = [];\nlet stopped = false;\n\ndocument.addEventListener(\"keydown\", e => {\n  if (stopped) return;\n  if (/^[a-z]$/i.test(e.key)) {\n    const span = document.createElement(\"span\");\n    span.textContent = e.key;\n    document.body.append(span);\n    letters.push(span);\n  } else if (/^[0-9]$/.test(e.key)) {\n    stopped = true;\n    const timer = setInterval(() => {\n      if (letters.length > 0) letters.shift().remove();\n      if (letters.length === 0) clearInterval(timer);\n    }, 1000);\n  }\n});"
+     },
+     "tests": [
+      {
+       "name": "letters are added at the end, other keys are ignored",
+       "code": "\"aBc\".split(\"\").forEach(k => key(k)); key(\"Shift\"); key(\"Enter\"); eq($$(\"body > span\").map(s => s.textContent).join(\"\"), \"aBc\"); eq(document.body.lastElementChild.textContent, \"c\");"
+      },
+      {
+       "name": "a digit deletes them one by one from the first",
+       "code": "const real = window.setTimeout.bind(window), realI = window.setInterval.bind(window), delays = []; window.setTimeout = (f, ms = 0, ...a) => { delays.push(ms); return real(f, ms / 20, ...a); }; window.setInterval = (f, ms = 0, ...a) => { delays.push(ms); return realI(f, ms / 20, ...a); }; const sleep = ms => new Promise(r => real(r, ms));\n\"abc\".split(\"\").forEach(k => key(k)); key(\"5\"); eq(delays, [1000]); await sleep(75); eq($$(\"body > span\").map(s => s.textContent).join(\"\"), \"bc\"); await sleep(300); eq($$(\"body > span\").length, 0); eq(errors, []);"
+      },
+      {
+       "name": "after the digit no key works",
+       "code": "const real = window.setTimeout.bind(window), realI = window.setInterval.bind(window), delays = []; window.setTimeout = (f, ms = 0, ...a) => { delays.push(ms); return real(f, ms / 20, ...a); }; window.setInterval = (f, ms = 0, ...a) => { delays.push(ms); return realI(f, ms / 20, ...a); }; const sleep = ms => new Promise(r => real(r, ms));\nkey(\"a\"); key(\"1\"); key(\"b\"); key(\"2\"); eq($$(\"body > span\").length, 1); eq(delays.length, 1);"
+      }
+     ],
+     "rubric": [
+      "4p: letters are added at the end of the page",
+      "6p: a digit deletes the first letter every second, then stops",
+      "3p: no effect of later keys"
+     ],
+     "refs": [
+      "c8 p14",
+      "c8 p30",
+      "c7 p31"
+     ]
+    }
+   ]
+  }
+ ]
+}

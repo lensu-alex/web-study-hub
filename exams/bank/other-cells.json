@@ -1,0 +1,240 @@
+{
+ "id": "other-cells",
+ "title": "Older exam: N x N cells",
+ "kind": "other",
+ "focus": "By other lecturers of the same course, variant 1 of an older paper (about 2019-2020). The page is empty at the start and everything is made with CSS rules and JavaScript. The original gives no marks per task and no time, so ours are a guess.",
+ "minutes": 90,
+ "total": 85,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "CSS",
+   "points": 25,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 15,
+     "q": "Consider an HTML document without content. Write CSS code so that, when the page is wider than 900px:\n- the div with the id `parent` has both dimensions 800px and a black border of 1px\n- the class `cell` has a pink background\n- the divs of the class `cell` have in turn a red and a purple border of 1px (the first div red, the next purple, and so on)\n- when the mouse is over a div of the class `cell`, its background changes slowly (in 1 second) to blue.",
+     "answer": "The elements do not exist yet, but the rules can be written: they apply as soon as JavaScript adds the elements. \"In turn\" is `:nth-child(even)` for the second colour. `box-sizing: border-box` keeps the border inside the cell, so N cells fit exactly in 800px. The `transition` belongs to the normal rule, the blue to `:hover`.",
+     "sol": "/* CSS */\n#parent {\n  width: 800px;\n  height: 800px;\n  border: 1px solid black;\n  display: grid;\n}\n.cell {\n  box-sizing: border-box;\n  background: pink;\n  border: 1px solid red;\n  transition: background-color 1s;\n}\n.cell:nth-child(even) { border-color: purple; }\n.cell:hover { background: blue; }",
+     "run": {
+      "css": "#parent {\n  width: 800px;\n  height: 800px;\n  border: 1px solid black;\n  display: grid;\n}\n.cell {\n  box-sizing: border-box;\n  background: pink;\n  border: 1px solid red;\n  transition: background-color 1s;\n}\n.cell:nth-child(even) { border-color: purple; }\n.cell:hover { background: blue; }\n\n@media (max-width: 900px) {\n  #parent { width: 100%; border: none; background: green; }\n  .cell { display: none; }\n}",
+      "js": "let N = Number(localStorage.getItem(\"N\")) || 6;    // 6 is the middle of 4 ... 8\n\nconst parentDiv = document.createElement(\"div\");\nparentDiv.id = \"parent\";\n\nconst choice = document.createElement(\"div\");\nchoice.id = \"choice\";\nfor (let i = 4; i <= 8; i++) {\n  const label = document.createElement(\"label\");\n  const radio = document.createElement(\"input\");\n  radio.type = \"radio\";\n  radio.name = \"n\";\n  radio.value = i;\n  radio.checked = i === N;\n  label.append(radio, \" \" + i);\n  choice.append(label);\n}\ndocument.body.append(choice, parentDiv);\n\nchoice.addEventListener(\"click\", e => {\n  if (!e.target.matches(\"input\")) return;      // a click on the label comes a second time from the input\n  N = Number(e.target.value);\n  localStorage.setItem(\"N\", N);\n  choice.remove();\n});\n\nparentDiv.addEventListener(\"click\", () => setTimeout(makeCells, 5000), { once: true });\n\nfunction makeCells() {\n  parentDiv.style.gridTemplateColumns = \"repeat(\" + N + \", 1fr)\";\n  parentDiv.style.gridTemplateRows = \"repeat(\" + N + \", 1fr)\";\n  for (let i = 0; i < N; i++) {\n    for (let j = 0; j < N; j++) {\n      const cell = document.createElement(\"div\");\n      cell.className = \"cell\";\n      cell.addEventListener(\"click\", e => e.stopPropagation());\n      cell.addEventListener(\"dblclick\", e => {\n        cell.textContent = \"(\" + i + \",\" + j + \")\";\n        const p = document.createElement(\"p\");\n        p.textContent = \"Double click at \" + e.pageX + \", \" + e.pageY;\n        document.body.append(p);\n      });\n      parentDiv.append(cell);\n    }\n  }\n}\n\nlet timer = null;\nlet finished = false;\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"c\" && timer === null && !finished) {\n    let k = 0;\n    timer = setInterval(() => {\n      const cells = document.querySelectorAll(\".cell\");\n      if (cells.length === 0) return;\n      cells[k % cells.length].style.backgroundColor = randomColour();\n      k++;\n    }, 3000);\n  }\n  if (e.key === \"s\" && timer !== null) {\n    clearInterval(timer);\n    timer = null;\n    finished = true;\n    for (const cell of document.querySelectorAll(\".cell\")) cell.style.backgroundColor = \"\";\n  }\n});\n\nfunction randomColour() {\n  const n = () => Math.floor(Math.random() * 256);\n  return \"rgb(\" + n() + \", \" + n() + \", \" + n() + \")\";\n}"
+     },
+     "tests": [
+      {
+       "name": "the parent",
+       "code": "near(parseFloat(css(\"#parent\", \"width\")), 800, 0); eq(css(\"#parent\", \"height\"), \"800px\"); eq(css(\"#parent\", \"border-top\"), \"1px solid \" + rgb(\"black\"));",
+       "width": 1000
+      },
+      {
+       "name": "the cells",
+       "code": "makeCells(); const c = $$(\".cell\"); eq(css(c[0], \"background-color\"), rgb(\"pink\")); eq(c.slice(0, 4).map(x => css(x, \"border-top-color\")), [\"red\", \"purple\", \"red\", \"purple\"].map(rgb)); eq(css(c[0], \"border-top-width\"), \"1px\");",
+       "width": 1000
+      },
+      {
+       "name": "the slow change to blue",
+       "code": "makeCells(); eq(rule(\".cell:hover\", \"background-color\") || rule(\".cell:hover\", \"background\"), \"blue\"); eq(css(\".cell\", \"transition-duration\"), \"1s\");",
+       "width": 1000
+      }
+     ],
+     "rubric": [
+      "4p: size and border of the parent",
+      "6p: pink cells with red and purple borders in turn",
+      "5p: hover with a transition of 1s"
+     ],
+     "refs": [
+      "c4 p10",
+      "c4 p6",
+      "c5 p34",
+      "c3 p36"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 10,
+     "q": "If the page is narrower than 900px, the elements with the class `cell` disappear from the document without keeping their space, and the div with the id `parent` is as wide as the page, has no border any more, only a green background.",
+     "answer": "\"Without keeping their space\" means `display: none`; `visibility: hidden` would leave holes. The width of exactly 900px is not described in the task, so both choices are accepted for it.",
+     "sol": "/* CSS */\n@media (max-width: 900px) {\n  #parent { width: 100%; border: none; background: green; }\n  .cell { display: none; }\n}",
+     "run": {
+      "css": "#parent {\n  width: 800px;\n  height: 800px;\n  border: 1px solid black;\n  display: grid;\n}\n.cell {\n  box-sizing: border-box;\n  background: pink;\n  border: 1px solid red;\n  transition: background-color 1s;\n}\n.cell:nth-child(even) { border-color: purple; }\n.cell:hover { background: blue; }\n\n@media (max-width: 900px) {\n  #parent { width: 100%; border: none; background: green; }\n  .cell { display: none; }\n}",
+      "js": "let N = Number(localStorage.getItem(\"N\")) || 6;    // 6 is the middle of 4 ... 8\n\nconst parentDiv = document.createElement(\"div\");\nparentDiv.id = \"parent\";\n\nconst choice = document.createElement(\"div\");\nchoice.id = \"choice\";\nfor (let i = 4; i <= 8; i++) {\n  const label = document.createElement(\"label\");\n  const radio = document.createElement(\"input\");\n  radio.type = \"radio\";\n  radio.name = \"n\";\n  radio.value = i;\n  radio.checked = i === N;\n  label.append(radio, \" \" + i);\n  choice.append(label);\n}\ndocument.body.append(choice, parentDiv);\n\nchoice.addEventListener(\"click\", e => {\n  if (!e.target.matches(\"input\")) return;      // a click on the label comes a second time from the input\n  N = Number(e.target.value);\n  localStorage.setItem(\"N\", N);\n  choice.remove();\n});\n\nparentDiv.addEventListener(\"click\", () => setTimeout(makeCells, 5000), { once: true });\n\nfunction makeCells() {\n  parentDiv.style.gridTemplateColumns = \"repeat(\" + N + \", 1fr)\";\n  parentDiv.style.gridTemplateRows = \"repeat(\" + N + \", 1fr)\";\n  for (let i = 0; i < N; i++) {\n    for (let j = 0; j < N; j++) {\n      const cell = document.createElement(\"div\");\n      cell.className = \"cell\";\n      cell.addEventListener(\"click\", e => e.stopPropagation());\n      cell.addEventListener(\"dblclick\", e => {\n        cell.textContent = \"(\" + i + \",\" + j + \")\";\n        const p = document.createElement(\"p\");\n        p.textContent = \"Double click at \" + e.pageX + \", \" + e.pageY;\n        document.body.append(p);\n      });\n      parentDiv.append(cell);\n    }\n  }\n}\n\nlet timer = null;\nlet finished = false;\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"c\" && timer === null && !finished) {\n    let k = 0;\n    timer = setInterval(() => {\n      const cells = document.querySelectorAll(\".cell\");\n      if (cells.length === 0) return;\n      cells[k % cells.length].style.backgroundColor = randomColour();\n      k++;\n    }, 3000);\n  }\n  if (e.key === \"s\" && timer !== null) {\n    clearInterval(timer);\n    timer = null;\n    finished = true;\n    for (const cell of document.querySelectorAll(\".cell\")) cell.style.backgroundColor = \"\";\n  }\n});\n\nfunction randomColour() {\n  const n = () => Math.floor(Math.random() * 256);\n  return \"rgb(\" + n() + \", \" + n() + \", \" + n() + \")\";\n}"
+     },
+     "tests": [
+      {
+       "name": "below 900px",
+       "code": "makeCells(); eq(css(\".cell\", \"display\"), \"none\"); near(box(\"#parent\").width, document.body.clientWidth, 1, \"width\"); eq(css(\"#parent\", \"border-top-width\"), \"0px\"); eq(css(\"#parent\", \"background-color\"), rgb(\"green\"));",
+       "width": 700
+      },
+      {
+       "name": "above 900px the cells are visible",
+       "code": "makeCells(); assert(css(\".cell\", \"display\") !== \"none\", \"cells are hidden\"); assert(css(\"#parent\", \"background-color\") !== rgb(\"green\"), \"green too early\");",
+       "width": 1000
+      }
+     ],
+     "rubric": [
+      "3p: media query for the narrow page",
+      "4p: display: none for the cells",
+      "3p: full width, no border, green"
+     ],
+     "refs": [
+      "c5 p10",
+      "c3 p52",
+      "c3 p50"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "JavaScript",
+   "points": 60,
+   "parts": [
+    {
+     "id": "2a",
+     "points": 12,
+     "q": "When the page is loaded, a div with the id `parent` is created dynamically, together with a group of radio buttons that have labels with the values from 4 to 8. At first the button in the middle is selected.",
+     "answer": "A loop makes the five buttons. All need the same `name`, otherwise they are not a group and several can be selected. An `input` inside a `label` makes the text clickable too. The starting value is 6, unless a value was saved (next task).",
+     "sol": "// JavaScript\nlet N = Number(localStorage.getItem(\"N\")) || 6;    // 6 is the middle of 4 ... 8\n\nconst parentDiv = document.createElement(\"div\");\nparentDiv.id = \"parent\";\n\nconst choice = document.createElement(\"div\");\nchoice.id = \"choice\";\nfor (let i = 4; i <= 8; i++) {\n  const label = document.createElement(\"label\");\n  const radio = document.createElement(\"input\");\n  radio.type = \"radio\";\n  radio.name = \"n\";\n  radio.value = i;\n  radio.checked = i === N;\n  label.append(radio, \" \" + i);\n  choice.append(label);\n}\ndocument.body.append(choice, parentDiv);",
+     "run": {
+      "css": "#parent {\n  width: 800px;\n  height: 800px;\n  border: 1px solid black;\n  display: grid;\n}\n.cell {\n  box-sizing: border-box;\n  background: pink;\n  border: 1px solid red;\n  transition: background-color 1s;\n}\n.cell:nth-child(even) { border-color: purple; }\n.cell:hover { background: blue; }\n\n@media (max-width: 900px) {\n  #parent { width: 100%; border: none; background: green; }\n  .cell { display: none; }\n}",
+      "js": "let N = Number(localStorage.getItem(\"N\")) || 6;    // 6 is the middle of 4 ... 8\n\nconst parentDiv = document.createElement(\"div\");\nparentDiv.id = \"parent\";\n\nconst choice = document.createElement(\"div\");\nchoice.id = \"choice\";\nfor (let i = 4; i <= 8; i++) {\n  const label = document.createElement(\"label\");\n  const radio = document.createElement(\"input\");\n  radio.type = \"radio\";\n  radio.name = \"n\";\n  radio.value = i;\n  radio.checked = i === N;\n  label.append(radio, \" \" + i);\n  choice.append(label);\n}\ndocument.body.append(choice, parentDiv);\n\nchoice.addEventListener(\"click\", e => {\n  if (!e.target.matches(\"input\")) return;      // a click on the label comes a second time from the input\n  N = Number(e.target.value);\n  localStorage.setItem(\"N\", N);\n  choice.remove();\n});\n\nparentDiv.addEventListener(\"click\", () => setTimeout(makeCells, 5000), { once: true });\n\nfunction makeCells() {\n  parentDiv.style.gridTemplateColumns = \"repeat(\" + N + \", 1fr)\";\n  parentDiv.style.gridTemplateRows = \"repeat(\" + N + \", 1fr)\";\n  for (let i = 0; i < N; i++) {\n    for (let j = 0; j < N; j++) {\n      const cell = document.createElement(\"div\");\n      cell.className = \"cell\";\n      cell.addEventListener(\"click\", e => e.stopPropagation());\n      cell.addEventListener(\"dblclick\", e => {\n        cell.textContent = \"(\" + i + \",\" + j + \")\";\n        const p = document.createElement(\"p\");\n        p.textContent = \"Double click at \" + e.pageX + \", \" + e.pageY;\n        document.body.append(p);\n      });\n      parentDiv.append(cell);\n    }\n  }\n}\n\nlet timer = null;\nlet finished = false;\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"c\" && timer === null && !finished) {\n    let k = 0;\n    timer = setInterval(() => {\n      const cells = document.querySelectorAll(\".cell\");\n      if (cells.length === 0) return;\n      cells[k % cells.length].style.backgroundColor = randomColour();\n      k++;\n    }, 3000);\n  }\n  if (e.key === \"s\" && timer !== null) {\n    clearInterval(timer);\n    timer = null;\n    finished = true;\n    for (const cell of document.querySelectorAll(\".cell\")) cell.style.backgroundColor = \"\";\n  }\n});\n\nfunction randomColour() {\n  const n = () => Math.floor(Math.random() * 256);\n  return \"rgb(\" + n() + \", \" + n() + \", \" + n() + \")\";\n}"
+     },
+     "tests": [
+      {
+       "name": "parent and five radio buttons",
+       "code": "eq($$(\"#parent\").length, 1); const r = $$(\"input[type=radio]\"); eq(r.map(x => x.value), [\"4\", \"5\", \"6\", \"7\", \"8\"]); eq(new Set(r.map(x => x.name)).size, 1, \"one group\"); eq(r.map(x => x.closest(\"label\").textContent.trim()), [\"4\", \"5\", \"6\", \"7\", \"8\"]);"
+      },
+      {
+       "name": "6 is selected at first",
+       "code": "eq($(\"input:checked\").value, \"6\");"
+      }
+     ],
+     "rubric": [
+      "4p: the div parent is created",
+      "6p: five radio buttons with labels in one group",
+      "2p: the middle one is selected"
+     ],
+     "refs": [
+      "c7 p31",
+      "c9 p23",
+      "c9 p12"
+     ]
+    },
+    {
+     "id": "2b",
+     "points": 12,
+     "q": "When a radio button is selected, the value of its label is kept in N and the group of radio buttons is deleted from the document tree. The value of N is kept in `localStorage`, and when the page is loaded again, the radio button with the label N is selected.",
+     "answer": "`change` would not fire if the user clicks the button that is already selected (6 at the first visit), so we use `click`. `choice.remove()` deletes the whole group with the labels. When loading: `Number(localStorage.getItem(\"N\")) || 6` gives 6 if nothing was saved, because `Number(null)` is 0.",
+     "sol": "// JavaScript\nchoice.addEventListener(\"click\", e => {\n  if (!e.target.matches(\"input\")) return;      // a click on the label comes a second time from the input\n  N = Number(e.target.value);\n  localStorage.setItem(\"N\", N);\n  choice.remove();\n});",
+     "run": {
+      "css": "#parent {\n  width: 800px;\n  height: 800px;\n  border: 1px solid black;\n  display: grid;\n}\n.cell {\n  box-sizing: border-box;\n  background: pink;\n  border: 1px solid red;\n  transition: background-color 1s;\n}\n.cell:nth-child(even) { border-color: purple; }\n.cell:hover { background: blue; }\n\n@media (max-width: 900px) {\n  #parent { width: 100%; border: none; background: green; }\n  .cell { display: none; }\n}",
+      "js": "let N = Number(localStorage.getItem(\"N\")) || 6;    // 6 is the middle of 4 ... 8\n\nconst parentDiv = document.createElement(\"div\");\nparentDiv.id = \"parent\";\n\nconst choice = document.createElement(\"div\");\nchoice.id = \"choice\";\nfor (let i = 4; i <= 8; i++) {\n  const label = document.createElement(\"label\");\n  const radio = document.createElement(\"input\");\n  radio.type = \"radio\";\n  radio.name = \"n\";\n  radio.value = i;\n  radio.checked = i === N;\n  label.append(radio, \" \" + i);\n  choice.append(label);\n}\ndocument.body.append(choice, parentDiv);\n\nchoice.addEventListener(\"click\", e => {\n  if (!e.target.matches(\"input\")) return;      // a click on the label comes a second time from the input\n  N = Number(e.target.value);\n  localStorage.setItem(\"N\", N);\n  choice.remove();\n});\n\nparentDiv.addEventListener(\"click\", () => setTimeout(makeCells, 5000), { once: true });\n\nfunction makeCells() {\n  parentDiv.style.gridTemplateColumns = \"repeat(\" + N + \", 1fr)\";\n  parentDiv.style.gridTemplateRows = \"repeat(\" + N + \", 1fr)\";\n  for (let i = 0; i < N; i++) {\n    for (let j = 0; j < N; j++) {\n      const cell = document.createElement(\"div\");\n      cell.className = \"cell\";\n      cell.addEventListener(\"click\", e => e.stopPropagation());\n      cell.addEventListener(\"dblclick\", e => {\n        cell.textContent = \"(\" + i + \",\" + j + \")\";\n        const p = document.createElement(\"p\");\n        p.textContent = \"Double click at \" + e.pageX + \", \" + e.pageY;\n        document.body.append(p);\n      });\n      parentDiv.append(cell);\n    }\n  }\n}\n\nlet timer = null;\nlet finished = false;\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"c\" && timer === null && !finished) {\n    let k = 0;\n    timer = setInterval(() => {\n      const cells = document.querySelectorAll(\".cell\");\n      if (cells.length === 0) return;\n      cells[k % cells.length].style.backgroundColor = randomColour();\n      k++;\n    }, 3000);\n  }\n  if (e.key === \"s\" && timer !== null) {\n    clearInterval(timer);\n    timer = null;\n    finished = true;\n    for (const cell of document.querySelectorAll(\".cell\")) cell.style.backgroundColor = \"\";\n  }\n});\n\nfunction randomColour() {\n  const n = () => Math.floor(Math.random() * 256);\n  return \"rgb(\" + n() + \", \" + n() + \", \" + n() + \")\";\n}"
+     },
+     "tests": [
+      {
+       "name": "N is saved, the group disappears",
+       "code": "click(\"input[value=\\\"5\\\"]\"); eq(N, 5); eq(localStorage.getItem(\"N\"), \"5\"); eq($$(\"input, label\").length, 0, \"buttons or labels left\");"
+      },
+      {
+       "name": "the selected button can be chosen too",
+       "code": "click(\"input[value=\\\"6\\\"]\"); eq($$(\"input\").length, 0); eq(localStorage.getItem(\"N\"), \"6\");"
+      },
+      {
+       "name": "after a reload N is selected",
+       "code": "eq($(\"input:checked\").value, \"8\");",
+       "local": {
+        "N": "8"
+       }
+      }
+     ],
+     "rubric": [
+      "4p: the handler finds the chosen value N",
+      "3p: the group with its labels is removed",
+      "5p: saved in localStorage and used at the next load"
+     ],
+     "refs": [
+      "c9 p43",
+      "c9 p4",
+      "c7 p31"
+     ]
+    },
+    {
+     "id": "2c",
+     "points": 20,
+     "q": "When the div is clicked, after 5 seconds N x N child divs are made inside it. They are squares of equal width with the class `cell`, placed in N rows and N columns. When a child div of the class `cell` is double-clicked, the pair (i,j) with its row and column in the parent is shown in it (i, j start from 0). Also, the coordinates of the double click in the document are written at the end of the body. Attention: the double click on a child div must not cause a click on the parent div too.",
+     "answer": "Two loops, i for rows and j for columns; because of `let` every listener remembers its own i and j. The grid with `repeat(N, 1fr)` makes equal squares.\nThe trap: before a `dblclick` the browser sends two `click` events, and these bubble to the parent. Stopping only the `dblclick` does not help; the cells must stop the `click`.\n`pageX` and `pageY` are measured from the start of the document; `clientX` and `clientY` from the window.\nWith `{ once: true }` a second click on the parent does not make the cells twice.",
+     "sol": "// JavaScript\nparentDiv.addEventListener(\"click\", () => setTimeout(makeCells, 5000), { once: true });\n\nfunction makeCells() {\n  parentDiv.style.gridTemplateColumns = \"repeat(\" + N + \", 1fr)\";\n  parentDiv.style.gridTemplateRows = \"repeat(\" + N + \", 1fr)\";\n  for (let i = 0; i < N; i++) {\n    for (let j = 0; j < N; j++) {\n      const cell = document.createElement(\"div\");\n      cell.className = \"cell\";\n      cell.addEventListener(\"click\", e => e.stopPropagation());\n      cell.addEventListener(\"dblclick\", e => {\n        cell.textContent = \"(\" + i + \",\" + j + \")\";\n        const p = document.createElement(\"p\");\n        p.textContent = \"Double click at \" + e.pageX + \", \" + e.pageY;\n        document.body.append(p);\n      });\n      parentDiv.append(cell);\n    }\n  }\n}",
+     "run": {
+      "css": "#parent {\n  width: 800px;\n  height: 800px;\n  border: 1px solid black;\n  display: grid;\n}\n.cell {\n  box-sizing: border-box;\n  background: pink;\n  border: 1px solid red;\n  transition: background-color 1s;\n}\n.cell:nth-child(even) { border-color: purple; }\n.cell:hover { background: blue; }\n\n@media (max-width: 900px) {\n  #parent { width: 100%; border: none; background: green; }\n  .cell { display: none; }\n}",
+      "js": "let N = Number(localStorage.getItem(\"N\")) || 6;    // 6 is the middle of 4 ... 8\n\nconst parentDiv = document.createElement(\"div\");\nparentDiv.id = \"parent\";\n\nconst choice = document.createElement(\"div\");\nchoice.id = \"choice\";\nfor (let i = 4; i <= 8; i++) {\n  const label = document.createElement(\"label\");\n  const radio = document.createElement(\"input\");\n  radio.type = \"radio\";\n  radio.name = \"n\";\n  radio.value = i;\n  radio.checked = i === N;\n  label.append(radio, \" \" + i);\n  choice.append(label);\n}\ndocument.body.append(choice, parentDiv);\n\nchoice.addEventListener(\"click\", e => {\n  if (!e.target.matches(\"input\")) return;      // a click on the label comes a second time from the input\n  N = Number(e.target.value);\n  localStorage.setItem(\"N\", N);\n  choice.remove();\n});\n\nparentDiv.addEventListener(\"click\", () => setTimeout(makeCells, 5000), { once: true });\n\nfunction makeCells() {\n  parentDiv.style.gridTemplateColumns = \"repeat(\" + N + \", 1fr)\";\n  parentDiv.style.gridTemplateRows = \"repeat(\" + N + \", 1fr)\";\n  for (let i = 0; i < N; i++) {\n    for (let j = 0; j < N; j++) {\n      const cell = document.createElement(\"div\");\n      cell.className = \"cell\";\n      cell.addEventListener(\"click\", e => e.stopPropagation());\n      cell.addEventListener(\"dblclick\", e => {\n        cell.textContent = \"(\" + i + \",\" + j + \")\";\n        const p = document.createElement(\"p\");\n        p.textContent = \"Double click at \" + e.pageX + \", \" + e.pageY;\n        document.body.append(p);\n      });\n      parentDiv.append(cell);\n    }\n  }\n}\n\nlet timer = null;\nlet finished = false;\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"c\" && timer === null && !finished) {\n    let k = 0;\n    timer = setInterval(() => {\n      const cells = document.querySelectorAll(\".cell\");\n      if (cells.length === 0) return;\n      cells[k % cells.length].style.backgroundColor = randomColour();\n      k++;\n    }, 3000);\n  }\n  if (e.key === \"s\" && timer !== null) {\n    clearInterval(timer);\n    timer = null;\n    finished = true;\n    for (const cell of document.querySelectorAll(\".cell\")) cell.style.backgroundColor = \"\";\n  }\n});\n\nfunction randomColour() {\n  const n = () => Math.floor(Math.random() * 256);\n  return \"rgb(\" + n() + \", \" + n() + \", \" + n() + \")\";\n}"
+     },
+     "tests": [
+      {
+       "name": "N x N equal squares after 5 seconds",
+       "code": "const real = window.setTimeout.bind(window), realI = window.setInterval.bind(window), delays = []; window.setTimeout = (f, ms = 0, ...a) => { delays.push(ms); return real(f, ms / 20, ...a); }; window.setInterval = (f, ms = 0, ...a) => { delays.push(ms); return realI(f, ms / 20, ...a); }; const sleep = ms => new Promise(r => real(r, ms));\nclick(\"input[value=\\\"4\\\"]\"); click(\"#parent\"); click(\"#parent\"); eq(delays, [5000]); eq($$(\".cell\").length, 0, \"cells at once\"); await sleep(350); eq($$(\"#parent > .cell\").length, 16); const c = $$(\".cell\").map(x => box(x)); near(c[0].width, 200, 1, \"width\"); near(c[0].height, 200, 1, \"height\"); near(c[5].left, c[1].left, 1, \"columns\"); near(c[4].top, c[0].bottom, 1, \"rows\");",
+       "width": 1000
+      },
+      {
+       "name": "a double click shows (i,j) and the coordinates",
+       "code": "makeCells(); const c = $$(\".cell\")[N * 2 + 1]; fire(c, \"dblclick\", { clientX: 210, clientY: 320 }); eq(c.textContent, \"(2,1)\"); const last = document.body.lastElementChild; assert(last.textContent.includes(\"210\") && last.textContent.includes(\"320\"), \"coordinates missing\");",
+       "width": 1000
+      },
+      {
+       "name": "a click on a cell does not reach the parent",
+       "code": "makeCells(); let n = 0; parentDiv.addEventListener(\"click\", () => n++); click(\".cell\"); eq(n, 0, \"clicks on the parent\"); click(\"#parent\"); eq(n, 1);",
+       "width": 1000
+      }
+     ],
+     "rubric": [
+      "4p: cells made 5 seconds after the click",
+      "5p: N rows and N columns of equal squares",
+      "5p: (i,j) shown in the cell at a double click",
+      "3p: coordinates at the end of the body",
+      "3p: the click does not reach the parent"
+     ],
+     "refs": [
+      "c8 p29",
+      "c8 p24",
+      "c8 p11",
+      "c4 p51"
+     ]
+    },
+    {
+     "id": "2d",
+     "points": 16,
+     "q": "Only at the first press of the key `c`, all child divs get in turn (circularly), every 3 seconds, a random background colour, until the key `s` is pressed, which brings back the initial background colour (the one set in CSS) for all child divs. The next key presses have no effect any more.",
+     "answer": "An interval colours one cell at each step; `k % cells.length` starts again after the last cell. To bring back the colour from CSS, set the inline style to the empty string: then the rule from the CSS file applies again. Writing \"pink\" would also cover the `:hover` rule.\nThe variables `timer` and `finished` make sure that only the first `c` and the first `s` after it count.",
+     "sol": "// JavaScript\nlet timer = null;\nlet finished = false;\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"c\" && timer === null && !finished) {\n    let k = 0;\n    timer = setInterval(() => {\n      const cells = document.querySelectorAll(\".cell\");\n      if (cells.length === 0) return;\n      cells[k % cells.length].style.backgroundColor = randomColour();\n      k++;\n    }, 3000);\n  }\n  if (e.key === \"s\" && timer !== null) {\n    clearInterval(timer);\n    timer = null;\n    finished = true;\n    for (const cell of document.querySelectorAll(\".cell\")) cell.style.backgroundColor = \"\";\n  }\n});\n\nfunction randomColour() {\n  const n = () => Math.floor(Math.random() * 256);\n  return \"rgb(\" + n() + \", \" + n() + \", \" + n() + \")\";\n}",
+     "run": {
+      "css": "#parent {\n  width: 800px;\n  height: 800px;\n  border: 1px solid black;\n  display: grid;\n}\n.cell {\n  box-sizing: border-box;\n  background: pink;\n  border: 1px solid red;\n  transition: background-color 1s;\n}\n.cell:nth-child(even) { border-color: purple; }\n.cell:hover { background: blue; }\n\n@media (max-width: 900px) {\n  #parent { width: 100%; border: none; background: green; }\n  .cell { display: none; }\n}",
+      "js": "let N = Number(localStorage.getItem(\"N\")) || 6;    // 6 is the middle of 4 ... 8\n\nconst parentDiv = document.createElement(\"div\");\nparentDiv.id = \"parent\";\n\nconst choice = document.createElement(\"div\");\nchoice.id = \"choice\";\nfor (let i = 4; i <= 8; i++) {\n  const label = document.createElement(\"label\");\n  const radio = document.createElement(\"input\");\n  radio.type = \"radio\";\n  radio.name = \"n\";\n  radio.value = i;\n  radio.checked = i === N;\n  label.append(radio, \" \" + i);\n  choice.append(label);\n}\ndocument.body.append(choice, parentDiv);\n\nchoice.addEventListener(\"click\", e => {\n  if (!e.target.matches(\"input\")) return;      // a click on the label comes a second time from the input\n  N = Number(e.target.value);\n  localStorage.setItem(\"N\", N);\n  choice.remove();\n});\n\nparentDiv.addEventListener(\"click\", () => setTimeout(makeCells, 5000), { once: true });\n\nfunction makeCells() {\n  parentDiv.style.gridTemplateColumns = \"repeat(\" + N + \", 1fr)\";\n  parentDiv.style.gridTemplateRows = \"repeat(\" + N + \", 1fr)\";\n  for (let i = 0; i < N; i++) {\n    for (let j = 0; j < N; j++) {\n      const cell = document.createElement(\"div\");\n      cell.className = \"cell\";\n      cell.addEventListener(\"click\", e => e.stopPropagation());\n      cell.addEventListener(\"dblclick\", e => {\n        cell.textContent = \"(\" + i + \",\" + j + \")\";\n        const p = document.createElement(\"p\");\n        p.textContent = \"Double click at \" + e.pageX + \", \" + e.pageY;\n        document.body.append(p);\n      });\n      parentDiv.append(cell);\n    }\n  }\n}\n\nlet timer = null;\nlet finished = false;\n\ndocument.addEventListener(\"keydown\", e => {\n  if (e.key === \"c\" && timer === null && !finished) {\n    let k = 0;\n    timer = setInterval(() => {\n      const cells = document.querySelectorAll(\".cell\");\n      if (cells.length === 0) return;\n      cells[k % cells.length].style.backgroundColor = randomColour();\n      k++;\n    }, 3000);\n  }\n  if (e.key === \"s\" && timer !== null) {\n    clearInterval(timer);\n    timer = null;\n    finished = true;\n    for (const cell of document.querySelectorAll(\".cell\")) cell.style.backgroundColor = \"\";\n  }\n});\n\nfunction randomColour() {\n  const n = () => Math.floor(Math.random() * 256);\n  return \"rgb(\" + n() + \", \" + n() + \", \" + n() + \")\";\n}"
+     },
+     "tests": [
+      {
+       "name": "one more cell every 3 seconds, in order and circularly",
+       "code": "const real = window.setTimeout.bind(window), realI = window.setInterval.bind(window), delays = []; window.setTimeout = (f, ms = 0, ...a) => { delays.push(ms); return real(f, ms / 20, ...a); }; window.setInterval = (f, ms = 0, ...a) => { delays.push(ms); return realI(f, ms / 20, ...a); }; const sleep = ms => new Promise(r => real(r, ms));\nMath.random = () => 0.1; N = 2; makeCells(); key(\"c\"); key(\"c\"); eq(delays, [3000]); await sleep(240); eq($$(\".cell\").map(c => c.style.backgroundColor !== \"\"), [true, false, false, false]); await sleep(1000); assert($$(\".cell\").every(c => c.style.backgroundColor), \"not all coloured\"); eq(errors, []);",
+       "width": 1000
+      },
+      {
+       "name": "s brings back the CSS colour and nothing works after it",
+       "code": "const real = window.setTimeout.bind(window), realI = window.setInterval.bind(window), delays = []; window.setTimeout = (f, ms = 0, ...a) => { delays.push(ms); return real(f, ms / 20, ...a); }; window.setInterval = (f, ms = 0, ...a) => { delays.push(ms); return realI(f, ms / 20, ...a); }; const sleep = ms => new Promise(r => real(r, ms));\nmakeCells(); key(\"c\"); await sleep(400); key(\"s\"); assert($$(\".cell\").every(c => c.style.backgroundColor === \"\"), \"inline colour left\"); key(\"c\"); await sleep(400); eq(delays.length, 1, \"started again\"); assert($$(\".cell\").every(c => c.style.backgroundColor === \"\"), \"coloured again\");",
+       "width": 1000
+      }
+     ],
+     "rubric": [
+      "5p: the first c starts an interval of 3 seconds",
+      "5p: random colour, one cell after the other, circularly",
+      "4p: s stops it and the CSS colour comes back",
+      "2p: later key presses do nothing"
+     ],
+     "refs": [
+      "c8 p30",
+      "c8 p14",
+      "c7 p37"
+     ]
+    }
+   ]
+  }
+ ]
+}
