@@ -169,7 +169,8 @@ details .rich { margin-top: 8px; }
 /* ---------- web lab and multiple choice ---------- */
 .h-sel { color: var(--h-lab); }
 .code-block .lang { display: inline-block; font: 600 11px var(--mono); color: var(--muted); margin: 8px 0 4px; } .code-block .lang:first-child { margin-top: 0; }
-.stage iframe { display: block; width: 100%; height: 360px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.stage iframe { display: block; width: 100%; height: 360px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color-scheme: light; }
+.stage iframe.dark { background: #222; } /* light scheme above: otherwise the dark theme paints white behind the page */
 .stage-wrap { overflow-x: auto; } .live .stage { margin-top: 10px; } .live .out:empty { display: none; } .live .out { min-height: 0; margin-top: 8px; }
 .stage[hidden] { display: block !important; height: 0; overflow: hidden; margin: 0 !important; }
 .panel h4 .wbtn { margin-left: 0; } .wbtn.on { font-weight: 700; text-decoration: none; } .out .o-dim2 { color: #a9a493; }

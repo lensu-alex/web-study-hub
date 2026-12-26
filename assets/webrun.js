@@ -107,6 +107,8 @@ function show(box, x, o = {}) {
   const f = box._f = frame(x, { local: st.localStorage, session: st.sessionStorage }, m => {
     if (m.t === 'log') (o.onLog || (() => {}))(m.text); else if (m.t === 'err') (o.onErr || (() => {}))(m.text); else if (m.t === 'net') (o.onNet || (() => {}))(m.text); else if (m.t === 'store') { st[m.name] = m.data; (o.onStore || (() => {}))(st); }
   });
+  // slide examples write in white (their own style or the course's demo.css), because the slides are dark
+  f.classList.toggle('dark', !!x.base && /<link\b[^>]*\bdemo\.css|[\s{;"]color\s*:\s*(white|cyan|pink)\b/i.test(x.html || ''));
   if (o.height) f.style.height = o.height + 'px'; box.append(f); return f;
 }
 /* one test = { name, code, width?, height?, local?, session?, prompt?, confirm?, files? }: a fresh page each time */
